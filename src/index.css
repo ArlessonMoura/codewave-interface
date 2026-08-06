@@ -1,7 +1,7 @@
 @import 'tailwindcss';
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
 
 @custom-variant dark (&:where([data-theme="vaporwave"], [data-theme="vaporwave"] *));
 
@@ -29,27 +29,26 @@
 /* Decidi não ter troca de temas,
 mas deixei as variaveis o lightmode caso mude de ideia no futuro */
 [data-theme='vaporwave'] {
-  /* Cores de Fundo e Superfície */
+  /* Brand Colors */
   --color-void: #0d0221;
   --color-surface: #261447;
-
-  /* Cores Neon (Brand) */
   --color-neon-pink: #ff00d9;
   --color-neon-cyan: #00f5ff;
   --color-neon-lime: #bcff00;
 
-  /* Tipografia Hierárquica */
+  /* --- VARIANTES PARA O SHADCN (O ALINHAMENTO) --- */
+  --color-surface-muted: #1a0b36; /* Um roxo entre o void e o surface */
+  --color-surface-accent: #321a5a; /* Um roxo mais claro para hovers */
+
+  /* Tipografia */
   --color-v-title: #f0fdff;
   --color-v-body: #f5efff;
-  --color-v-sub: #e0e0e6;
   --color-v-muted: #c299ff;
+  --color-v-sub: #e0e0e6;
 
-  /* Efeitos de Glow */
-  --shadow-neon: 0 0 15px rgba(255, 0, 217, 0.4);
-  --shadow-cyan-glow: 0 0 10px rgba(0, 245, 255, 0.3);
-
-  /* Gradiente Vaporwave */
-  --background-image-v-gradient: linear-gradient(180deg, #0d0221 0%, #261447 100%);
+  /* Utilitários Shadcn */
+  --color-destructive: #ff3333;
+  --color-success: #bcff00;
 }
 
 @layer base {
@@ -69,9 +68,32 @@ mas deixei as variaveis o lightmode caso mude de ideia no futuro */
   }
 }
 
+/* @layer utilities {
+  .bg-scanlines::before {
+    content: ' ';
+    @apply block absolute inset-0 pointer-events-none z-50;
+    background:
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
+      linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.02),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.02)
+      );
+    background-size:
+      100% 4px,
+      3px 100%;
+  }
+} */
+
 @theme inline {
+  --font-monoton: 'Monoton', cursive;
+  --font-arcade: 'Press Start 2P', cursive;
+  --font-terminal: 'VT323', monospace;
+  /* Substitui a Geist como default  */
+  --font-sans: 'VT323', monospace;
+
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -112,71 +134,54 @@ mas deixei as variaveis o lightmode caso mude de ideia no futuro */
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+[data-theme='vaporwave'] {
+  /* 1. Base e Layout */
+  --background: var(--color-void);
+  --foreground: var(--color-v-title);
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* 2. Cards e Popovers (Superfícies) */
+  --card: var(--color-surface);
+  --card-foreground: var(--color-v-title);
+  --popover: var(--color-surface-muted);
+  --popover-foreground: var(--color-v-title);
+
+  /* 3. Cores de Ação (Primary/Secondary) */
+  --primary: var(--color-neon-pink);
+  --primary-foreground: var(--color-void);
+  --secondary: var(--color-neon-cyan);
+  --secondary-foreground: var(--color-void);
+
+  /* 4. Estados Neutros (Muted/Accent) */
+  --muted: var(--color-surface-muted);
+  --muted-foreground: var(--color-v-muted);
+  --accent: var(--color-surface-accent);
+  --accent-foreground: var(--color-neon-cyan);
+
+  /* 5. Feedback e Alertas */
+  --destructive: var(--color-destructive);
+  --destructive-foreground: var(--color-v-title);
+
+  /* 6. Elementos de Formulário e Estrutura */
+  --border: rgba(0, 245, 255, 0.2); /* Cyan translúcido */
+  --input: rgba(0, 245, 255, 0.1);
+  --ring: var(--color-neon-cyan);
+
+  /* 7. Gráficos (Charts) - Mapeados para seu arco-íris neon */
+  --chart-1: var(--color-neon-pink);
+  --chart-2: var(--color-neon-cyan);
+  --chart-3: var(--color-neon-lime);
+  --chart-4: #bd00ff; /* Purple Neon */
+  --chart-5: #ff9d00; /* Orange Neon */
+
+  /* 8. Sidebar (Caso use o componente do shadcn) */
+  --sidebar: var(--color-surface-muted);
+  --sidebar-foreground: var(--color-v-body);
+  --sidebar-primary: var(--color-neon-pink);
+  --sidebar-primary-foreground: var(--color-void);
+  --sidebar-accent: var(--color-surface-accent);
+  --sidebar-accent-foreground: var(--color-neon-cyan);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --radius: 0.625rem;
 }
