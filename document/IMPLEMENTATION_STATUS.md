@@ -2,82 +2,84 @@
 
 **Projeto:** CodeWave Interface (`Trilha Neon` v1.0)  
 **Última atualização:** 2026-12-27  
-**Branch atual:** `main` (alinhada a `origin/main` no commit `6418a57`; pasta `document/` e `AGENTS.md` ainda não commitados)
+**Branch atual:** `main`
 
 ---
 
 ## 1. Estado Geral
 
-**Em desenvolvimento inicial (protótipo de interface pós-formatação de máquina).**
+**Reconstrução arquitetural concluída para o MVP base (`AuthLayout` + `DashboardLayout` réplica `shadcn dashboard-01`) — build e lint 100% aprovados.**
 
-A estrutura visual base (shell Vaporwave, vídeo de fundo, `Sidebar` flutuante, primitivos shadcn/ui e esqueletos dos formulários de autenticação/perfil) foi criada até o commit `6418a57` (`save all changes to format pc`), mas o ambiente local ainda está sem `node_modules/`, os fluxos de autenticação e convites não estão integrados ao Supabase e há bugs funcionais concretos nos formulários, na transição de tela e na página `Home`.
+Todas as dependências foram atualizadas para as versões estáveis mais atuais (`npm outdated` limpo), a estrutura abandonada/over-engineered foi removida e a aplicação foi reconstruída de forma limpa com tema Vaporwave, rotas reais protegidas, serviços Supabase desacoplados e migration SQL/RLS versionada.
+
+Permanecem pendentes:
+1. Configuração de credenciais reais do projeto Supabase (`.env.local`) e execução da migration `supabase/migrations/001_invite_keys.sql` no projeto remoto para validação E2E real de login/convites.
+2. Configuração da suíte de testes automatizados (`TASK-017` — Vitest + React Testing Library).
+3. Atualização final do `README.md` e auditoria em `vite preview` (`TASK-018`).
+4. Decisão de produto para o detalhamento interno de cada trilha (`TASK-016` — bloqueada pelas lacunas da Seção 11 de `PRODUCT_SPEC.md`).
 
 ---
 
 ## 2. Progresso
 
-- **Fase atual:** `01 — Fundação, Ambiente e Saneamento`
-- **Etapa atual:** `01.01 — Setup Inicial, Ambiente e Design System Vaporwave`
-- **Última tarefa concluída:** `TASK-001` (Setup inicial base) + implantação da governança documental (`2026-12-27`)
-- **Tarefa atual / próxima prioritária:** `TASK-002` — Restauração do ambiente (`npm install`), tipografia Vaporwave e baseline de lint/build
+- **Fase atual:** `04 / 05 — Validação E2E Supabase, Testes Automatizados e Preparação para Deploy`
+- **Etapa atual:** `03.01 (aplicação remota de TASK-008)` e `05.01 (TASK-017)`
+- **Últimas tarefas concluídas (código + lint + build):** `TASK-002`, `TASK-003`, `TASK-004`, `TASK-005`, `TASK-006`, `TASK-007`, `TASK-009`, `TASK-010`, `TASK-011`, `TASK-012`, `TASK-013`, `TASK-014`, `TASK-015` *(validação automatizada `TEST-*` pendente em `TASK-017` e validação contra Supabase real pendente de `.env.local`)*
+- **Próxima tarefa prioritária:** `TASK-017` (suíte de testes Vitest + React Testing Library) ou aplicação remota de `TASK-008` + `.env.local`
 
 ---
 
 ## 3. Resumo do Estado por Tarefa
 
-| Tarefa | Título | Status |
-| --- | --- | --- |
-| `TASK-001` | Setup inicial Vite + React 19 + Tailwind v4 + shadcn/ui + Tema Vaporwave | `CONCLUÍDA` |
-| `TASK-002` | Restauração do ambiente (`npm install`), tipografia Vaporwave e baseline de lint/build | `PENDENTE` *(próxima)* |
-| `TASK-003` | Consolidação da estrutura de hooks, padronização de assets e remoção de código morto | `PENDENTE` |
-| `TASK-004` | Refinamento e acessibilidade do `RootLayout` (Shell Vaporwave) | `EM ANDAMENTO` (parcial) |
-| `TASK-005` | Correção do estado compartilhado e limpeza de timers em `useAppTransition` | `PENDENTE` |
-| `TASK-006` | Máquina de estados da Sidebar e navegação entre fluxos | `PENDENTE` |
-| `TASK-007` | Instalação e configuração de `@supabase/supabase-js`, `.env.example` e `sonner` | `PENDENTE` |
-| `TASK-008` | Modelagem SQL, políticas RLS e RPCs de `invite_keys` no Supabase | `PENDENTE` *(requer Supabase)* |
-| `TASK-009` | Implementação completa de `SendInviteToken.jsx` e `inviteService.js` | `PENDENTE` |
-| `TASK-010` | Correção e integração de `CreateProfileForm.jsx` (Cadastro + Baixa do Convite) | `PENDENTE` |
-| `TASK-011` | Integração de `LoginForm.jsx`, sessão real no `Provider`, Logout e proteção de rotas | `PENDENTE` |
-| `TASK-012` | Fluxo de recuperação de chave de acesso ("Esqueceu a chave?") | `PENDENTE` |
-| `TASK-013` | Implementação do perfil autenticado (`Avatar.jsx`) e integração de `EditProfileForm.jsx` | `PENDENTE` |
-| `TASK-014` | Correção de caminhos, chaves React e estilização responsiva de `Home.jsx` | `PENDENTE` |
-| `TASK-015` | Estilização de `NotFound.jsx` (404) e definição da rota raiz `/` | `PENDENTE` |
-| `TASK-016` | Detalhamento interativo das trilhas tecnológicas | `BLOQUEADA` *(aguardando spec)* |
-| `TASK-017` | Configuração de Vitest + React Testing Library e suíte `TEST-001`..`TEST-015` | `PENDENTE` |
-| `TASK-018` | Auditoria final de acessibilidade, desempenho, `README.md` e verificação de produção | `PENDENTE` |
+| Tarefa | Título | Status | Observação |
+| --- | --- | --- | --- |
+| `TASK-001` | Setup inicial Vite + React + Tailwind v4 + shadcn/ui + Tema Vaporwave | `CONCLUÍDA` | Baseline validada |
+| `TASK-002` | Atualização total de dependências estáveis, fontes `@fontsource` e `lang="pt-BR"` | `CONCLUÍDA` | `npm outdated` vazio; `lint` e `build` exit code 0 |
+| `TASK-003` | Remoção de arquitetura abandonada e padronização de assets (`public/img/`) | `CONCLUÍDA` | `Electronjs.png` → `electronjs.png`; arquivos legados removidos |
+| `TASK-004` | Implementação de `AuthLayout.jsx` (Fluxo Público Vaporwave) | `IMPLEMENTADA` | Aguardando teste automatizado (`TEST-001`) |
+| `TASK-005` | Implementação de `DashboardLayout.jsx` (Réplica fiel `shadcn dashboard-01`) | `IMPLEMENTADA` | `AppSidebar`, `NavMain`, `NavSecondary`, `NavUser`, `SiteHeader` validados em lint/build |
+| `TASK-006` | Roteamento completo com `ProtectedRoute` e `PublicOnlyRoute` | `IMPLEMENTADA` | Aguardando teste automatizado (`TEST-003`) |
+| `TASK-007` | Cliente Supabase (`src/lib/supabase.js`), `.env.example`, serviços e `<Toaster />` | `CONCLUÍDA` | Degradação graciosa sem `.env.local` implementada |
+| `TASK-008` | Migration SQL, políticas RLS e RPCs de `invite_keys` | `EM ANDAMENTO` | `supabase/migrations/001_invite_keys.sql` criado; pendente aplicar no Supabase remoto |
+| `TASK-009` | Página de validação de token de convite (`InvitePage.jsx`) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-004` |
+| `TASK-010` | Página de criação de perfil (`RegisterPage.jsx`) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-005` |
+| `TASK-011` | `AuthContext.jsx` e `LoginPage.jsx` (Sessão Real e Logout) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-006`/`TEST-007` |
+| `TASK-012` | Página de recuperação de chave (`ForgotPasswordPage.jsx`) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-008` |
+| `TASK-013` | Página de edição de perfil (`ProfilePage.jsx`) e `NavUser.jsx` | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-009`/`TEST-010` |
+| `TASK-014` | `HomePage.jsx` (`SectionCards` + `TechCatalog` + `TechTable`) | `IMPLEMENTADA` | 11 tecnologias com `/img/*.png`, filtro e busca; aguardando `TEST-011` |
+| `TASK-015` | Página `NotFoundPage.jsx` (404 Vaporwave) | `IMPLEMENTADA` | Aguardando `TEST-012` |
+| `TASK-016` | Detalhamento interativo das trilhas tecnológicas | `BLOQUEADA` | Aguardando definição humana das lacunas em `PRODUCT_SPEC.md` |
+| `TASK-017` | Configuração de Vitest + React Testing Library (`TEST-001`..`TEST-015`) | `PENDENTE` | Próxima tarefa técnica offline |
+| `TASK-018` | Auditoria final de acessibilidade, desempenho, `README.md` e produção | `PENDENTE` | Depende de `TASK-017` e validação em `vite preview` |
 
 ---
 
-## 4. Funcionalidades: Implementado vs. Parcial vs. Pendente
+## 4. Arquivos Criados, Modificados e Removidos nesta Entrega
 
-### Implementado (código presente, aguardando validação após `npm install`)
-- Configuração de bundler Vite 8 + React 19 + React Compiler + Tailwind CSS v4 + alias `@/*` (`vite.config.js`, `jsconfig.json`, `components.json`).
-- Paleta completa do tema Vaporwave mapeada para tokens shadcn/ui em [src/index.css](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/src/index.css) e ativada em [index.html](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/index.html).
-- 11 componentes primitivos shadcn/ui em `src/components/ui/` (`accordion`, `button`, `card`, `input`, `label`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `tooltip`) e hook `src/hooks/use-mobile.js`.
-- Roteamento básico declarativo em [src/App.jsx](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/src/App.jsx) (`/`, `/home`, `*`) com [src/pages/RootLayout.jsx](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/src/pages/RootLayout.jsx).
-- Governança documental completa em `document/` e `AGENTS.md`.
+### Criados
+- `.env.example`
+- `supabase/migrations/001_invite_keys.sql`
+- `document/codewave-trilha-neon.excalidraw` (atualizado apenas com a arquitetura vigente `dashboard-01`)
+- `src/lib/supabase.js`
+- `src/services/authService.js`, `src/services/inviteService.js`
+- `src/data/technologies.js`
+- `src/context/AuthContext.jsx`
+- `src/layouts/AuthLayout.jsx`, `src/layouts/DashboardLayout.jsx`
+- `src/components/ProtectedRoute.jsx`, `src/components/PublicOnlyRoute.jsx`
+- `src/components/dashboard/{AppSidebar,NavMain,NavSecondary,NavUser,SiteHeader,SectionCards,TechCatalog,TechTable}.jsx`
+- `src/components/ui/{avatar,badge,breadcrumb,dropdown-menu,table}.jsx`
+- `src/pages/{LoginPage,InvitePage,RegisterPage,ForgotPasswordPage,HomePage,ProfilePage,NotFoundPage}.jsx`
 
-### Parcialmente Implementado (UI criada, porém com bugs ou sem integração real)
-- **`RootLayout.jsx`:** Vídeo de fundo, `Card` central e `Sidebar` flutuante existem, mas a sidebar está fixa em `<LoginForm />`; os demais componentes estão comentados; controles de voltar/avançar são ícones `<ChevronLeft>`/`<ChevronRight>` sem `<button>` ou `aria-label`.
-- **`LoginForm.jsx`:** UI Vaporwave completa, porém `handleSubmit` usa `const success = true` mockado e `console.log(email, password)`; botão `CRIAR_NOVO_PERFIL` sem handler; link `Esqueceu a chave?` aponta para `#`.
-- **`SendInviteToken.jsx`:** UI criada, porém `handleFinalRegister` está declarado fora do componente (sem acesso a `inviteKey`), `loading` é variável local não reativa (`let loading = false`), `<Label>` sem `htmlFor` e lógica Supabase ausente.
-- **`CreateProfileForm.jsx`:** UI criada, porém `<Button type="submit">` está fora do `<form>` sem atributo `form="..."` (não submete), usa `alert()` nativo para senhas divergentes e `console.log(email, password)`.
-- **`EditProfileForm.jsx`:** UI criada, porém `<Button type="submit">` está fora do `<form>` sem atributo `form="..."` (não submete) e faz `console.log(email, password)`.
-- **`MyContext` / `Provider`:** Contexto criado, porém apenas com `logged` inicializado como `true` (hardcoded) e `setLogged`.
-- **`useAppTransition.jsx`:** Lógica de timers escrita, porém `isMainVisible` é estado local por instância do hook (não sincroniza entre `LoginForm` e `RootLayout`) e timers não têm cleanup.
-- **`Home.jsx`:** Lista 11 tecnologias, porém usa caminho incorreto `../../public/img/${techName}.png`, quebra no Linux com `electronjs` vs. `Electronjs.png`, omite `key` no `.map()` e não tem estilização/grid.
-- **`NotFound.jsx`:** Renderiza apenas dois `<p>` sem estilização nem botão de retorno.
+### Modificados / Normalizados
+- `package.json`, `package-lock.json` (todas as dependências nas versões estáveis mais atuais)
+- `index.html`, `src/index.css`, `src/main.jsx`, `src/App.jsx`, `src/hooks/use-mobile.js` (`useSyncExternalStore`), `vite.config.js` (alias nativo `@`), `eslint.config.js`
+- `public/img/Electronjs.png` → `public/img/electronjs.png`
+- `AGENTS.md`, `document/{PRODUCT_SPEC,REQUIREMENTS,ARCHITECTURE,IMPLEMENTATION_PLAN,IMPLEMENTATION_STATUS,DEVELOPMENT_LOG}.md`
 
-### Não Implementado
-- Instalação e cliente Supabase (`@supabase/supabase-js`, `src/lib/supabase.js`, `src/services/*`).
-- Sistema de notificações (`sonner` + `<Toaster />`).
-- Modelagem SQL, RLS e RPCs para `invite_keys` no Supabase.
-- Proteção de rotas privadas (`ProtectedRoute`) e persistência real de sessão / logout.
-- Fluxo de recuperação de senha (`Esqueceu a chave?`).
-- Componente `Avatar.jsx` (atualmente apenas `<p>Avatar</p>`).
-- Detalhamento das trilhas de estudo (bloqueado por definição de produto em `PRODUCT_SPEC.md`, Seção 11).
-- Suíte de testes automatizados (Vitest + React Testing Library).
-- Atualização do `README.md` (ainda é o template padrão do Vite).
+### Removidos (arquitetura abandonada)
+- `src/pages/{RootLayout,Home,NotFound}.jsx`
+- `src/components/{Avatar,LoginForm,SendInviteToken,CreateProfileForm,EditProfileForm}.jsx`
+- `src/components/context/` e `src/components/hooks/` (`useAppTransition.jsx`, `useSupabase.jsx`, `useAxios.jsx`)
 
 ---
 
@@ -85,48 +87,38 @@ A estrutura visual base (shell Vaporwave, vídeo de fundo, `Sidebar` flutuante, 
 
 | Verificação | Comando | Resultado | Observação |
 | --- | --- | --- | --- |
-| **Ambiente Node/npm** | `node -v && npm -v` | **OK** (`Node v26.8.1`, `npm 11.19.0`) | Disponíveis no sistema |
-| **Dependências instaladas** | `ls -la node_modules` | **AUSENTE** | Diretório `node_modules/` não existe no workspace |
-| **Lint** | `npm run lint` | **NÃO EXECUTÁVEL** (exit code `127`: `eslint: not found`) | Bloqueado até rodar `npm install` (`TASK-002`) |
-| **Build** | `npm run build` | **NÃO EXECUTÁVEL** (exit code `127`: `vite: not found`) | Bloqueado até rodar `npm install` (`TASK-002`) |
-| **Testes automatizados** | N/A | **NÃO CONFIGURADO** | Nenhum runner de teste em `package.json` (`TASK-017`) |
+| **Versões de pacotes** | `npm outdated` | **APROVADO** (exit code `0`) | 0 dependências desatualizadas |
+| **Lint** | `npm run lint` | **APROVADO** (exit code `0`) | 0 erros, 0 warnings (ESLint 10 + React Hooks 7) |
+| **Build de produção** | `npm run build` | **APROVADO** (exit code `0`) | Vite 8.4.6 gerou `dist/` em `1.52s` com todas as 4 fontes e vídeo |
+| **Verificação estática de segurança** | `grep -rnE "console\.log\|window\.alert\|\balert\(" src/` | **APROVADO** | Zero ocorrências de `console.log` ou `alert()` em `src/` |
+| **Testes automatizados** | N/A | **PENDENTE** | Runner Vitest será configurado na `TASK-017` |
+| **E2E contra Supabase real** | N/A | **PENDENTE** | Requer `.env.local` com projeto Supabase e execução de `001_invite_keys.sql` |
 
 ---
 
-## 6. Problemas Conhecidos, Bugs e Dívidas Técnicas
+## 6. Problemas Conhecidos e Dívidas Restantes
 
-1. **Segurança — Logs de credenciais em texto plano:** `LoginForm.jsx` (L22), `CreateProfileForm.jsx` (L26) e `EditProfileForm.jsx` (L20) executam `console.log(email, password)`.
-2. **Segurança — Sessão autenticada hardcoded:** `src/components/context/index.jsx` (L8) inicializa `useState(true)`, expondo a janela principal para visitantes não autenticados.
-3. **Bug funcional — Botões de submit desconectados:** `CreateProfileForm.jsx` (L94) e `EditProfileForm.jsx` (L78) colocam `<Button type="submit">` no `CardFooter` fora da tag `<form>` sem o atributo `form="..."`.
-4. **Bug funcional — Escopo quebrado em `SendInviteToken.jsx`:** `handleFinalRegister` (L14) está fora do componente, `loading` (L22) não usa `useState`, e o `<Button>` está fora do `<form>`.
-5. **Bug funcional — Estado isolado em `useAppTransition.jsx`:** `isMainVisible` (L12) é `useState(true)` local; chamadas em `LoginForm` não animam `<main>` no `RootLayout`, além de não haver cleanup de `setTimeout`.
-6. **Bug funcional — Assets quebrados em `Home.jsx`:** Usa `../../public/img/${techName}.png` (inválido no Vite; correto é `/img/...`), quebra no Linux por `Electronjs.png` (maiúscula) vs. `"electronjs"`, e omite prop `key` no `.map()`.
-7. **Tipografia não carregada:** `src/index.css` define `--font-sans: 'VT323', monospace`, `'Monoton'` e `'Press Start 2P'`, mas nenhuma delas está instalada ou importada (apenas `@fontsource-variable/geist`).
-8. **Violação potencial das Rules of Hooks no rascunho `useSupabase.jsx`:** O código comentado chama `useState` dentro de uma função `async` (`UseSupabase`), padrão que não deve ser copiado.
-9. **Inconsistências estruturais:** Duas pastas de hooks (`src/hooks/` e `src/components/hooks/`), arquivo vazio `useAxios.jsx`, `index.html` com `lang="en"` para UI em `pt-BR`, e arquivos com acento (`pasárgada.jpg`, `pasárgada2.jpg`).
+1. **Chunk JS principal de `536 kB` no build (`dist/assets/index-*.js`):** Vite reporta aviso informativo de chunk > 500 kB (inclui Supabase SDK + Radix + Lucide). Pode ser otimizado via `React.lazy` nas páginas ou `codeSplitting` na `TASK-018`.
+2. **Dependência `vite-tsconfig-paths` em `package.json`:** não é mais utilizada em `vite.config.js` (substituída pelo alias nativo do Vite 8); pode ser removida na próxima limpeza.
+3. **Arquivos com acento em `src/assets/img/` (`pasárgada.jpg`, `pasárgada2.jpg`):** preservados intactos até confirmação do dono do produto sobre uso dessas imagens.
+4. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** verificar em `TASK-018`.
 
 ---
 
-## 7. Bloqueios e Dependências
+## 7. Bloqueios
 
-1. **Bloqueio de ambiente (fácil resolução):** `node_modules/` não instalado — requer execução de `npm install` (requer acesso de rede para baixar pacotes npm).
-2. **Bloqueio externo (Fase 03):** Credenciais e projeto configurado no Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) para executar e validar `TASK-008` a `TASK-013` em ambiente real.
-3. **Bloqueio de produto (`TASK-016`):** Definição humana pendente das lacunas listadas na Seção 11 de [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) (comportamento ao clicar em uma tecnologia, inclusão de `bootstrap`/`redux`/`sequelize`, política de senha `BR-006`, confirmação de e-mail e campos de perfil).
+1. **Validação real de Auth e Convites (`TASK-008` remoto):** depende da criação/fornecimento do `.env.local` com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` e da aplicação de `supabase/migrations/001_invite_keys.sql` no painel SQL do Supabase.
+2. **Detalhamento das trilhas (`TASK-016`):** bloqueada pelas decisões de produto listadas na Seção 11 de [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md).
 
 ---
 
 ## 8. HANDOFF — Ponto de Retomada
 
 ### Próxima ação recomendada
-Iniciar **`TASK-002`** — Restaurar dependências (`npm install`), corrigir `lang="pt-BR"` e o carregamento das fontes Vaporwave (`VT323`, `Monoton`, `Press Start 2P`), e executar a primeira validação real de `npm run lint` e `npm run build`, registrando os resultados neste arquivo.
+1. **Sem depender de credenciais externas:** executar **`TASK-017`** — instalar Vitest + React Testing Library + `jsdom` e criar os testes automatizados (`TEST-001` a `TEST-015`) com mocks de `authService` e `inviteService`, validando todos os fluxos de `AuthLayout`, `DashboardLayout`, guards, formulários e `HomePage`.
+2. **Com projeto Supabase disponível:** copiar `.env.example` para `.env.local`, preencher as chaves públicas, rodar `supabase/migrations/001_invite_keys.sql` no SQL Editor do Supabase, inserir um convite de teste e validar login/cadastro/perfil ao vivo em `npm run dev`.
 
-Na sequência imediata:
-1. Executar **`TASK-003`** (consolidar hooks em `src/hooks/`, renomear `Electronjs.png` → `electronjs.png`, remover `useAxios.jsx`).
-2. Avançar para a **Fase 02** (`TASK-004`, `TASK-005`, `TASK-006`) para estabilizar o Shell, `useAppTransition` e a máquina de estados da Sidebar antes da integração com o Supabase (Fase 03).
-
-### Antes de continuar (checklist obrigatório)
-1. Ler [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md) na raiz do repositório.
-2. Conferir os detalhes de `TASK-002` em [IMPLEMENTATION_PLAN.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/IMPLEMENTATION_PLAN.md).
-3. Inspecionar `package.json`, `index.html` e `src/index.css` antes de editar.
-4. Não recriar componentes shadcn/ui já existentes em `src/components/ui/`.
-5. Ao concluir `TASK-002`, atualizar este `IMPLEMENTATION_STATUS.md`, o `IMPLEMENTATION_PLAN.md` e registrar a entrada em `DEVELOPMENT_LOG.md`.
+### Antes de continuar
+1. Ler [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md) e [IMPLEMENTATION_PLAN.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/IMPLEMENTATION_PLAN.md).
+2. Inspecionar `src/services/` e `src/context/AuthContext.jsx` antes de escrever mocks de teste.
+3. Não alterar regras de negócio marcadas como `[A DEFINIR]` sem confirmação do usuário.

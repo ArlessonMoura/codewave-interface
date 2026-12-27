@@ -8,6 +8,47 @@
 
 ---
 
+## 2026-12-27 — Atualização de Dependências e Reconstrução Completa (`AuthLayout` + `shadcn dashboard-01`)
+
+### Contexto
+Após revisão arquitetural aprovada pelo dono do produto, decidiu-se refazer a camada de interface e roteamento no início do MVP para eliminar over-engineering (`RootLayout` com sidebar dupla-função e `useAppTransition` com 4 timers encadeados), replicar o layout base `shadcn/ui dashboard-01`, atualizar todas as dependências às versões estáveis mais recentes e limpar o diagrama Excalidraw removendo as mecânicas abandonadas.
+
+### Alterações
+- **Dependências atualizadas (`npm outdated` limpo):** React `19.3.1`, Vite `8.4.6`, React Router `8.5.5`, Tailwind CSS `4.3.5`, shadcn `4.24.1`, Radix UI `1.10.1`, Lucide React `1.96.0`, ESLint `10.17.0`, `@babel/core` `8.1.9`; instalados `@supabase/supabase-js` `2.121.0`, `sonner` `2.0.8`, `@fontsource/vt323`, `@fontsource/monoton` e `@fontsource/press-start-2p`.
+- **Primitivos shadcn adicionados:** `avatar`, `badge`, `breadcrumb`, `dropdown-menu` e `table` (corrigidos imports gerados `from "cn"` → `from "@/lib/utils"`).
+- **Excalidraw atualizado:** [codewave-trilha-neon.excalidraw](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/codewave-trilha-neon.excalidraw) reescrito com foco exclusivo na arquitetura vigente (`AuthLayout`, `DashboardLayout` réplica `dashboard-01` e camadas).
+- **Saneamento:** removidos `RootLayout.jsx`, `useAppTransition.jsx`, `useSupabase.jsx`, `useAxios.jsx`, formulários antigos e `src/components/context/`; renomeado `public/img/Electronjs.png` → `public/img/electronjs.png`; `vite.config.js` atualizado para alias nativo `@`; `src/hooks/use-mobile.js` reescrito com `useSyncExternalStore` (compatível com `eslint-plugin-react-hooks` v7).
+- **Nova arquitetura implementada:**
+  - Infraestrutura: `.env.example`, `supabase/migrations/001_invite_keys.sql`, `src/lib/supabase.js`, `src/services/{authService,inviteService}.js`, `src/data/technologies.js`, `src/context/AuthContext.jsx`.
+  - Layouts e Guards: `AuthLayout.jsx`, `DashboardLayout.jsx`, `ProtectedRoute.jsx`, `PublicOnlyRoute.jsx`.
+  - Blocos `dashboard-01`: `AppSidebar`, `NavMain`, `NavSecondary`, `NavUser`, `SiteHeader`, `SectionCards`, `TechCatalog`, `TechTable`.
+  - Páginas: `LoginPage`, `InvitePage`, `RegisterPage`, `ForgotPasswordPage`, `HomePage`, `ProfilePage`, `NotFoundPage`.
+
+### Decisões
+- Separação definitiva entre `AuthLayout` (rotas públicas) e `DashboardLayout` (`SidebarProvider` + `AppSidebar variant="inset"` + `SidebarInset` + `SiteHeader`).
+- Degradação graciosa em `src/lib/supabase.js` quando `.env.local` ainda não existir, preservando `BR-001` (sem bypass de login).
+- Regra `react-refresh/only-export-components: 'off'` limitada a `src/components/ui/**/*.{js,jsx}` em `eslint.config.js` para compatibilidade com os exports `cva` do shadcn/ui.
+
+### Problemas identificados / Pendências
+- Chunk JS principal de `536 kB` (otimizável via lazy loading na `TASK-018`).
+- Validação E2E contra Supabase real aguarda `.env.local` e aplicação da migration `001_invite_keys.sql` no projeto remoto.
+- Suíte automatizada Vitest pendente (`TASK-017`).
+
+### Resultado
+`npm run lint` aprovado (0 erros/warnings), `npm run build` aprovado (`1.52s`), zero `console.log`/`alert()` em `src/`.
+
+### Documentos afetados
+- `AGENTS.md`
+- `document/PRODUCT_SPEC.md`
+- `document/REQUIREMENTS.md`
+- `document/ARCHITECTURE.md`
+- `document/IMPLEMENTATION_PLAN.md`
+- `document/IMPLEMENTATION_STATUS.md`
+- `document/DEVELOPMENT_LOG.md`
+- `document/codewave-trilha-neon.excalidraw`
+
+---
+
 ## 2026-12-27 — Implantação da Governança Documental e Auditoria Integral do Repositório
 
 ### Contexto

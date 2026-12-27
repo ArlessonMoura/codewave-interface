@@ -2,11 +2,14 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
+@import '@fontsource/vt323';
+@import '@fontsource/monoton';
+@import '@fontsource/press-start-2p';
 
 @custom-variant dark (&:where([data-theme="vaporwave"], [data-theme="vaporwave"] *));
 
 @theme {
-  /* --- CORES BASE (LIGHT MODE / FALLBACK) --- */
+  /* --- CORES BASE (FALLBACK LIGHT MODE) --- */
   --color-void: #f8fafc;
   --color-surface: #ffffff;
 
@@ -25,9 +28,7 @@
   --background-image-v-gradient: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
 }
 
-/* 2. OVERRIDE VAPORWAVE (DARK MODE) */
-/* Decidi não ter troca de temas,
-mas deixei as variaveis o lightmode caso mude de ideia no futuro */
+/* OVERRIDE VAPORWAVE (TEMA FIXO v1.0) */
 [data-theme='vaporwave'] {
   /* Brand Colors */
   --color-void: #0d0221;
@@ -36,9 +37,9 @@ mas deixei as variaveis o lightmode caso mude de ideia no futuro */
   --color-neon-cyan: #00f5ff;
   --color-neon-lime: #bcff00;
 
-  /* --- VARIANTES PARA O SHADCN (O ALINHAMENTO) --- */
-  --color-surface-muted: #1a0b36; /* Um roxo entre o void e o surface */
-  --color-surface-accent: #321a5a; /* Um roxo mais claro para hovers */
+  /* Variantes Shadcn */
+  --color-surface-muted: #1a0b36;
+  --color-surface-accent: #321a5a;
 
   /* Tipografia */
   --color-v-title: #f0fdff;
@@ -46,7 +47,7 @@ mas deixei as variaveis o lightmode caso mude de ideia no futuro */
   --color-v-muted: #c299ff;
   --color-v-sub: #e0e0e6;
 
-  /* Utilitários Shadcn */
+  /* Utilitários */
   --color-destructive: #ff3333;
   --color-success: #bcff00;
 }
@@ -68,32 +69,14 @@ mas deixei as variaveis o lightmode caso mude de ideia no futuro */
   }
 }
 
-/* @layer utilities {
-  .bg-scanlines::before {
-    content: ' ';
-    @apply block absolute inset-0 pointer-events-none z-50;
-    background:
-      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
-      linear-gradient(
-        90deg,
-        rgba(255, 0, 0, 0.02),
-        rgba(0, 255, 0, 0.01),
-        rgba(0, 0, 255, 0.02)
-      );
-    background-size:
-      100% 4px,
-      3px 100%;
-  }
-} */
-
 @theme inline {
   --font-monoton: 'Monoton', cursive;
   --font-arcade: 'Press Start 2P', cursive;
   --font-terminal: 'VT323', monospace;
-  /* Substitui a Geist como default  */
-  --font-sans: 'VT323', monospace;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'VT323', monospace;
+  --font-heading: 'VT323', monospace;
 
-  --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -135,45 +118,37 @@ mas deixei as variaveis o lightmode caso mude de ideia no futuro */
 }
 
 [data-theme='vaporwave'] {
-  /* 1. Base e Layout */
   --background: var(--color-void);
   --foreground: var(--color-v-title);
 
-  /* 2. Cards e Popovers (Superfícies) */
   --card: var(--color-surface);
   --card-foreground: var(--color-v-title);
   --popover: var(--color-surface-muted);
   --popover-foreground: var(--color-v-title);
 
-  /* 3. Cores de Ação (Primary/Secondary) */
   --primary: var(--color-neon-pink);
   --primary-foreground: var(--color-void);
   --secondary: var(--color-neon-cyan);
   --secondary-foreground: var(--color-void);
 
-  /* 4. Estados Neutros (Muted/Accent) */
   --muted: var(--color-surface-muted);
   --muted-foreground: var(--color-v-muted);
   --accent: var(--color-surface-accent);
   --accent-foreground: var(--color-neon-cyan);
 
-  /* 5. Feedback e Alertas */
   --destructive: var(--color-destructive);
   --destructive-foreground: var(--color-v-title);
 
-  /* 6. Elementos de Formulário e Estrutura */
-  --border: rgba(0, 245, 255, 0.2); /* Cyan translúcido */
-  --input: rgba(0, 245, 255, 0.1);
+  --border: rgba(0, 245, 255, 0.2);
+  --input: rgba(0, 245, 255, 0.14);
   --ring: var(--color-neon-cyan);
 
-  /* 7. Gráficos (Charts) - Mapeados para seu arco-íris neon */
   --chart-1: var(--color-neon-pink);
   --chart-2: var(--color-neon-cyan);
   --chart-3: var(--color-neon-lime);
-  --chart-4: #bd00ff; /* Purple Neon */
-  --chart-5: #ff9d00; /* Orange Neon */
+  --chart-4: #bd00ff;
+  --chart-5: #ff9d00;
 
-  /* 8. Sidebar (Caso use o componente do shadcn) */
   --sidebar: var(--color-surface-muted);
   --sidebar-foreground: var(--color-v-body);
   --sidebar-primary: var(--color-neon-pink);

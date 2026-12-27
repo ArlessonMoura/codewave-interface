@@ -1,17 +1,23 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router'
-import App from './App.jsx'
-import Provider from './components/context/index.jsx'
-import './index.css'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import { Toaster } from "sonner";
+import App from "@/App";
+import { AuthProvider } from "@/context/AuthContext";
+import "@/index.css";
 
-
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <Provider>
-      <BrowserRouter>    
+    <AuthProvider>
+      <BrowserRouter>
         <App />
+        <Toaster
+          theme="dark"
+          position="top-right"
+          richColors
+          closeButton
+        />
       </BrowserRouter>
-    </Provider>
-  </StrictMode>,
-)
+    </AuthProvider>
+  </StrictMode>
+);

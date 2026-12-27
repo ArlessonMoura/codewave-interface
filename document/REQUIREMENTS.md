@@ -1,12 +1,12 @@
 # REQUIREMENTS.md — Requisitos do Sistema
 
 **Projeto:** CodeWave Interface (`Trilha Neon` v1.0)  
-**Versão:** 1.0  
+**Versão:** 1.1  
 **Última atualização:** 2026-12-27  
 **Referência de produto:** [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md)
 
 > [!IMPORTANT]
-> Um requisito somente pode ser marcado como **ATENDIDO** quando sua implementação estiver concluída e seus critérios de aceitação tiverem sido efetivamente verificados (build, lint e testes correspondentes).
+> Um requisito somente pode ser marcado como **ATENDIDO** quando sua implementação estiver concluída e seus critérios de aceitação tiverem sido efetivamente verificados (lint, build e testes correspondentes).
 
 ---
 
@@ -14,73 +14,47 @@
 
 | ID | Requisito | Descrição Objetiva | Regras de Negócio | Critérios de Aceitação | Tarefas | Testes | Status Atual |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **RF-001** | Shell visual Vaporwave e layout raiz | Renderizar layout persistente com vídeo de fundo em loop, janela central translúcida (`trilha_neon_v_1.0`) e painel lateral flutuante à direita com controles de voltar/avançar. | BR-001, BR-008, BR-011 | 1. Vídeo de fundo reproduz em loop, silenciado e sem bloquear cliques.<br>2. Janela central só é renderizada quando o usuário está autenticado.<br>3. Painel lateral abre à direita e respeita o modo `offcanvas` (deslogado) e `icon` (logado).<br>4. Tema `vaporwave` e fontes configuradas aplicam-se consistentemente. | TASK-001, TASK-002, TASK-004 | TEST-001 | PARCIAL |
-| **RF-002** | Transição coordenada entre painel lateral e janela central | Coordenar o fechamento da sidebar, fade-out da janela principal, navegação de rota, fade-in da janela e reabertura da sidebar sem vazamento de timers. | BR-008 | 1. Ao acionar `navigateWithTransition`, `RootLayout` efetivamente anima a visibilidade do `<main>`.<br>2. Navegação ocorre no tempo planejado sem erros no console.<br>3. Timers pendentes são limpos ao desmontar componentes. | TASK-005 | TEST-002 | PARCIAL (com bug de estado isolado) |
-| **RF-003** | Navegação entre telas do painel lateral | Permitir alternar fluidamente no painel lateral entre `Login`, `Token de Convite`, `Criar Perfil`, `Avatar` (logado) e `Editar Perfil` conforme estado de sessão. | BR-002, BR-008 | 1. Deslogado: usuário navega de `Login` → `Token de Convite` → `Criar Perfil` e pode retornar ao `Login`.<br>2. Logado: painel exibe `Avatar` com opção de abrir `Editar Perfil` e encerrar sessão.<br>3. Não é possível abrir `Criar Perfil` sem token previamente validado. | TASK-006 | TEST-003 | PENDENTE |
-| **RF-004** | Validação de token de convite | Validar token de 10 caracteres (normalizado em maiúsculas) contra a tabela `invite_keys` verificando existência e `is_used = false`. | BR-002, BR-003, BR-004, BR-012 | 1. Campo aceita exatamente 10 caracteres em maiúsculas.<br>2. Botão exibe estado de carregamento (`VALIDANDO...`) e previne duplo envio.<br>3. Token válido exibe `ACESSO_AUTORIZADO` e libera o cadastro.<br>4. Token inválido ou usado exibe `CHAVE_INVÁLIDA_OU_JÁ_UTILIZADA`.<br>5. Erro de rede exibe `ERRO_DE_CONEXÃO`. | TASK-007, TASK-008, TASK-009 | TEST-004 | PARCIAL (UI existe; lógica desconectada) |
-| **RF-005** | Cadastro de novo perfil com baixa de convite | Criar conta no Supabase Auth usando e-mail e chave de acesso confirmada, marcando o token de convite como utilizado (`is_used = true`) de forma segura. | BR-002, BR-003, BR-005, BR-006, BR-007, BR-012 | 1. Botão `FINALIZAR_REGISTRO` dispara submissão do formulário corretamente.<br>2. Senhas divergentes bloqueiam envio com feedback visual (sem `alert()`).<br>3. E-mail é normalizado em minúsculas e validado (máx. 50 chars).<br>4. Conta é criada e o token tem `is_used = true` atualizado de forma atômica.<br>5. Erros da API são tratados e exibidos ao usuário. | TASK-008, TASK-010 | TEST-005 | PARCIAL (UI existe; submit quebrado e sem integração) |
-| **RF-006** | Autenticação (Login) | Autenticar usuário existente via e-mail e chave de acesso no provedor de autenticação e iniciar sessão. | BR-001, BR-005, BR-006, BR-012 | 1. Credenciais válidas autenticam o usuário, atualizam o estado global de sessão e navegam para `/home`.<br>2. Credenciais inválidas exibem erro padronizado e mantêm o usuário deslogado.<br>3. Estado de carregamento desabilita reenvio durante requisição.<br>4. Nenhuma senha ou credencial é registrada em `console.log`. | TASK-007, TASK-011 | TEST-006 | PARCIAL (mockado com `success = true`) |
-| **RF-007** | Persistência de sessão, Logout e proteção de rotas | Sincronizar sessão real do provedor de autenticação ao carregar a aplicação, proteger rotas privadas e permitir logout completo. | BR-001, BR-008, BR-009 | 1. Ao abrir a aplicação sem sessão ativa, `logged` é `false` e `/home` redireciona para `/`.<br>2. Recarregar a página com sessão válida preserva a autenticação.<br>3. Acionar logout encerra a sessão no provedor, oculta `<main>` e retorna ao painel de login. | TASK-011 | TEST-007 | PENDENTE (`logged` hardcoded `true`) |
-| **RF-008** | Recuperação de chave de acesso | Permitir que o usuário solicite redefinição de senha a partir do link "Esqueceu a chave?" no formulário de login. | BR-005, BR-012, BR-013 | 1. Link aciona fluxo de recuperação válido (não `#`).<br>2. Usuário informa e-mail e recebe confirmação de envio das instruções (sem revelar se o e-mail existe, quando aplicável).<br>3. Erros de rede/API são tratados com feedback claro. | TASK-012 | TEST-008 | PENDENTE |
-| **RF-009** | Exibição do perfil autenticado (`Avatar`) | Exibir resumo do usuário logado no painel lateral com navegação para edição de perfil e ação de logout. | BR-008, BR-014 | 1. Exibe ao menos o e-mail/identificador do usuário autenticado.<br>2. Oferece botões funcionais para `EDITAR_PERFIL` e `SAIR`.<br>3. Mantém identidade visual Vaporwave. | TASK-006, TASK-013 | TEST-009 | PENDENTE (stub `<p>Avatar</p>`) |
-| **RF-010** | Edição de perfil e credenciais | Permitir que o usuário autenticado atualize seu e-mail e/ou sua chave de acesso. | BR-005, BR-006, BR-012, BR-014 | 1. Botão `ATUALIZAR_DADOS` submete o formulário corretamente.<br>2. Atualização é enviada ao provedor de auth somente para o usuário logado.<br>3. Exibe feedback visual de sucesso ou erro e permite retornar ao `Avatar`.<br>4. Nenhum dado sensível é registrado em `console.log`. | TASK-013 | TEST-010 | PARCIAL (UI existe; submit quebrado e sem integração) |
-| **RF-011** | Catálogo visual da Trilha Neon (`Home`) | Renderizar o catálogo de tecnologias da Trilha Neon com imagens válidas, layout responsivo em grade e chaves React únicas. | BR-001, BR-010 | 1. Todas as imagens de tecnologia carregam com HTTP 200 em dev e build de produção (via caminho `/img/...`, com case exato para `Electronjs.png` ou nome normalizado).<br>2. Todos os itens possuem `key` única e texto alternativo (`alt`) descritivo.<br>3. Layout em grade responsivo dentro do `CardContent` com estética Vaporwave. | TASK-003, TASK-014 | TEST-011 | PARCIAL (caminhos e case quebrados; sem estilização) |
-| **RF-012** | Página de erro 404 (`NotFound`) e rota raiz (`/`) | Tratar rotas não mapeadas com tela 404 estilizada e definir o comportamento coerente da rota raiz `/`. | BR-009 | 1. Qualquer rota inexistente exibe tela 404 no tema Vaporwave com botão para voltar à rota segura (`/` ou `/home`).<br>2. Rota `/` comporta-se consistentemente para usuário logado e deslogado. | TASK-015 | TEST-012 | PARCIAL (`NotFound` sem estilização; `/` vazio) |
-| **RF-013** | Detalhamento interativo das trilhas tecnológicas **[A DEFINIR]** | Permitir que o usuário selecione uma tecnologia na `Home` e acesse conteúdo/detalhes da trilha correspondente. | BR-010 | A ser detalhado após definição humana das lacunas do `PRODUCT_SPEC.md` (Seção 11). | TASK-016 | TEST-013 | BLOQUEADO (aguardando definição de produto) |
-| **RF-014** | Sistema padronizado de notificações (Toasts) | Fornecer feedback visual não bloqueante para sucessos, validações e erros de rede em todos os fluxos. | BR-012 | 1. Provedor de notificações (`Toaster`) montado na raiz da aplicação.<br>2. Nenhum uso de `window.alert()` ou `window.confirm()` para feedback de formulário.<br>3. Mensagens legíveis no tema Vaporwave. | TASK-007 | TEST-014 | PENDENTE |
+| **RF-001** | Layout público Vaporwave (`AuthLayout`) | Renderizar layout público com vídeo ambiente em loop (`background.mp4`) e card centralizado para fluxos de acesso. | BR-008, BR-011 | 1. Vídeo reproduz em loop, silenciado e sem interceptar cliques.<br>2. Rotas `/login`, `/convite`, `/cadastro` e `/recuperar-chave` renderizam dentro do `AuthLayout`.<br>3. Tema Vaporwave e fontes (`VT323`, `Monoton`, `Press Start 2P`, `Geist`) carregam corretamente. | TASK-001, TASK-002, TASK-004 | TEST-001 | EM ANDAMENTO |
+| **RF-002** | Shell autenticado padrão `shadcn dashboard-01` (`DashboardLayout`) | Replicar a estrutura `SidebarProvider` + `AppSidebar (variant="inset")` + `SidebarInset` + `SiteHeader` + `<Outlet />` com tema Vaporwave. | BR-001, BR-008, BR-011 | 1. Sidebar esquerda retrátil (desktop em modo `icon` e mobile via `Sheet`, atalho `Ctrl/Cmd + B`).<br>2. `SiteHeader` exibe `SidebarTrigger`, separador e breadcrumb contextual.<br>3. `SidebarInset` envolve `<Outlet />` com responsividade limpa. | TASK-005 | TEST-002 | EM ANDAMENTO |
+| **RF-003** | Roteamento público, privado e guards | Separar rotas públicas (`PublicOnlyRoute`) e privadas (`ProtectedRoute`), com redirecionamento automático da raiz `/`. | BR-001, BR-008, BR-009 | 1. Sem sessão: `/`, `/home` e `/perfil` redirecionam para `/login`.<br>2. Com sessão: `/`, `/login`, `/convite`, `/cadastro` redirecionam para `/home`.<br>3. Acesso a `/cadastro` sem token validado redireciona para `/convite`. | TASK-006, TASK-011 | TEST-003 | EM ANDAMENTO |
+| **RF-004** | Validação de token de convite (`/convite`) | Validar código de 10 caracteres (maiúsculas) via `inviteService` (RPC `validate_invite_key`) verificando existência e `is_used = false`. | BR-002, BR-003, BR-004, BR-012 | 1. Campo aceita 10 caracteres normalizados em maiúsculas.<br>2. Estado `VALIDANDO...` impede duplo envio.<br>3. Token válido exibe `ACESSO_AUTORIZADO` e navega para `/cadastro`.<br>4. Inválido/usado exibe `CHAVE_INVÁLIDA_OU_JÁ_UTILIZADA`; erro de rede exibe `ERRO_DE_CONEXÃO`. | TASK-007, TASK-008, TASK-009 | TEST-004 | EM ANDAMENTO |
+| **RF-005** | Cadastro de novo perfil (`/cadastro`) com baixa de convite | Criar conta no Supabase Auth e consumir o token de convite (`is_used = true`) de forma atômica. | BR-002, BR-003, BR-005, BR-006, BR-007, BR-012 | 1. Botão `FINALIZAR_REGISTRO` submete corretamente o formulário.<br>2. Senhas divergentes bloqueiam envio com feedback via `sonner` (sem `alert()`).<br>3. Conta criada via `authService.signUp` e convite consumido via `inviteService.consumeInviteKey`.<br>4. Zero `console.log` de credenciais. | TASK-008, TASK-010 | TEST-005 | EM ANDAMENTO |
+| **RF-006** | Autenticação (`/login`) | Autenticar usuário existente via `authService.signIn` com e-mail e chave de acesso. | BR-001, BR-005, BR-006, BR-012 | 1. Credenciais válidas iniciam sessão e navegam para `/home`.<br>2. Credenciais inválidas exibem toast de erro e mantêm em `/login`.<br>3. Botão exibe loading e impede reenvio duplicado.<br>4. Nenhuma senha é registrada em console. | TASK-007, TASK-011 | TEST-006 | EM ANDAMENTO |
+| **RF-007** | Persistência de sessão e Logout (`AuthContext`) | Sincronizar sessão real via `getSession()` e `onAuthStateChange()` do Supabase e permitir logout pelo menu `NavUser`. | BR-001, BR-008, BR-009 | 1. Aplicação inicia sem bypass (`isAuthenticated = false` até confirmação de sessão).<br>2. Recarregar `/home` com sessão ativa preserva o acesso.<br>3. Logout limpa sessão e redireciona para `/login`. | TASK-011 | TEST-007 | EM ANDAMENTO |
+| **RF-008** | Recuperação de chave de acesso (`/recuperar-chave`) | Permitir solicitar e-mail de redefinição de senha a partir do login. | BR-005, BR-012, BR-013 | 1. Link "Esqueceu a chave?" navega para `/recuperar-chave`.<br>2. Envio aciona `authService.resetPassword(email)` com feedback neutro de sucesso ou erro. | TASK-012 | TEST-008 | EM ANDAMENTO |
+| **RF-009** | Menu do usuário autenticado (`NavUser`) | Exibir avatar/iniciais e e-mail no rodapé da `AppSidebar` com dropdown para `/perfil` e logout. | BR-008, BR-014 | 1. Exibe avatar e e-mail do usuário autenticado.<br>2. Dropdown abre opções funcionais para `Editar Perfil` (`/perfil`) e `Encerrar Sessão`. | TASK-005, TASK-013 | TEST-009 | EM ANDAMENTO |
+| **RF-010** | Edição de perfil (`/perfil`) | Permitir ao usuário autenticado atualizar seu e-mail e/ou nova chave de acesso. | BR-005, BR-006, BR-012, BR-014 | 1. Pré-preenche e-mail atual do usuário.<br>2. Permite alterar e-mail e/ou senha de forma segura via `authService.updateProfile`.<br>3. Exibe feedback via `sonner` sem logar credenciais. | TASK-013 | TEST-010 | EM ANDAMENTO |
+| **RF-011** | Dashboard inicial (`HomePage`: `SectionCards` + `TechCatalog` + `TechTable`) | Renderizar os 4 cards de resumo, a grade visual das 11 tecnologias (`/img/*.png`) e a tabela filtrável por busca/categoria. | BR-001, BR-010 | 1. Todas as 11 imagens carregam com caminhos `/img/<slug>.png` (incluindo `electronjs.png` lowercase) e `key`/`alt` válidos.<br>2. Filtro por categoria na `AppSidebar` ou na `HomePage` filtra catálogo e tabela.<br>3. Layout responsivo fiel à composição do `dashboard-01`. | TASK-003, TASK-014 | TEST-011 | EM ANDAMENTO |
+| **RF-012** | Página 404 (`NotFoundPage`) | Exibir tela de erro 404 no padrão Vaporwave para rotas inexistentes com botão de retorno contextual. | BR-009, BR-011 | 1. Rotas não mapeadas exibem `NotFoundPage` estilizada.<br>2. Botão retorna para `/home` (se autenticado) ou `/login` (se visitante). | TASK-015 | TEST-012 | EM ANDAMENTO |
+| **RF-013** | Detalhamento interativo das trilhas tecnológicas **[A DEFINIR]** | Navegação interna ao selecionar uma tecnologia específica na `Home`. | BR-010 | A ser especificado após definição humana da Seção 11 de `PRODUCT_SPEC.md`. | TASK-016 | TEST-013 | BLOQUEADO |
+| **RF-014** | Notificações globais (`sonner`) | Prover feedback visual não bloqueante em toda a aplicação. | BR-012 | 1. `<Toaster />` montado na raiz (`src/main.jsx`).<br>2. Zero ocorrências de `window.alert()` no código. | TASK-007 | TEST-014 | EM ANDAMENTO |
 
 ---
 
 ## 2. Requisitos Não Funcionais (RNF)
 
-### 2.1. Segurança
-
 | ID | Categoria | Requisito | Critério de Aceitação | Tarefas | Testes |
 | --- | --- | --- | --- | --- | --- |
-| **RNF-001** | Segurança — Sigilo de credenciais | Credenciais, senhas, tokens de convite e tokens de sessão jamais podem ser impressos em `console.log` ou armazenados em texto plano no repositório. | Busca estática no código (`src/`) confirma ausência de logs de `password`, `email`, `inviteKey` ou chaves de API. | TASK-007, TASK-010, TASK-011, TASK-013 | TEST-015 |
-| **RNF-002** | Segurança — Gestão de segredos | Chaves de serviços externos (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) devem ser carregadas exclusivamente por variáveis de ambiente e jamais versionadas no Git; chaves privilegiadas (`service_role`) nunca podem existir no frontend. | `.env.local` listado em `.gitignore`; `.env.example` documentado apenas com placeholders; nenhuma chave sensível em arquivos versionados. | TASK-007 | TEST-015 |
-| **RNF-003** | Segurança — Integridade de convites e RLS | A validação e o consumo de `invite_keys` devem ser protegidos por Row Level Security (RLS) e/ou função RPC no banco, evitando enumeração de chaves e condição de corrida (dois cadastros simultâneos com o mesmo token). | Política RLS e/ou RPC documentada e validada: consulta não expõe lista completa de convites e segunda tentativa com o mesmo token falha. | TASK-008 | TEST-004, TEST-005 |
-| **RNF-004** | Segurança — Isolamento de dados do usuário | Um usuário autenticado somente pode ler e alterar seus próprios dados de perfil; rotas privadas não renderizam dados protegidos para visitantes não autenticados. | Tentativa de acesso a `/home` sem sessão redireciona para `/`; atualização de perfil atua apenas sobre `auth.uid()`. | TASK-008, TASK-011, TASK-013 | TEST-007, TEST-010 |
-
-### 2.2. Desempenho
-
-| ID | Categoria | Requisito | Critério de Aceitação | Tarefas | Testes |
-| --- | --- | --- | --- | --- | --- |
-| **RNF-005** | Desempenho — Mídia e assets | O vídeo de fundo (`background.mp4`) e as imagens das tecnologias devem carregar sem travar a interação principal (`pointer-events-none` no vídeo, atributos `loading="lazy"` quando aplicável e resolução adequada). | Vídeo não bloqueia interação; imagens carregam sem 404 e sem layout shift excessivo; build `vite build` conclui sem alertas críticos de bundle. | TASK-003, TASK-014, TASK-018 | TEST-011 |
-| **RNF-006** | Desempenho — Animações e compilação | Transições de UI devem usar propriedades aceleradas por GPU (`transform`, `opacity`) e permanecer compatíveis com o React Compiler configurado no Vite. | Animações executam suavemente sem warnings do React Compiler ou do ESLint (`eslint-plugin-react-hooks`). | TASK-002, TASK-005 | TEST-002 |
-
-### 2.3. Acessibilidade e Responsividade
-
-| ID | Categoria | Requisito | Critério de Aceitação | Tarefas | Testes |
-| --- | --- | --- | --- | --- | --- |
-| **RNF-007** | Acessibilidade | Todos os inputs devem estar associados a `<Label htmlFor="...">`, botões devem possuir rótulos claros ou `aria-label` (incluindo ícones de voltar/avançar), navegação por teclado deve funcionar em formulários e sidebar (`Ctrl/Cmd + B`), e o contraste sobre o fundo escuro deve preservar legibilidade. | Inspeção de acessibilidade em formulários e navegação por teclado (`Tab`, `Enter`, `Escape`) aprovada sem elementos interativos sem rótulo (ex.: substituir ícones `<ChevronLeft>` clicáveis por `<button aria-label="...">`). | TASK-004, TASK-009, TASK-010, TASK-011, TASK-013, TASK-018 | TEST-001, TEST-015 |
-| **RNF-008** | Responsividade | A interface deve adaptar-se a viewports mobile (`< 768px`, via `useIsMobile` + `Sheet` da sidebar) e desktop (`>= 768px`) sem sobreposição quebrada ou corte de formulários. | Validação visual em mobile (375px), tablet (768px) e desktop (1280px+) sem overflow horizontal indesejado e com formulários totalmente utilizáveis. | TASK-004, TASK-014, TASK-018 | TEST-001, TEST-011 |
-
-### 2.4. Compatibilidade, Qualidade e Confiabilidade
-
-| ID | Categoria | Requisito | Critério de Aceitação | Tarefas | Testes |
-| --- | --- | --- | --- | --- | --- |
-| **RNF-009** | Compatibilidade de navegadores | A aplicação deve funcionar nas duas versões mais recentes de Chrome, Firefox, Edge e Safari, usando sintaxe padrão ES Modules e CSS suportado pelo Tailwind v4. | Build de produção carrega e executa sem erros de runtime em navegadores modernos; HTML declara `lang="pt-BR"`. | TASK-002, TASK-018 | TEST-015 |
-| **RNF-010** | Qualidade de código (Lint & Build) | O repositório deve passar integralmente em `npm run lint` (zero erros) e `npm run build` (exit code 0) antes de qualquer tarefa ser marcada como concluída. | Execução limpa de `npm run lint` e `npm run build` registrada em `IMPLEMENTATION_STATUS.md`. | TASK-002 (e todas as tarefas seguintes) | TEST-015 |
-| **RNF-011** | Testabilidade e cobertura automatizada | Os fluxos críticos (roteamento, transições, validação de convite, cadastro, login, edição de perfil e catálogo `Home`) devem possuir testes automatizados executáveis localmente sem depender de backend real (mocks controlados). | Suíte Vitest + React Testing Library configurada em `package.json` (`npm test`) executando com 100% de aprovação. | TASK-017 | TEST-001 a TEST-015 |
-| **RNF-012** | Resiliência a falhas externas | Falhas na comunicação com Supabase ou recursos estáticos não podem quebrar a renderização da aplicação (evitar tela branca) e devem oferecer recuperação ao usuário. | Erros assíncronos capturados com `try/catch/finally`, estado `loading` sempre restaurado e feedback exibido. | TASK-007, TASK-009, TASK-010, TASK-011, TASK-013 | TEST-004, TEST-005, TEST-006 |
+| **RNF-001** | Segurança — Sigilo | Jamais logar senhas, tokens ou credenciais em `console.log` nem versionar segredos. | Busca estática em `src/` confirma ausência de logs sensíveis. | TASK-007, TASK-010, TASK-011, TASK-013 | TEST-015 |
+| **RNF-002** | Segurança — Segredos | Carregar `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` exclusivamente via env vars; jamais usar `service_role` no frontend. | `.env.example` versionado sem valores reais; `.env.local` ignorado no `.gitignore`. | TASK-007 | TEST-015 |
+| **RNF-003** | Segurança — RLS e atomicidade | Proteger `invite_keys` com RLS e funções RPC atômicas (`validate_invite_key` / `consume_invite_key`). | Migration SQL versionada e validada no Supabase. | TASK-008 | TEST-004, TEST-005 |
+| **RNF-004** | Segurança — Isolamento | Rotas privadas bloqueadas sem sessão; edição de perfil restrita ao próprio `auth.uid()`. | `ProtectedRoute` ativo e `updateUser` restrito à sessão vigente. | TASK-008, TASK-011, TASK-013 | TEST-007, TEST-010 |
+| **RNF-005** | Desempenho — Mídia e bundle | Vídeo de fundo não bloqueante (`pointer-events-none`), imagens com `loading="lazy"` e build limpo. | `npm run build` sem erros críticos e imagens sem 404. | TASK-003, TASK-014, TASK-018 | TEST-011 |
+| **RNF-006** | Desempenho — React Compiler | Código 100% compatível com React 19 + React Compiler e Rules of Hooks. | Zero warnings/erros de `eslint-plugin-react-hooks`. | TASK-002, TASK-005 | TEST-002 |
+| **RNF-007** | Acessibilidade | Labels associados (`htmlFor`), botões semânticos com `aria-label`, navegação por teclado (`Tab`, `Ctrl+B`). | Inspeção estática e de teclado aprovada em todos os formulários e sidebar. | TASK-004, TASK-005, TASK-009..013, TASK-018 | TEST-001, TEST-015 |
+| **RNF-008** | Responsividade | Adaptação fluida em mobile (`< 768px` via `Sheet`), tablet e desktop sem overflow horizontal. | Layout validado em mobile, tablet e desktop. | TASK-004, TASK-005, TASK-014, TASK-018 | TEST-001, TEST-011 |
+| **RNF-009** | Compatibilidade | Suporte às versões atuais de Chrome, Firefox, Edge e Safari; HTML com `lang="pt-BR"`. | `index.html` com `lang="pt-BR"` e build ES Modules padrão. | TASK-002, TASK-018 | TEST-015 |
+| **RNF-010** | Qualidade (Lint & Build) | `npm run lint` e `npm run build` devem concluir com exit code `0`. | Execução real registrada em `IMPLEMENTATION_STATUS.md`. | TASK-002 e todas as tarefas | TEST-015 |
+| **RNF-011** | Testabilidade | Suíte automatizada (Vitest + React Testing Library) executável offline com mocks de serviços. | `npm run test:run` passando 100%. | TASK-017 | TEST-001..015 |
+| **RNF-012** | Resiliência | Falhas de rede ou ausência de `.env.local` não causam tela branca; estados de loading sempre restaurados em `finally`. | Tratamento `try/catch/finally` e aviso claro quando Supabase não estiver configurado. | TASK-007, TASK-009..013 | TEST-004..006 |
 
 ---
 
-## 3. Restrições Técnicas e Operacionais
+## 3. Matriz de Rastreabilidade
 
-1. **Stack Frontend:** JavaScript (JSX, sem TypeScript no momento), React 19 com React Compiler, Vite 8, Tailwind CSS v4 e shadcn/ui (`radix-nova`).
-2. **Case-sensitivity de arquivos:** O ambiente de desenvolvimento e deploy (Linux) diferencia maiúsculas de minúsculas; todos os imports e caminhos em `public/` devem corresponder exatamente ao nome do arquivo no disco.
-3. **Sem backend customizado próprio na v1.0:** A arquitetura prevê uso direto do Supabase (Auth + PostgreSQL/RLS) como BaaS; caso surja uma API REST própria no futuro, a decisão sobre `axios` deverá ser formalizada em `ARCHITECTURE.md`.
-4. **Independência de ambiente local:** `node_modules/` não é versionado; qualquer novo ambiente exige `npm install` e configuração de `.env.local`.
-
----
-
-## 4. Matriz de Rastreabilidade
-
-| Regra de Negócio | Requisitos | Tarefas | Testes Planejados |
+| Regra | Requisitos | Tarefas | Testes |
 | --- | --- | --- | --- |
-| BR-001 | RF-001, RF-006, RF-007, RF-011, RNF-004 | TASK-004, TASK-011, TASK-014 | TEST-001, TEST-006, TEST-007, TEST-011 |
+| BR-001 | RF-002, RF-003, RF-006, RF-007, RF-011, RNF-004 | TASK-005, TASK-006, TASK-011, TASK-014 | TEST-002, TEST-003, TEST-006, TEST-007, TEST-011 |
 | BR-002 | RF-003, RF-004, RF-005, RNF-003 | TASK-006, TASK-008, TASK-009, TASK-010 | TEST-003, TEST-004, TEST-005 |
 | BR-003 | RF-004, RF-005, RNF-003 | TASK-008, TASK-009, TASK-010 | TEST-004, TEST-005 |
 | BR-004 | RF-004 | TASK-009 | TEST-004 |
@@ -88,9 +62,9 @@
 | BR-006 | RF-005, RF-006, RF-010 | TASK-010, TASK-011, TASK-013 | TEST-005, TEST-006, TEST-010 |
 | BR-007 | RF-005 | TASK-010 | TEST-005 |
 | BR-008 | RF-001, RF-002, RF-003, RF-007, RF-009 | TASK-004, TASK-005, TASK-006, TASK-011, TASK-013 | TEST-001, TEST-002, TEST-003, TEST-007, TEST-009 |
-| BR-009 | RF-007, RF-012 | TASK-011, TASK-015 | TEST-007, TEST-012 |
+| BR-009 | RF-003, RF-007, RF-012 | TASK-006, TASK-011, TASK-015 | TEST-003, TEST-007, TEST-012 |
 | BR-010 | RF-011, RF-013, RNF-005 | TASK-003, TASK-014, TASK-016 | TEST-011, TEST-013 |
-| BR-011 | RF-001, RNF-007, RNF-008 | TASK-001, TASK-002, TASK-004 | TEST-001 |
-| BR-012 | RF-004, RF-005, RF-006, RF-008, RF-010, RF-014, RNF-001, RNF-012 | TASK-007, TASK-009, TASK-010, TASK-011, TASK-012, TASK-013 | TEST-004, TEST-005, TEST-006, TEST-014, TEST-015 |
+| BR-011 | RF-001, RF-002, RF-012, RNF-007, RNF-008 | TASK-001, TASK-002, TASK-004, TASK-005 | TEST-001, TEST-002 |
+| BR-012 | RF-004, RF-005, RF-006, RF-008, RF-010, RF-014, RNF-001, RNF-012 | TASK-007, TASK-009..013 | TEST-004..006, TEST-014, TEST-015 |
 | BR-013 | RF-008 | TASK-012 | TEST-008 |
 | BR-014 | RF-009, RF-010, RNF-004 | TASK-008, TASK-013 | TEST-009, TEST-010 |
