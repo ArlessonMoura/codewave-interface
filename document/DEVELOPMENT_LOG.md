@@ -1,0 +1,98 @@
+# DEVELOPMENT_LOG.md — Histórico de Desenvolvimento
+
+**Projeto:** CodeWave Interface (`Trilha Neon` v1.0)  
+**Finalidade:** Diário técnico cronológico de alterações relevantes, decisões, problemas identificados e evolução do repositório.
+
+> [!NOTE]
+> Este documento preserva o histórico cronológico. Para o estado vigente do produto, arquitetura e execução, consulte [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md), [ARCHITECTURE.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/ARCHITECTURE.md) e [IMPLEMENTATION_STATUS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/IMPLEMENTATION_STATUS.md).
+
+---
+
+## 2026-12-27 — Implantação da Governança Documental e Auditoria Integral do Repositório
+
+### Contexto
+Adição do manual de metodologia [DOCUMENTATION_STANDARD.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/DOCUMENTATION_STANDARD.md) ao projeto e necessidade de estabelecer a documentação completa de governança agêntica a partir da análise real de todo o código-fonte, configurações e histórico Git.
+
+### Alterações
+- Criado [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) formalizando o domínio **Trilha Neon v1.0**, atores, jornadas, entidades, regras de negócio (`BR-001` a `BR-014`) e lacunas de especificação em aberto.
+- Criado [REQUIREMENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/REQUIREMENTS.md) com requisitos funcionais (`RF-001` a `RF-014`), não funcionais (`RNF-001` a `RNF-012`) e matriz de rastreabilidade (`BR → RF/RNF → TASK → TEST`).
+- Criado [ARCHITECTURE.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/ARCHITECTURE.md) espelhando a stack exata, estrutura real de pastas, arquitetura alvo com Supabase/RLS e decisões arquiteturais (`ADR-001` a `ADR-007`).
+- Criado [IMPLEMENTATION_PLAN.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/IMPLEMENTATION_PLAN.md) decompondo o projeto em 5 Fases e 18 tarefas especificadas (`TASK-001` a `TASK-018`).
+- Criado [IMPLEMENTATION_STATUS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/IMPLEMENTATION_STATUS.md) com estado operacional real, inventário de bugs e seção `HANDOFF`.
+- Criado [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md) na raiz do repositório como contrato operacional para agentes de IA.
+
+### Decisões
+- Mantidos todos os documentos de especificação/planejamento dentro da pasta existente `document/` (ao lado de `DOCUMENTATION_STANDARD.md`), mantendo apenas `AGENTS.md` na raiz do repositório.
+- Lacunas de negócio ainda não definidas no código (ex.: comportamento ao clicar nas tecnologias da `Home`, revisão do limite de senha de 10 caracteres, campos extras de perfil) foram registradas explicitamente como **[A DEFINIR]** em vez de assumidas.
+- Definida a estratégia alvo de segurança para `invite_keys` via RLS + funções RPC no Supabase (`ADR-003`) e camada centralizada `src/services/` (`ADR-004`).
+
+### Problemas identificados na auditoria do código
+- `node_modules/` ausente no workspace (`npm run lint` e `npm run build` retornam exit code `127`).
+- `logged` hardcoded como `true` em `src/components/context/index.jsx`.
+- Login mockado (`const success = true`) e `console.log(email, password)` em `LoginForm.jsx`, `CreateProfileForm.jsx` e `EditProfileForm.jsx`.
+- Botões `type="submit"` fora do `<form>` sem atributo `form="..."` em `CreateProfileForm.jsx`, `EditProfileForm.jsx` e `SendInviteToken.jsx`; handler fora do componente e `loading` não reativo em `SendInviteToken.jsx`.
+- Estado `isMainVisible` não compartilhado em `useAppTransition.jsx` e timers sem cleanup.
+- Caminhos quebrados `../../public/img/...`, divergência de case (`Electronjs.png` vs `electronjs`) e prop `key` ausente em `Home.jsx`.
+- Fontes `VT323`, `Monoton` e `Press Start 2P` referenciadas em `src/index.css` sem estarem importadas.
+- Duplicidade de pastas de hooks (`src/hooks/` e `src/components/hooks/`) e arquivo vazio `useAxios.jsx`.
+
+### Resultado
+Baseline documental completa e rastreável criada sem modificar código de produção. Ambiente pronto para iniciar `TASK-002`.
+
+### Documentos afetados
+- `AGENTS.md`
+- `document/PRODUCT_SPEC.md`
+- `document/REQUIREMENTS.md`
+- `document/ARCHITECTURE.md`
+- `document/IMPLEMENTATION_PLAN.md`
+- `document/IMPLEMENTATION_STATUS.md`
+- `document/DEVELOPMENT_LOG.md`
+
+---
+
+## 2026-08-06 — Snapshot de Interface Vaporwave, Formulários e Assets (`commit 6418a57`)
+
+### Contexto
+Registro de progresso acumulado no repositório antes da formatação do computador do desenvolvedor (`save all changes to format pc`).
+
+### Alterações
+- Removida a página simples `src/pages/Login.jsx` em favor de um layout raiz persistente (`src/pages/RootLayout.jsx`) com vídeo ambiente (`src/assets/img/background.mp4`), janela central translúcida e `Sidebar` flutuante à direita.
+- Adicionados componentes shadcn/ui em `src/components/ui/`: `accordion`, `card`, `input`, `label`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `tooltip` e `src/hooks/use-mobile.js`.
+- Criados formulários e componentes de domínio: `LoginForm.jsx`, `SendInviteToken.jsx`, `CreateProfileForm.jsx`, `EditProfileForm.jsx` e stub `Avatar.jsx`.
+- Criada página `src/pages/Home.jsx` referenciando 11 tecnologias e adicionados assets em `public/img/` e `src/assets/img/`.
+- Criado contexto global (`src/components/context/MyContext.jsx`, `index.jsx`) e hooks iniciais (`useAppTransition.jsx`, rascunho comentado `useSupabase.jsx`, arquivo vazio `useAxios.jsx`).
+- Refinado o tema Vaporwave e mapeamento de variáveis shadcn em `src/index.css`.
+
+### Decisões
+- Adoção de layout shell único com autenticação em painel lateral flutuante em vez de página isolada de login.
+- Fixação do tema Vaporwave sem alternância para modo claro (registrada em comentário em `src/index.css`).
+- Direcionamento planejado para validação de convites via tabela `invite_keys` no Supabase e toasts via `sonner` (esboçado em `useSupabase.jsx`).
+
+### Problemas identificados
+- Snapshot salvo em estado intermediário de desenvolvimento, deixando integrações pendentes, formulários parcialmente desconectados e código comentado de navegação da sidebar em `RootLayout.jsx`.
+
+### Resultado
+Protótipo visual avançado salvo com segurança no Git antes da formatação da máquina.
+
+### Documentos afetados
+- Reconstruído retrospectivamente na criação da governança documental em `2026-12-27`.
+
+---
+
+## 2026-03-22 — Commit Inicial do Projeto (`commit b10ed3a`)
+
+### Contexto
+Criação do repositório `codewave-interface` com base moderna React + Vite + Tailwind CSS v4 + shadcn/ui.
+
+### Alterações
+- Configurados `package.json`, `vite.config.js` (com React Compiler e `vite-tsconfig-paths`), `eslint.config.js`, `jsconfig.json`, `components.json`, `index.html` (`data-theme="vaporwave"`).
+- Criados `src/main.jsx`, `src/App.jsx`, `src/index.css`, `src/lib/utils.js`, `src/components/ui/button.jsx` e páginas iniciais `src/pages/Login.jsx` e `src/pages/NotFound.jsx`.
+
+### Decisões
+- Stack baseada em React 19, Vite 8, React Router 7, Tailwind CSS v4 e shadcn/ui (`radix-nova`) em JavaScript (JSX).
+
+### Resultado
+Fundação técnica inicial versionada na branch `main`.
+
+### Documentos afetados
+- Reconstruído retrospectivamente na criação da governança documental em `2026-12-27`.
