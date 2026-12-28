@@ -1,6 +1,11 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
+import AccessStatusGuard from "@/components/AccessStatusGuard";
+import ProfileCompletionGuard from "@/components/ProfileCompletionGuard";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
+import RoleRoute from "@/components/RoleRoute";
+import { useAuth } from "@/context/AuthContext";
 import AuthLayout from "@/layouts/AuthLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
@@ -12,11 +17,44 @@ import ProfilePage from "@/pages/ProfilePage";
 import RegisterPage from "@/pages/RegisterPage";
 import TrackDetailPage from "@/pages/TrackDetailPage";
 
+// Caminho 2 (Adm Master) obrigatoriamente lazy-loaded (ADR-008 / RNF-014)
+const AdminEntryPlaceholder = lazy(
+  () => import("@/pages/admin/AdminEntryPlaceholder")
+);
+
+function RootRedirect() {
+  const { isAuthenticated, loading, defaultAuthenticatedPath } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background font-mono text-lg tracking-widest text-secondary">
+        SINCRONIZANDO_ACESSO...
+      </div>
+    );
+  }
+
+  return (
+    <Navigate
+      to={isAuthenticated ? defaultAuthenticatedPath : "/login"}
+      replace
+    />
+  );
+}
+
+function LazyFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background font-mono text-lg tracking-widest text-secondary">
+      CARREGANDO_MÓDULO...
+    </div>
+  );
+}
+
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/home" replace />} />
+      <Route path="/" element={<RootRedirect />} />
 
+      {/* Rotas Públicas (AuthLayout) */}
       <Route element={<PublicOnlyRoute />}>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
@@ -26,11 +64,29 @@ function App() {
         </Route>
       </Route>
 
+      {/* Rotas Autenticadas */}
       <Route element={<ProtectedRoute />}>
-        <Route element={<DashboardLayout />}>
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/trilha/:slug" element={<TrackDetailPage />} />
-          <Route path="/perfil" element={<ProfilePage />} />
+        {/* Caminho 1 — Estudante (e Adm Master em modo "Ver como Estudante") */}
+        <Route element={<ProfileCompletionGuard />}>
+          <Route element={<AccessStatusGuard />}>
+            <Route element={<DashboardLayout />}>
+              <Route path="/home" element={<HomePage />} />
+              <Route path="/trilha/:slug" element={<TrackDetailPage />} />
+              <Route path="/perfil" element={<ProfilePage />} />
+            </Route>
+          </Route>
+        </Route>
+
+        {/* Caminho 2 — Adm Master (Lazy-loaded, bloqueado para estudantes) */}
+        <Route element={<RoleRoute allowedRoles={["admin_master"]} />}>
+          <Route
+            path="/admin/*"
+            element={
+              <Suspense fallback={<LazyFallback />}>
+                <AdminEntryPlaceholder />
+              </Suspense>
+            }
+          />
         </Route>
       </Route>
 

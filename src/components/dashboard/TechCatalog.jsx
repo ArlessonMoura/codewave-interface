@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { Link } from "react-router";
-import { Sparkles } from "lucide-react";
+import { Lock, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   COURSE_META,
   getTechnologyChecklistIds,
@@ -19,6 +20,9 @@ export function TechCatalog({
   technologies,
   activeCategoryId,
   activeCategoryLabel,
+  canAccessExtra = false,
+  canRequestExtra = false,
+  loading = false,
 }) {
   const completedIds = getCompletedTopicIds();
   const isEspecialFilter = activeCategoryId === "especial";
@@ -69,7 +73,13 @@ export function TechCatalog({
           </div>
         )}
 
-        {technologies.length === 0 ? (
+        {loading && technologies.length === 0 ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <Skeleton key={idx} className="h-64 w-full rounded-xl" />
+            ))}
+          </div>
+        ) : technologies.length === 0 ? (
           <div className="flex min-h-44 items-center justify-center rounded-xl border border-dashed border-secondary/35 bg-black/25 p-6 font-mono text-base tracking-widest text-muted-foreground">
             NENHUM_MÓDULO_ENCONTRADO_NESTA_CATEGORIA
           </div>
@@ -81,13 +91,16 @@ export function TechCatalog({
               const doneCount = checklistIds.filter((id) =>
                 completedIds.includes(id)
               ).length;
+              const isLockedExtra = Boolean(tech.extra && !canAccessExtra);
 
               return (
                 <Link
                   key={tech.slug}
                   to={`/trilha/${tech.slug}`}
                   style={{ animationDelay: `${index * 35}ms` }}
-                  aria-label={`Abrir trilha ${tech.name} (${totalCount} tópicos)`}
+                  aria-label={`Abrir trilha ${tech.name} (${totalCount} tópicos${
+                    isLockedExtra ? ", módulo extra bloqueado" : ""
+                  })`}
                   className="ova-holo-card ova-hud-frame group flex flex-col justify-between gap-4 rounded-xl p-5 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
                 >
                   {/* Micro-telemetria superior */}
@@ -96,8 +109,19 @@ export function TechCatalog({
                       MOD.{String(index + 1).padStart(2, "0")}
                     </span>
                     {tech.extra ? (
-                      <span className="rounded border border-amber-400/50 bg-amber-500/12 px-1.5 py-0.5 text-[10px] tracking-[0.18em] text-amber-300">
-                        EXTRA
+                      <span
+                        className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] tracking-[0.16em] ${
+                          isLockedExtra
+                            ? "border-amber-400/55 bg-amber-500/14 text-amber-300"
+                            : "border-[#c4ff00]/55 bg-[#c4ff00]/12 text-[#c4ff00]"
+                        }`}
+                      >
+                        {isLockedExtra && <Lock className="size-2.5" />}
+                        {isLockedExtra
+                          ? canRequestExtra
+                            ? "DESBLOQUEAR"
+                            : "EXTRA"
+                          : "EXTRA // ON"}
                       </span>
                     ) : (
                       <span className="text-primary/85">{tech.block}</span>
@@ -106,14 +130,22 @@ export function TechCatalog({
 
                   {/* Emblema vetorial grande centralizado */}
                   <div className="flex flex-1 flex-col items-center justify-center gap-4 py-3">
-                    <div className="relative flex size-32 items-center justify-center rounded-2xl border border-secondary/25 bg-[radial-gradient(circle_at_center,rgba(0,245,255,0.14)_0%,rgba(255,20,200,0.06)_52%,transparent_75%)] p-4 transition-all duration-300 group-hover:border-secondary/65 group-hover:shadow-[0_0_28px_rgba(0,245,255,0.22),inset_0_0_20px_rgba(255,20,200,0.16)]">
+                    <div
+                      className={`relative flex size-32 items-center justify-center rounded-2xl border p-4 transition-all duration-300 ${
+                        isLockedExtra
+                          ? "border-amber-400/35 bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.12)_0%,rgba(255,20,200,0.05)_52%,transparent_75%)] group-hover:border-amber-400/70"
+                          : "border-secondary/25 bg-[radial-gradient(circle_at_center,rgba(0,245,255,0.14)_0%,rgba(255,20,200,0.06)_52%,transparent_75%)] group-hover:border-secondary/65 group-hover:shadow-[0_0_28px_rgba(0,245,255,0.22),inset_0_0_20px_rgba(255,20,200,0.16)]"
+                      }`}
+                    >
                       <img
                         src={tech.img}
                         alt={`Emblema ${tech.name}`}
                         width={96}
                         height={96}
                         loading="lazy"
-                        className="size-24 object-contain drop-shadow-[0_0_12px_rgba(0,245,255,0.32)] transition-transform duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_18px_rgba(255,20,200,0.55)]"
+                        className={`size-24 object-contain drop-shadow-[0_0_12px_rgba(0,245,255,0.32)] transition-transform duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_18px_rgba(255,20,200,0.55)] ${
+                          isLockedExtra ? "opacity-80" : ""
+                        }`}
                       />
                     </div>
 
@@ -129,18 +161,28 @@ export function TechCatalog({
                       aria-hidden="true"
                     />
                     <div className="flex items-center justify-between font-mono text-xs tracking-[0.18em]">
-                      <span className="inline-flex items-center gap-1.5 text-[#c4ff00]">
-                        <span className="ova-led size-1.5 text-[#c4ff00]" />
-                        {doneCount > 0
-                          ? `${String(doneCount).padStart(2, "0")}/${String(
-                              totalCount
-                            ).padStart(2, "0")} CONCLUÍDOS`
-                          : `${String(totalCount).padStart(2, "0")} ${
-                              totalCount === 1 ? "ITEM" : "ITENS"
-                            }`}
+                      <span
+                        className={`inline-flex items-center gap-1.5 ${
+                          isLockedExtra ? "text-amber-300" : "text-[#c4ff00]"
+                        }`}
+                      >
+                        <span
+                          className={`ova-led size-1.5 ${
+                            isLockedExtra ? "text-amber-300" : "text-[#c4ff00]"
+                          }`}
+                        />
+                        {isLockedExtra
+                          ? "VITRINE"
+                          : doneCount > 0
+                            ? `${String(doneCount).padStart(2, "0")}/${String(
+                                totalCount
+                              ).padStart(2, "0")} CONCLUÍDOS`
+                            : `${String(totalCount).padStart(2, "0")} ${
+                                totalCount === 1 ? "ITEM" : "ITENS"
+                              }`}
                       </span>
                       <span className="text-secondary/75 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-secondary">
-                        ACESSAR &gt;&gt;
+                        {isLockedExtra ? "VER_EMENTA >>" : "ACESSAR >>"}
                       </span>
                     </div>
                   </div>
@@ -172,4 +214,7 @@ TechCatalog.propTypes = {
   ).isRequired,
   activeCategoryId: PropTypes.string.isRequired,
   activeCategoryLabel: PropTypes.string.isRequired,
+  canAccessExtra: PropTypes.bool,
+  canRequestExtra: PropTypes.bool,
+  loading: PropTypes.bool,
 };

@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router";
 import { useAuth } from "@/context/AuthContext";
 
 export default function PublicOnlyRoute() {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, defaultAuthenticatedPath } = useAuth();
 
   if (loading) {
     return (
@@ -13,7 +13,7 @@ export default function PublicOnlyRoute() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/home" replace />;
+    return <Navigate to={defaultAuthenticatedPath} replace />;
   }
 
   return <Outlet />;

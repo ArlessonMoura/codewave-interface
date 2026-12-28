@@ -108,7 +108,7 @@ export default function ProfilePage() {
                   nova_chave_acesso
                 </Label>
                 <span className="font-mono text-xs uppercase text-primary/85">
-                  [opcional • 6-10 chars]
+                  [opcional • 8-64 chars]
                 </span>
               </div>
               <Input
@@ -116,8 +116,8 @@ export default function ProfilePage() {
                 type="password"
                 autoComplete="new-password"
                 placeholder="Deixe vazio para manter a atual"
-                minLength={6}
-                maxLength={10}
+                minLength={8}
+                maxLength={64}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="ova-input-hud h-11"

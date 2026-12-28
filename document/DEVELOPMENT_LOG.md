@@ -8,6 +8,30 @@
 
 ---
 
+## 2026-12-28 — Conclusão da Fase 06 (`TASK-019`, `TASK-020`, `TASK-021`): Schema v2.0, Auth Dual-Role, Guards e Vitrine Travada do Especial
+
+### Contexto
+Retomada da implementação após aprovação da governança v2.0, construindo toda a fundação de banco de dados, segurança, bifurcação pós-login (`student` vs. `admin_master`) e consumo dinâmico do catálogo.
+
+### Alterações
+- **`TASK-019` (Banco v2.0, CMS, Auditoria e Edge Function):**
+  - Revisado `supabase/migrations/002_bootcamp_core.sql`: removida coluna gerada automática de desconto; adicionados campos completos em `profiles` + trigger `guard_profile_sensitive_columns` contra auto-escalada de `role`, `guardian_consents` (LGPD menores `< 18`), `payments`, `enrollments` com `access_status`, `manual_access_override`, `platform_access_until`, `extra_access_until` e desconto 100% manual (`applied_discount_cents`), evolução de `invite_keys` (`cohort_id`, `target_role`, `referred_by_user_id`, `expires_at`) e view `v_referral_eligibility` (alertas de ganho/perda de elegibilidade).
+  - Criado `supabase/migrations/003_cms_and_audit.sql`: `tracks`, `modules`, `lessons` (`content_json` + `content_html`), `user_lesson_progress`, `project_submissions`, `lesson_form_responses`, `admin_audit_logs` (imutável via trigger), helper `can_access_extra_module`, bucket `lesson-media`, políticas RLS e seed idempotente das 17 trilhas oficiais.
+  - Criada Edge Function `supabase/functions/admin-delete-user/index.ts` validando JWT `admin_master`, exigindo confirmação digitada, gravando auditoria e deletando com segurança em `auth.users`.
+- **`TASK-020` (Auth Dual-Role, Guards, `BR-006` e `PREVIEW_DEV` Dual):**
+  - Criado `src/services/profileService.js` com `calculateAge`, `isMinorFromBirthDate`, `evaluateAccessState` (Soft Lock dias 1–10, Hard Lock dia 11+, `+1 ano` pós-conclusão e override manual) e queries Supabase.
+  - Evoluído `src/context/AuthContext.jsx` para expor `role`, `isAdminMaster`, `profile`, `enrollment`, `accessState`, `viewAsStudent` e `enterDevPreview("student" | "admin_master")` (exclusivo `DEV`).
+  - Criados `RoleRoute.jsx`, `ProfileCompletionGuard.jsx`, `AccessStatusGuard.jsx` e `src/pages/admin/AdminEntryPlaceholder.jsx` (carregado via `React.lazy` em `src/App.jsx`).
+  - Atualizada política de senha (`BR-006`) para `8–64` caracteres em `LoginPage.jsx`, `RegisterPage.jsx` e `ProfilePage.jsx`; adicionados botões `PREVIEW_ESTUDANTE` e `PREVIEW_ADM_MASTER` (DEV) em `LoginPage.jsx` e botão `VOLTAR_ADM` em `SiteHeader.jsx`.
+- **`TASK-021` (Catálogo Dinâmico e Vitrine Travada do Módulo Especial):**
+  - Criado `src/services/contentService.js` (leitura de `tracks`/`modules`/`lessons` no Supabase com fallback transparente para o seed oficial).
+  - Atualizados `HomePage.jsx`, `TechCatalog.jsx` e `TrackDetailPage.jsx` para exibir cadeado tático (`VITRINE`) nas trilhas do bloco `Especial` até conclusão 100% do curso principal e CTA `DESBLOQUEAR_MÓDULO_EXTRA` quando elegível.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados com chunk lazy separado para `/admin/*` e zero `console.log`/`alert()` em `src/`.
+
+---
+
 ## 2026-12-28 — Expansão Documental v2.0: Dois Caminhos (Estudante + Adm Master) e Studio VS Code
 
 ### Contexto

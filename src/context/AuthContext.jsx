@@ -1,35 +1,113 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import PropTypes from "prop-types";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { authService } from "@/services/authService";
+import {
+  evaluateAccessState,
+  profileService,
+} from "@/services/profileService";
 
 const AuthContext = createContext(null);
-const DEV_PREVIEW_STORAGE_KEY = "codewave_dev_preview";
+const DEV_PREVIEW_STORAGE_KEY = "codewave_dev_preview_role";
 
-const DEV_PREVIEW_SESSION = {
-  user: {
-    id: "dev-preview-user",
-    email: "dev@trilhaneon.local",
-  },
-  isDevPreview: true,
-};
-
-function readDevPreviewState() {
-  if (!import.meta.env.DEV) return false;
+function readDevPreviewRole() {
+  if (!import.meta.env.DEV) return null;
   try {
-    return window.sessionStorage.getItem(DEV_PREVIEW_STORAGE_KEY) === "1";
+    const raw = window.sessionStorage.getItem(DEV_PREVIEW_STORAGE_KEY);
+    if (raw === "student" || raw === "admin_master") return raw;
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
+function buildDevPreviewBundle(devRole) {
+  if (!import.meta.env.DEV || !devRole) return null;
+
+  if (devRole === "admin_master") {
+    return {
+      session: {
+        user: {
+          id: "dev-preview-admin",
+          email: "adm.master@trilhaneon.local",
+        },
+        isDevPreview: true,
+      },
+      profile: {
+        id: "dev-preview-admin",
+        email: "adm.master@trilhaneon.local",
+        role: "admin_master",
+        full_name: "Adm Master [DEV]",
+        profile_completed: true,
+        is_minor: false,
+      },
+      enrollment: null,
+    };
+  }
+
+  return {
+    session: {
+      user: {
+        id: "dev-preview-student",
+        email: "estudante@trilhaneon.local",
+      },
+      isDevPreview: true,
+    },
+    profile: {
+      id: "dev-preview-student",
+      email: "estudante@trilhaneon.local",
+      role: "student",
+      full_name: "Estudante Preview [DEV]",
+      phone: "(81) 99999-0000",
+      has_whatsapp: true,
+      birth_date: "2000-01-15",
+      is_minor: false,
+      profile_completed: true,
+    },
+    enrollment: {
+      id: "dev-preview-enrollment",
+      status: "active",
+      access_status: "active",
+      manual_access_override: false,
+      next_due_date: null,
+      completed_main_bootcamp: false,
+      completed_at: null,
+      platform_access_until: null,
+      has_extra_module: false,
+      extra_access_until: null,
+      applied_discount_cents: 0,
+    },
+  };
+}
+
 export function AuthProvider({ children }) {
-  const [devPreview, setDevPreview] = useState(readDevPreviewState);
+  const [devPreviewRole, setDevPreviewRole] = useState(readDevPreviewRole);
   const [session, setSession] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [enrollment, setEnrollment] = useState(null);
+  const [viewAsStudent, setViewAsStudent] = useState(false);
   const [loading, setLoading] = useState(
-    () => isSupabaseConfigured && !readDevPreviewState()
+    () => isSupabaseConfigured && !readDevPreviewRole()
   );
   const [validatedInviteKey, setValidatedInviteKey] = useState("");
+
+  const loadRemoteUserContext = useCallback(async (userId) => {
+    if (!userId) {
+      setProfile(null);
+      setEnrollment(null);
+      return;
+    }
+    const ctx = await profileService.fetchUserContext(userId);
+    setProfile(ctx.profile);
+    setEnrollment(ctx.enrollment);
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -40,9 +118,11 @@ export function AuthProvider({ children }) {
 
     authService
       .getSession()
-      .then(({ session: currentSession }) => {
-        if (isMounted) {
-          setSession(currentSession);
+      .then(async ({ session: currentSession }) => {
+        if (!isMounted) return;
+        setSession(currentSession);
+        if (currentSession?.user?.id) {
+          await loadRemoteUserContext(currentSession.user.id);
         }
       })
       .finally(() => {
@@ -52,8 +132,16 @@ export function AuthProvider({ children }) {
       });
 
     const subscription = authService.onAuthStateChange((nextSession) => {
-      if (isMounted) {
-        setSession(nextSession);
+      if (!isMounted) return;
+      setSession(nextSession);
+      if (nextSession?.user?.id) {
+        loadRemoteUserContext(nextSession.user.id).finally(() => {
+          if (isMounted) setLoading(false);
+        });
+      } else {
+        setProfile(null);
+        setEnrollment(null);
+        setViewAsStudent(false);
         setLoading(false);
       }
     });
@@ -62,42 +150,95 @@ export function AuthProvider({ children }) {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [loadRemoteUserContext]);
 
-  function enterDevPreview() {
+  const enterDevPreview = useCallback((nextRole = "student") => {
     if (!import.meta.env.DEV) return;
+    const normalized = nextRole === "admin_master" ? "admin_master" : "student";
     try {
-      window.sessionStorage.setItem(DEV_PREVIEW_STORAGE_KEY, "1");
+      window.sessionStorage.setItem(DEV_PREVIEW_STORAGE_KEY, normalized);
     } catch {
       // ignora indisponibilidade de sessionStorage
     }
-    setDevPreview(true);
+    setDevPreviewRole(normalized);
+    setViewAsStudent(false);
     setLoading(false);
-  }
+  }, []);
 
-  async function signOut() {
-    if (devPreview) {
+  const refreshProfile = useCallback(async () => {
+    if (session?.user?.id) {
+      await loadRemoteUserContext(session.user.id);
+    }
+  }, [session, loadRemoteUserContext]);
+
+  const signOut = useCallback(async () => {
+    if (devPreviewRole) {
       try {
         window.sessionStorage.removeItem(DEV_PREVIEW_STORAGE_KEY);
       } catch {
         // ignora indisponibilidade de sessionStorage
       }
-      setDevPreview(false);
+      setDevPreviewRole(null);
+      setViewAsStudent(false);
       setValidatedInviteKey("");
       return;
     }
 
     await authService.signOut();
     setSession(null);
+    setProfile(null);
+    setEnrollment(null);
+    setViewAsStudent(false);
     setValidatedInviteKey("");
-  }
+  }, [devPreviewRole]);
 
-  const activeSession = session ?? (devPreview ? DEV_PREVIEW_SESSION : null);
-  const isDevPreview = Boolean(!session && devPreview);
+  const devBundle = useMemo(
+    () => (!session ? buildDevPreviewBundle(devPreviewRole) : null),
+    [session, devPreviewRole]
+  );
+
+  const activeSession = session ?? devBundle?.session ?? null;
+  const activeProfile = session ? profile : (devBundle?.profile ?? null);
+  const activeEnrollment = session
+    ? enrollment
+    : (devBundle?.enrollment ?? null);
+  const isDevPreview = Boolean(!session && devBundle);
+
+  const role = activeProfile?.role ?? "student";
+  const isAdminMaster = role === "admin_master";
+
+  const accessState = useMemo(
+    () =>
+      evaluateAccessState({
+        enrollment: activeEnrollment,
+        isAdmin: isAdminMaster,
+      }),
+    [activeEnrollment, isAdminMaster]
+  );
+
+  const defaultAuthenticatedPath = useMemo(() => {
+    if (!activeSession?.user) return "/login";
+    if (isAdminMaster && !viewAsStudent) return "/admin";
+    if (!isAdminMaster && activeProfile && !activeProfile.profile_completed) {
+      return "/completar-perfil";
+    }
+    if (!isAdminMaster && accessState.isBlocked) {
+      return "/acesso-bloqueado";
+    }
+    return "/home";
+  }, [activeSession, isAdminMaster, viewAsStudent, activeProfile, accessState]);
 
   const value = {
     session: activeSession,
     user: activeSession?.user ?? null,
+    profile: activeProfile,
+    enrollment: activeEnrollment,
+    role,
+    isAdminMaster,
+    accessState,
+    viewAsStudent,
+    setViewAsStudent,
+    defaultAuthenticatedPath,
     isAuthenticated: Boolean(activeSession?.user),
     isDevPreview,
     loading,
@@ -105,6 +246,7 @@ export function AuthProvider({ children }) {
     validatedInviteKey,
     setValidatedInviteKey,
     enterDevPreview,
+    refreshProfile,
     signOut,
   };
 

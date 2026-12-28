@@ -49,7 +49,7 @@ export default function RegisterPage() {
 
       if (data?.session) {
         toast.success("PERFIL_CRIADO_COM_SUCESSO");
-        navigate("/home", { replace: true });
+        navigate("/", { replace: true });
       } else {
         toast.success("PERFIL_CRIADO: CONFIRME_SEU_EMAIL_PARA_ENTRAR");
         navigate("/login", { replace: true });
@@ -114,7 +114,7 @@ export default function RegisterPage() {
                 chave_acesso
               </Label>
               <span className="font-mono text-xs uppercase text-primary/85">
-                [6-10 chars]
+                [8-64 chars]
               </span>
             </div>
             <Input
@@ -123,8 +123,8 @@ export default function RegisterPage() {
               autoComplete="new-password"
               placeholder="••••••••"
               required
-              minLength={6}
-              maxLength={10}
+              minLength={8}
+              maxLength={64}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="ova-input-hud h-11"
@@ -144,8 +144,8 @@ export default function RegisterPage() {
               autoComplete="new-password"
               placeholder="••••••••"
               required
-              minLength={6}
-              maxLength={10}
+              minLength={8}
+              maxLength={64}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="ova-input-hud h-11"

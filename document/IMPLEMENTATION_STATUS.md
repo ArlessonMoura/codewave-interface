@@ -8,22 +8,18 @@
 
 ## 1. Estado Geral
 
-**Fundação v1.2 concluída em código (`AuthLayout` + `DashboardLayout` + 17 trilhas com emblemas `.svg` verificados + `TrackDetailPage`) — Governança expandida e aprovada para a v2.0 (Dois Caminhos: Estudante + Adm Master + Studio VS Code).**
+**Fase 06 (Banco v2.0, RLS, Guards Dual-Role, `BR-006` e Catálogo Dinâmico com Vitrine Travada do Módulo Especial) concluída em código (`TASK-019`, `TASK-020`, `TASK-021`) — `lint` e `build` 100% aprovados.**
 
-O código atual compila e passa em `lint` e `build` sem erros. Toda a especificação de produto, requisitos, arquitetura e plano de implementação da **v2.0** (`TASK-019` a `TASK-032`) foi formalizada e aprovada; a implementação da v2.0 ainda **não foi iniciada** (aguardando autorização para iniciar a Fase 06).
-
-> [!WARNING]
-> **Divergência conhecida entre rascunho SQL v1.2 e especificação v2.0:** o arquivo `supabase/migrations/002_bootcamp_core.sql` atualmente em disco ainda contém a coluna gerada automática `monthly_discount_cents` da v1.2. **NÃO aplicar esse arquivo no Supabase antes de revisá-lo na `TASK-019`**, pois na v2.0 (`BR-022` / `ADR-009`) o desconto por indicação é **100% manual pelo Adm Master**.
+A divergência anterior no rascunho `002_bootcamp_core.sql` foi corrigida (desconto automático removido; aplicação 100% manual pelo Adm Master com view `v_referral_eligibility`), `003_cms_and_audit.sql` e a Edge Function `admin-delete-user` foram criados, o `AuthContext` agora distingue `student` e `admin_master` (com `PREVIEW_ESTUDANTE` e `PREVIEW_ADM_MASTER` em DEV e chunk lazy para `/admin/*`), a senha foi atualizada para `8–64` chars e o bloco `Especial` agora exibe vitrine travada com cadeado tático até conclusão integral do curso principal.
 
 ---
 
 ## 2. Progresso
 
-- **Fase atual:** `06 / 09 — Banco de Dados v2.0, RLS, Guards Dual-Role e Catálogo Dinâmico` *(Pronta para iniciar)*
-- **Etapa atual:** `06.01 — Schema Relacional v2.0, Auditoria e Edge Function`
-- **Últimas entregas concluídas em código (v1.2):** `TASK-001` a `TASK-016` (exceto aplicação remota de `TASK-008` e suíte `TEST-*` em `TASK-017`)
-- **Última entrega documental:** Atualização completa da governança para v2.0 (`PRODUCT_SPEC`, `REQUIREMENTS`, `ARCHITECTURE`, `IMPLEMENTATION_PLAN`, `IMPLEMENTATION_STATUS`, `DEVELOPMENT_LOG` e `AGENTS.md`)
-- **Próxima tarefa prioritária:** **`TASK-019`** — Revisão de `002_bootcamp_core.sql` (desconto manual + onboarding + menores + `payments`), criação de `003_cms_and_audit.sql` (CMS dinâmico + `admin_audit_logs` + seed 17 trilhas) e Edge Function `admin-delete-user`
+- **Fase atual:** `07 / 09 — Caminho 1: Jornada Completa do Estudante` *(Pronta para iniciar)*
+- **Etapa atual:** `07.01 — Onboarding Completo, Menor de Idade e Régua de Acesso`
+- **Últimas entregas concluídas em código (Fase 06):** `TASK-019`, `TASK-020`, `TASK-021` (lint + build + chunk lazy verificados)
+- **Próxima tarefa prioritária:** **`TASK-022`** — Página `/completar-perfil` (Onboarding obrigatório + busca CEP + fluxo legal para menor `< 18 anos` com responsável e termo LGPD) seguida de **`TASK-023`** (régua 10 dias + `/acesso-bloqueado`) e **`TASK-024`** (`LessonPage` + `DOMPurify` + `.cw-lesson-prose`)
 
 ---
 
@@ -47,10 +43,10 @@ O código atual compila e passa em `lint` e `build` sem erros. Toda a especifica
 | `TASK-014` | `HomePage.jsx` (`TechCatalog`) | `IMPLEMENTADA` | Migrará para catálogo dinâmico via BD na `TASK-021` |
 | `TASK-015` | `NotFoundPage.jsx` (404 Vaporwave) | `IMPLEMENTADA` | Aguarda `TEST-012` |
 | `TASK-016` | 17 trilhas, 17 emblemas `.svg` verificados e `TrackDetailPage` | `IMPLEMENTADA` | Todos os 17 SVGs (incl. Tux, CSS3, Slonik, Sequelize, Node, Express) validados visualmente |
-| `TASK-019` | Schema SQL v2.0 (`002` revisado + `003_cms_and_audit.sql` + Edge Function) | `PENDENTE` | **Próxima tarefa prioritária** |
-| `TASK-020` | `AuthContext` dual-role, Guards (`Role`/`Profile`/`Access`), `BR-006` e `PREVIEW_DEV` dual | `PENDENTE` | Depende de `TASK-019` |
-| `TASK-021` | `contentService.js` dinâmico + vitrine travada do Módulo Especial | `PENDENTE` | Depende de `TASK-019`, `TASK-020` |
-| `TASK-022` | `/completar-perfil` (Onboarding completo + CEP + Menor de idade/Responsável) | `PENDENTE` | Depende de `TASK-019`, `TASK-020` |
+| `TASK-019` | Schema SQL v2.0 (`002` revisado + `003_cms_and_audit.sql` + Edge Function) | `IMPLEMENTADA` | Desconto automático removido; `002`, `003` e `admin-delete-user` criados (pendente deploy/aplicação remota no Supabase) |
+| `TASK-020` | `AuthContext` dual-role, Guards (`Role`/`Profile`/`Access`), `BR-006` e `PREVIEW_DEV` dual | `IMPLEMENTADA` | `profileService.js`, `RoleRoute`, `ProfileCompletionGuard`, `AccessStatusGuard`, senha 8–64 chars e `PREVIEW_ESTUDANTE`/`PREVIEW_ADM_MASTER` validados em lint/build |
+| `TASK-021` | `contentService.js` dinâmico + vitrine travada do Módulo Especial | `IMPLEMENTADA` | `contentService.js` com fallback para seed; cadeado tático e CTA de desbloqueio em `TechCatalog` e `TrackDetailPage` |
+| `TASK-022` | `/completar-perfil` (Onboarding completo + CEP + Menor de idade/Responsável) | `PENDENTE` | **Próxima tarefa prioritária** |
 | `TASK-023` | Régua de inadimplência (10 dias), `/acesso-bloqueado` e CTA Módulo Especial | `PENDENTE` | Depende de `TASK-020`, `TASK-021` |
 | `TASK-024` | `/trilha/:slug/aula/:lessonSlug`, `.cw-lesson-prose`, `DOMPurify` e progresso no BD | `PENDENTE` | Depende de `TASK-019`, `TASK-021` |
 | `TASK-025` | `AdminLayout.jsx` (lazy) + modo *"Ver como Estudante"* | `PENDENTE` | Depende de `TASK-020` |
@@ -83,26 +79,25 @@ O código atual compila e passa em `lint` e `build` sem erros. Toda a especifica
 
 ## 5. Problemas Conhecidos e Dívidas Restantes
 
-1. **Rascunho SQL `002_bootcamp_core.sql` desatualizado frente à v2.0:** contém coluna gerada automática de desconto (a ser removida/reescrita na `TASK-019` conforme `BR-022`).
-2. **Chunk JS principal de `557 kB` no build atual:** será resolvido com code-splitting (`React.lazy`) já a partir das `TASK-025`/`TASK-029` e auditoria final em `TASK-018` (`RNF-014`).
-3. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** revisar em `TASK-018`.
+1. **Chunk JS principal de ~`560 kB` no build atual:** `/admin/*` já está isolado em chunk lazy separado (`AdminEntryPlaceholder-*.js`), e o bundle base será auditado/otimizado em `TASK-018` (`RNF-014`).
+2. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** revisar em `TASK-018`.
 
 ---
 
 ## 6. Bloqueios e Lacunas Menores
 
-- **Nenhum bloqueio técnico para iniciar a Fase 06 (`TASK-019` → `TASK-020` → `TASK-021`).**
-- **3 detalhes pontuais registrados na Seção 11 de [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md)** (confirmação de e-mail no cadastro, acesso provisório vs. bloqueado do menor enquanto aguarda verificação do responsável, e interação do prazo `+1 ano` entre o curso principal e o Módulo Especial) — podem ser confirmados antes da `TASK-022` e `TASK-023`.
+- **Nenhum bloqueio técnico para avançar para a Fase 07 (`TASK-022` → `TASK-023` → `TASK-024`).**
+- **3 detalhes pontuais registrados na Seção 11 de [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md)** (confirmação de e-mail no cadastro, acesso provisório vs. bloqueado do menor enquanto aguarda verificação do responsável, e interação do prazo `+1 ano` entre o curso principal e o Módulo Especial).
 
 ---
 
 ## 7. HANDOFF — Ponto de Retomada
 
 ### Próxima ação recomendada
-Iniciar a **Fase 06** executando **`TASK-019`**:
-1. Revisar `supabase/migrations/002_bootcamp_core.sql` para o schema v2.0 (removendo desconto automático, adicionando campos completos de `profiles`, `guardian_consents`, `payments`, `enrollments` com override/prazos/desconto manual e view `v_referral_eligibility`).
-2. Criar `supabase/migrations/003_cms_and_audit.sql` (`tracks`, `modules`, `lessons`, `user_lesson_progress`, `lesson_form_responses`, `admin_audit_logs`, bucket `lesson-media`, RLS completo e seed das 17 trilhas).
-3. Criar `supabase/functions/admin-delete-user/index.ts` para exclusão permanente segura em `auth.users`.
+Iniciar a **Fase 07 (Caminho 1 — Estudante)** executando:
+1. **`TASK-022`:** criar `src/lib/cepLookup.js`, `src/pages/CompleteProfilePage.jsx` (`/completar-perfil` com busca de CEP, máscaras de telefone/CEP/CPF e bloco condicional de Autorização de Responsável Legal para menores de 18 anos) e registrar a rota em `src/App.jsx`.
+2. **`TASK-023`:** adicionar banner de Soft Lock (dias 1–10 de atraso) no `DashboardLayout.jsx` e criar `src/pages/BlockedAccessPage.jsx` (`/acesso-bloqueado`).
+3. **`TASK-024`:** instalar `dompurify`, criar `src/lib/sanitizeHtml.js`, `.cw-lesson-prose`, `LessonRenderer.jsx` e `LessonPage.jsx` (`/trilha/:slug/aula/:lessonSlug`).
 
 ### Antes de continuar
 1. Ler [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md), [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) (v2.0) e [ARCHITECTURE.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/ARCHITECTURE.md) (v2.0).

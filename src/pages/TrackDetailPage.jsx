@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   Circle,
   FolderKanban,
   Layers,
+  Lock,
   Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -17,20 +18,42 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useAuth } from "@/context/AuthContext";
 import {
   COURSE_META,
   getTechnologyBySlug,
   getTechnologyChecklistIds,
 } from "@/data/technologies";
+import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
   toggleCompletedTopicId,
 } from "@/services/progressService";
 
+const WHATSAPP_EXTRA_URL =
+  "https://wa.me/5581998909050?text=" +
+  encodeURIComponent(
+    "Olá! Concluí o Bootcamp Principal da Trilha Neon e quero desbloquear o Módulo Especial (Electron, React Native e AWS)."
+  );
+
 export default function TrackDetailPage() {
   const { slug } = useParams();
-  const tech = getTechnologyBySlug(slug);
+  const { isAdminMaster, accessState } = useAuth();
+  const [tech, setTech] = useState(() => getTechnologyBySlug(slug));
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
+
+  useEffect(() => {
+    let active = true;
+    contentService
+      .fetchTrackBySlug(slug, { includeDrafts: isAdminMaster })
+      .then(({ track }) => {
+        if (active) setTech(track);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slug, isAdminMaster]);
 
   if (!tech) {
     return (
@@ -59,7 +82,11 @@ export default function TrackDetailPage() {
     );
   }
 
+  const isLockedExtra = Boolean(tech.extra && !accessState?.canAccessExtra);
+  const canRequestExtra = Boolean(tech.extra && accessState?.canRequestExtra);
+
   function toggleItem(itemId) {
+    if (isLockedExtra) return;
     setCompletedIds((prev) => toggleCompletedTopicId(prev, itemId));
   }
 
@@ -94,9 +121,10 @@ export default function TrackDetailPage() {
             {tech.extra && (
               <Badge
                 variant="outline"
-                className="border-amber-400/50 bg-amber-500/12 font-mono text-xs uppercase tracking-[0.18em] text-amber-300"
+                className="gap-1 border-amber-400/50 bg-amber-500/12 font-mono text-xs uppercase tracking-[0.18em] text-amber-300"
               >
-                Módulo extra
+                {isLockedExtra && <Lock className="size-3" />}
+                {isLockedExtra ? "Módulo extra (vitrine)" : "Módulo extra"}
               </Badge>
             )}
             <Badge
@@ -133,32 +161,65 @@ export default function TrackDetailPage() {
             </CardTitle>
 
             {/* Barra de progresso HUD */}
-            <div className="max-w-md space-y-1.5 pt-1">
-              <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <Layers className="size-3.5 text-secondary" />
-                  {String(completedCount).padStart(2, "0")} /{" "}
-                  {String(totalItems).padStart(2, "0")} CONCLUÍDOS
-                </span>
-                <span className="text-[#c4ff00]">{progressPct}%</span>
+            {!isLockedExtra && (
+              <div className="max-w-md space-y-1.5 pt-1">
+                <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Layers className="size-3.5 text-secondary" />
+                    {String(completedCount).padStart(2, "0")} /{" "}
+                    {String(totalItems).padStart(2, "0")} CONCLUÍDOS
+                  </span>
+                  <span className="text-[#c4ff00]">{progressPct}%</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full border border-secondary/30 bg-black/50">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-[#c4ff00] transition-all duration-300"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full border border-secondary/30 bg-black/50">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-[#c4ff00] transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-            </div>
+            )}
           </div>
         </div>
 
         {tech.extra && (
           <div
             role="note"
-            className="flex items-start gap-3 rounded-xl border border-amber-400/40 bg-amber-500/8 px-4 py-3 text-sm text-amber-100/95"
+            className="flex flex-col gap-3 rounded-xl border border-amber-400/40 bg-amber-500/8 px-4 py-3.5 text-sm text-amber-100/95 sm:flex-row sm:items-center sm:justify-between"
           >
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-amber-300" />
-            <p>{COURSE_META.extraModuleNote}</p>
+            <div className="flex items-start gap-3">
+              {isLockedExtra ? (
+                <Lock className="mt-0.5 size-4 shrink-0 text-amber-300" />
+              ) : (
+                <Sparkles className="mt-0.5 size-4 shrink-0 text-amber-300" />
+              )}
+              <div className="space-y-0.5">
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-amber-300">
+                  {isLockedExtra
+                    ? canRequestExtra
+                      ? "VOCÊ JÁ ESTÁ ELEGÍVEL PARA ESTE MÓDULO EXTRA"
+                      : "DISPONÍVEL APÓS CONCLUSÃO INTEGRAL (100%) DO BOOTCAMP PRINCIPAL"
+                    : "MÓDULO EXTRA HABILITADO"}
+                </p>
+                <p className="text-amber-100/90">{COURSE_META.extraModuleNote}</p>
+              </div>
+            </div>
+
+            {canRequestExtra && (
+              <Button
+                asChild
+                size="sm"
+                className="ova-btn-cyber shrink-0 font-mono text-xs uppercase tracking-[0.18em]"
+              >
+                <a
+                  href={WHATSAPP_EXTRA_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  DESBLOQUEAR_MÓDULO_EXTRA
+                </a>
+              </Button>
+            )}
           </div>
         )}
       </CardHeader>
@@ -217,26 +278,35 @@ export default function TrackDetailPage() {
                 <ol className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                   {mod.topics.map((topic, tIdx) => {
                     const itemId = `${mod.id}::topic-${tIdx}`;
-                    const isDone = completedIds.includes(itemId);
+                    const isDone = !isLockedExtra && completedIds.includes(itemId);
 
                     return (
                       <li key={itemId}>
                         <button
                           type="button"
+                          disabled={isLockedExtra}
                           onClick={() => toggleItem(itemId)}
                           aria-pressed={isDone}
-                          className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 text-left transition-all ${
-                            isDone
-                              ? "border-[#c4ff00]/50 bg-[#c4ff00]/10 text-[#c4ff00]"
-                              : "border-border/50 bg-background/55 text-foreground hover:border-secondary/60 hover:bg-secondary/10"
+                          className={`flex w-full items-center gap-3 rounded-lg border px-3.5 py-3 text-left transition-all ${
+                            isLockedExtra
+                              ? "cursor-not-allowed border-border/35 bg-background/35 text-muted-foreground opacity-80"
+                              : isDone
+                                ? "cursor-pointer border-[#c4ff00]/50 bg-[#c4ff00]/10 text-[#c4ff00]"
+                                : "cursor-pointer border-border/50 bg-background/55 text-foreground hover:border-secondary/60 hover:bg-secondary/10"
                           }`}
                         >
                           <span
                             className={`flex size-6 shrink-0 items-center justify-center rounded-md ${
-                              isDone ? "text-[#c4ff00]" : "text-secondary/75"
+                              isLockedExtra
+                                ? "text-amber-300/75"
+                                : isDone
+                                  ? "text-[#c4ff00]"
+                                  : "text-secondary/75"
                             }`}
                           >
-                            {isDone ? (
+                            {isLockedExtra ? (
+                              <Lock className="size-3.5" />
+                            ) : isDone ? (
                               <CheckCircle2 className="size-4" />
                             ) : (
                               <Circle className="size-4" />
@@ -281,7 +351,7 @@ export default function TrackDetailPage() {
                     </div>
                   </div>
 
-                  {isProjectOnly && (
+                  {isProjectOnly && !isLockedExtra && (
                     <button
                       type="button"
                       onClick={() => toggleItem(projectItemId)}

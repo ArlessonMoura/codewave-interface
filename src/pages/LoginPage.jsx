@@ -22,10 +22,15 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  function handleDevPreview() {
-    enterDevPreview();
-    toast.success("MODO_PREVIEW_DEV_ATIVADO");
-    navigate("/home", { replace: true });
+  function handleDevPreview(targetRole) {
+    enterDevPreview(targetRole);
+    const isAdmin = targetRole === "admin_master";
+    toast.success(
+      isAdmin
+        ? "PREVIEW_ADM_MASTER_ATIVADO [DEV]"
+        : "PREVIEW_ESTUDANTE_ATIVADO [DEV]"
+    );
+    navigate(isAdmin ? "/admin" : "/home", { replace: true });
   }
 
   async function handleSubmit(e) {
@@ -35,7 +40,7 @@ export default function LoginPage() {
     try {
       await authService.signIn({ email, password });
       toast.success("ACESSO_AUTORIZADO");
-      navigate("/home", { replace: true });
+      navigate("/", { replace: true });
     } catch (error) {
       toast.error(
         error?.message?.startsWith("SUPABASE_NÃO_CONFIGURADO")
@@ -108,8 +113,8 @@ export default function LoginPage() {
               autoComplete="current-password"
               placeholder="••••••••"
               required
-              minLength={6}
-              maxLength={10}
+              minLength={8}
+              maxLength={64}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="ova-input-hud h-11"
@@ -137,14 +142,24 @@ export default function LoginPage() {
         </Button>
 
         {import.meta.env.DEV && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handleDevPreview}
-            className="h-9 w-full border border-dashed border-[#c4ff00]/45 bg-[#c4ff00]/5 font-mono text-xs uppercase tracking-[0.22em] text-[#c4ff00] hover:bg-[#c4ff00]/15 hover:text-[#c4ff00]"
-          >
-            PREVIEW_DEV
-          </Button>
+          <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => handleDevPreview("student")}
+              className="h-9 w-full border border-dashed border-[#c4ff00]/45 bg-[#c4ff00]/5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#c4ff00] hover:bg-[#c4ff00]/15 hover:text-[#c4ff00]"
+            >
+              PREVIEW_ESTUDANTE
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => handleDevPreview("admin_master")}
+              className="h-9 w-full border border-dashed border-amber-400/50 bg-amber-500/8 font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300 hover:bg-amber-500/18 hover:text-amber-200"
+            >
+              PREVIEW_ADM_MASTER
+            </Button>
+          </div>
         )}
       </CardFooter>
     </Card>

@@ -1,5 +1,7 @@
-import { Link, useLocation, useMatch, useSearchParams } from "react-router";
+import { Link, useLocation, useMatch, useNavigate, useSearchParams } from "react-router";
+import { ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,9 +17,10 @@ import { getTechnologyBySlug, TECH_CATEGORIES } from "@/data/technologies";
 
 export function SiteHeader() {
   const location = useLocation();
+  const navigate = useNavigate();
   const trackMatch = useMatch("/trilha/:slug");
   const [searchParams] = useSearchParams();
-  const { isDevPreview } = useAuth();
+  const { isDevPreview, isAdminMaster, role, setViewAsStudent } = useAuth();
   const activeCategoryId = searchParams.get("categoria") || "all";
 
   const categoryObj = TECH_CATEGORIES.find((c) => c.id === activeCategoryId);
@@ -34,6 +37,11 @@ export function SiteHeader() {
     currentPageLabel = "Trilha";
   } else if (activeCategoryId !== "all" && categoryObj) {
     currentPageLabel = categoryObj.label;
+  }
+
+  function handleReturnToAdmin() {
+    setViewAsStudent(false);
+    navigate("/admin");
   }
 
   return (
@@ -87,6 +95,19 @@ export function SiteHeader() {
         </Breadcrumb>
 
         <div className="ml-auto flex items-center gap-2.5">
+          {isAdminMaster && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleReturnToAdmin}
+              className="h-7 border-amber-400/55 bg-amber-500/12 px-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300 hover:bg-amber-500/22 hover:text-amber-200"
+            >
+              <ShieldCheck className="size-3.5" />
+              VOLTAR_ADM
+            </Button>
+          )}
+
           <span className="hidden items-center gap-1.5 font-mono text-xs tracking-[0.2em] text-muted-foreground/80 md:inline-flex">
             <span className="ova-led size-1.5 text-primary" />
             REC // 60Hz
@@ -95,9 +116,9 @@ export function SiteHeader() {
           {import.meta.env.DEV && isDevPreview && (
             <Badge
               variant="outline"
-              className="border-[#c4ff00]/50 bg-[#c4ff00]/12 font-mono text-xs uppercase tracking-[0.2em] text-[#c4ff00] shadow-[0_0_12px_rgba(196,255,0,0.2)]"
+              className="border-[#c4ff00]/50 bg-[#c4ff00]/12 font-mono text-xs uppercase tracking-[0.18em] text-[#c4ff00] shadow-[0_0_12px_rgba(196,255,0,0.2)]"
             >
-              dev_preview
+              dev // {role === "admin_master" ? "adm" : "estudante"}
             </Badge>
           )}
 
@@ -106,7 +127,7 @@ export function SiteHeader() {
             className="gap-1.5 border-secondary/50 bg-secondary/12 font-mono text-xs uppercase tracking-[0.2em] text-secondary shadow-[0_0_14px_rgba(0,245,255,0.22)]"
           >
             <span className="ova-led size-1.5 text-secondary" />
-            v1.0 // online
+            v2.0 // online
           </Badge>
         </div>
       </div>

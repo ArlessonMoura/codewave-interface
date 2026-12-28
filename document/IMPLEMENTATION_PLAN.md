@@ -159,7 +159,7 @@
 ### Etapa 06.01 — Schema Relacional v2.0, Auditoria e Edge Function
 
 #### TASK-019 — Revisão de `002_bootcamp_core.sql`, criação de `003_cms_and_audit.sql` e Edge Function `admin-delete-user`
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Migrations SQL e Edge Function criadas no repositório; pendente aplicação remota no Supabase e `TEST-030`)*
 - **Objetivo:** Alinhar integralmente o banco Supabase às regras aprovadas da v2.0 (dois papéis, onboarding completo, legalização de menores, inadimplência/pós-conclusão, indicações com desconto 100% manual, CMS dinâmico, auditoria e exclusão permanente segura).
 - **Descrição do escopo:**
   1. Revisar `supabase/migrations/002_bootcamp_core.sql` **removendo a coluna gerada automática de desconto** e adicionando: `profiles` completo (`phone`, `has_whatsapp`, endereço completo, `birth_date`, `is_minor`, `profile_completed`, `was_referred`, `referred_by_*`, `role` `student`/`admin_master`, `deleted_at`), `guardian_consents`, `payments`, `enrollments` (`access_status`, `manual_access_override`, `next_due_date`, `completed_at`, `platform_access_until`, `extra_access_until`, `applied_discount_cents` manual, `discount_notes`, `discount_updated_*`), `invite_keys` (`cohort_id`, `target_role`, `referred_by_user_id`, `expires_at`) e view `v_referral_eligibility`.
@@ -178,7 +178,7 @@
 ### Etapa 06.02 — AuthContext Dual-Role, Guards e Catálogo Dinâmico
 
 #### TASK-020 — Evolução de `AuthContext`, Guards (`RoleRoute`, `ProfileCompletionGuard`, `AccessStatusGuard`), `BR-006` (8–64 chars) e `PREVIEW_DEV` Dual
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-016`/`TEST-029` em `TASK-017`)*
 - **Objetivo:** Implementar a bifurcação pós-login entre `student` e `admin_master`, atualizar validação de senha para 8–64 chars e disponibilizar preview local dos 2 papéis em `DEV`.
 - **Descrição do escopo:** Atualizar `AuthContext.jsx` para carregar `profile`, `role`, `enrollment` e `accessState` (calculando dias de atraso, prazo `+1 ano` e `manual_access_override`); criar `src/services/profileService.js`; criar `RoleRoute.jsx`, `ProfileCompletionGuard.jsx` e `AccessStatusGuard.jsx`; atualizar `RegisterPage`, `LoginPage` e `ProfilePage` para `BR-006` (8–64 chars); evoluir `PREVIEW_DEV` (somente `import.meta.env.DEV`) para `PREVIEW_ESTUDANTE [DEV]` e `PREVIEW_ADM_MASTER [DEV]`.
 - **Requisitos relacionados:** `RF-003`, `RF-005`, `RF-006`, `RF-007`, `RF-010`, `RF-017`, `RF-025`, `RNF-004`.
@@ -192,7 +192,7 @@
 - **Resultado esperado:** Controle de acesso e roteamento v2.0 100% operacional.
 
 #### TASK-021 — Serviço Dinâmico de Conteúdo (`contentService.js`) e Vitrine Travada do Módulo Especial
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-017`/`TEST-021` em `TASK-017`)*
 - **Objetivo:** Fazer o catálogo (`/home`) e o detalhamento (`/trilha/:slug`) consumirem `tracks`, `modules` e `lessons` dinamicamente do Supabase (com fallback elegante para `technologies.js` em `PREVIEW_DEV`/offline) e aplicar a vitrine com cadeado tático no bloco `Especial`.
 - **Descrição do escopo:** Criar `src/services/contentService.js`; adaptar `HomePage.jsx`, `TechCatalog.jsx` e `TrackDetailPage.jsx` para dados dinâmicos assíncronos com estados de `Skeleton`; exibir cadeado tático nos cards `Especial` quando `!completed_main_bootcamp || !has_extra_module`.
 - **Requisitos relacionados:** `RF-011`, `RF-013`, `RF-018`, `RNF-005`, `RNF-012`.
