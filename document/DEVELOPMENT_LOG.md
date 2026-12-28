@@ -8,6 +8,23 @@
 
 ---
 
+## 2026-12-28 — Conclusão da Fase 08 (`TASK-025` a `TASK-028`): Painel Executivo e Governança Soberana do Adm Master
+
+### Contexto
+Implementação completa do Caminho 2 (Adm Master) em chunks `React.lazy` isolados do estudante, com BI executivo, controle soberano de estados/descontos/exclusões, gestão de turmas e emissor de convites em lote.
+
+### Alterações
+- **`TASK-025` (`AdminLayout.jsx` lazy):** criada barra lateral administrativa dedicada (`/admin`, `/admin/alunos`, `/admin/turmas`, `/admin/convites`, `/admin/studio`) com botão `Ver_como_Estudante` e retorno instantâneo `VOLTAR_ADM`.
+- **`TASK-026` (`/admin` — BI Executivo):** instalado `recharts`, criado `src/services/adminService.js` (compatível com Supabase real e store interativo em `PREVIEW_ADM_MASTER [DEV]`) e `AdminDashboardPage.jsx` com 6 KPIs (alunos, turmas, MRR previsto/realizado, descontos manuais, inadimplência, funil Especial), gráfico de rendimento por turma, desempenho por turma, risco de evasão (>14d) e Central de Pendências clicável.
+- **`TASK-027` (`/admin/alunos` — Gestão Soberana):** criada `AdminStudentsPage.jsx` com busca/filtros, alertas visuais de indicação (`🟢 2+` / `🔴 revisar desconto`) e drawer em 4 abas (alteração de qualquer estado/override, **desconto 100% manual** sem cálculo automático, aprovação de responsável legal `< 18`, trilha `admin_audit_logs`, Soft Delete e Hard Delete com confirmação digitada via Edge Function `admin-delete-user`).
+- **`TASK-028` (`/admin/turmas` e `/admin/convites`):** criadas `AdminCohortsPage.jsx` (CRUD turmas 20–30 alunos, >=4h/sem, >=10m, >=R\$170 e toggle startup da turma) e `AdminInvitesPage.jsx` (gerador seguro 1–30 chaves de 10 chars UPPER com cópia individual/em lote e revogação).
+- Atualizado `src/App.jsx` com todas as rotas `/admin/*` sob `RoleRoute` + `React.lazy` e removido `AdminEntryPlaceholder.jsx`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; chunks lazy independentes gerados para `AdminLayout`, `AdminDashboardPage` (Recharts), `AdminStudentsPage`, `AdminCohortsPage` e `AdminInvitesPage`.
+
+---
+
 ## 2026-12-28 — Conclusão da Fase 07 (`TASK-022`, `TASK-023`, `TASK-024`): Jornada Completa do Estudante
 
 ### Contexto

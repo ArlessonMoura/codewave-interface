@@ -8,18 +8,18 @@
 
 ## 1. Estado Geral
 
-**Fase 07 (Caminho 1 — Jornada Completa do Estudante: `TASK-022`, `TASK-023`, `TASK-024`) concluída em código — `lint` e `build` 100% aprovados.**
+**Fase 08 (Caminho 2 — Painel Executivo e Governança Soberana do Adm Master: `TASK-025`, `TASK-026`, `TASK-027`, `TASK-028`) concluída em código — `lint`, `build` e code-splitting lazy 100% aprovados.**
 
-O Caminho 1 (Estudante) está completo em código: onboarding obrigatório `/completar-perfil` (com busca de CEP, máscaras e bloco legal LGPD Art. 14 para menores de 18 anos), régua de inadimplência Soft Lock (dias 1–10 no `DashboardLayout`) e Hard Lock (`/acesso-bloqueado` com botão WhatsApp e revalidação), vitrine travada no Módulo Especial e leitura de aulas padronizadas `/trilha/:slug/aula/:lessonSlug` com `DOMPurify`, whitelist de domínios de `iframe`, `.cw-lesson-prose` e progresso sincronizado com `public.user_lesson_progress`.
+Todo o painel do Adm Master está operacional (em Supabase real e em `PREVIEW_ADM_MASTER [DEV]`): `AdminLayout` lazy com alternância *"Ver como Estudante"*, BI Executivo (`/admin` com `recharts`, MRR previsto vs. realizado, descontos manuais, desempenho por turma, risco de evasão, funil Especial e Central de Pendências), gestão soberana (`/admin/alunos` com alteração de qualquer estado, validação de responsável de menores, desconto 100% manual com alertas de indicação, soft/hard delete com confirmação digitada e auditoria), turmas (`/admin/turmas`) e emissor de convites em lote (`/admin/convites`).
 
 ---
 
 ## 2. Progresso
 
-- **Fase atual:** `08 / 09 — Caminho 2: Painel Executivo e Governança do Adm Master` *(Pronta para iniciar)*
-- **Etapa atual:** `08.01 — Shell Administrativo (AdminLayout Lazy) e Dashboard BI`
-- **Últimas entregas concluídas em código (Fase 07):** `TASK-022`, `TASK-023`, `TASK-024` (lint + build + DOMPurify verificados)
-- **Próxima tarefa prioritária:** **`TASK-025`** (`AdminLayout` lazy + *"Ver como Estudante"*), **`TASK-026`** (Dashboard Executivo BI `/admin`), **`TASK-027`** (Gestão soberana `/admin/alunos` com descontos manuais, responsáveis, overrides e soft/hard delete + auditoria) e **`TASK-028`** (Turmas `/admin/turmas` e Convites em lote `/admin/convites`)
+- **Fase atual:** `09 / 09 — Studio de Conteúdo estilo VS Code (/admin/studio)` *(Pronta para iniciar)*
+- **Etapa atual:** `09.01 — IDE 3 Painéis (Explorer + Editor Rich-Text + Live Preview)`
+- **Últimas entregas concluídas em código (Fase 08):** `TASK-025`, `TASK-026`, `TASK-027`, `TASK-028` (lint + build + chunks lazy verificados)
+- **Próxima tarefa prioritária:** **`TASK-029` a `TASK-032`** — Studio estilo VS Code (`/admin/studio` lazy-loaded): Explorer hierárquico CRUD (`Bloco → Tecnologia → Módulo → Aula`), Editor intuitivo Tiptap com todos os presets + Storage + whitelist de iframes, presets interativos de Forms (Quiz, Checklist, Entrega de Projeto) e Live Preview Desktop/Mobile + publicação atômica
 
 ---
 
@@ -49,11 +49,11 @@ O Caminho 1 (Estudante) está completo em código: onboarding obrigatório `/com
 | `TASK-022` | `/completar-perfil` (Onboarding completo + CEP + Menor de idade/Responsável) | `IMPLEMENTADA` | `cepLookup.js`, `CompleteProfilePage.jsx` (máscaras, ViaCEP, validação de CPF e bloco LGPD `< 18`) e resumo em `ProfilePage.jsx` |
 | `TASK-023` | Régua de inadimplência (10 dias), `/acesso-bloqueado` e CTA Módulo Especial | `IMPLEMENTADA` | Banners Soft Lock (dias 1–7 e 8–10) em `DashboardLayout.jsx` + `BlockedAccessPage.jsx` com WhatsApp e revalidação |
 | `TASK-024` | `/trilha/:slug/aula/:lessonSlug`, `.cw-lesson-prose`, `DOMPurify` e progresso no BD | `IMPLEMENTADA` | `dompurify` instalado, `sanitizeHtml.js` (whitelist iframes), `.cw-lesson-prose`, `LessonRenderer.jsx`, `LessonPage.jsx` e sync em `progressService.js` |
-| `TASK-025` | `AdminLayout.jsx` (lazy) + modo *"Ver como Estudante"* | `PENDENTE` | **Próxima tarefa prioritária** |
-| `TASK-026` | Dashboard Executivo & BI do Adm Master (`/admin`) | `PENDENTE` | Depende de `TASK-019`, `TASK-025` |
-| `TASK-027` | Gestão soberana `/admin/alunos` (overrides, descontos manuais, responsáveis, soft/hard delete + auditoria) | `PENDENTE` | Depende de `TASK-019`, `TASK-025`, `TASK-026` |
-| `TASK-028` | Gestão de Turmas (`/admin/turmas`) e Convites em lote (`/admin/convites`) | `PENDENTE` | Depende de `TASK-019`, `TASK-025` |
-| `TASK-029` | Studio VS Code (`/admin/studio` — lazy) + Explorer hierárquico CRUD | `PENDENTE` | Depende de `TASK-019`, `TASK-025` |
+| `TASK-025` | `AdminLayout.jsx` (lazy) + modo *"Ver como Estudante"* | `IMPLEMENTADA` | Sidebar dedicada Adm Master + alternância instantânea `/admin` ↔ `/home` |
+| `TASK-026` | Dashboard Executivo & BI do Adm Master (`/admin`) | `IMPLEMENTADA` | `recharts` em chunk lazy, KPIs completos, MRR, desempenho por turma, risco de evasão, funil Especial e Central de Pendências |
+| `TASK-027` | Gestão soberana `/admin/alunos` (overrides, descontos manuais, responsáveis, soft/hard delete + auditoria) | `IMPLEMENTADA` | Drawer 4 abas (Estados, Desconto Manual, Cadastro/Menor, Auditoria + Soft/Hard Delete com confirmação digitada) |
+| `TASK-028` | Gestão de Turmas (`/admin/turmas`) e Convites em lote (`/admin/convites`) | `IMPLEMENTADA` | CRUD turmas (`cohorts`) + gerador seguro em lote (1–30 chaves de 10 chars UPPER) com cópia rápida |
+| `TASK-029` | Studio VS Code (`/admin/studio` — lazy) + Explorer hierárquico CRUD | `PENDENTE` | **Próxima tarefa prioritária** |
 | `TASK-030` | Editor Rich-Text Intuitivo (Tiptap + presets + Storage + whitelist iframes) | `PENDENTE` | Depende de `TASK-024`, `TASK-029` |
 | `TASK-031` | Presets de Forms/Blocos Interativos (Quiz, Checklist, Entrega de projeto) | `PENDENTE` | Depende de `TASK-024`, `TASK-030` |
 | `TASK-032` | Live Preview Desktop/Mobile + inspeção HTML + publicação atômica | `PENDENTE` | Depende de `TASK-030`, `TASK-031` |
@@ -94,11 +94,11 @@ O Caminho 1 (Estudante) está completo em código: onboarding obrigatório `/com
 ## 7. HANDOFF — Ponto de Retomada
 
 ### Próxima ação recomendada
-Iniciar a **Fase 08 (Caminho 2 — Painel Executivo e Governança do Adm Master)** mantendo todo `/admin/*` obrigatoriamente via `React.lazy`:
-1. **`TASK-025`:** criar `src/layouts/AdminLayout.jsx` (sidebar dedicada + botão *"Ver como Estudante"*).
-2. **`TASK-026`:** instalar `recharts`, criar `src/services/adminService.js` e `AdminDashboardPage.jsx` (`/admin` com KPIs, MRR previsto vs. realizado, descontos, desempenho por turma/aluno, risco de evasão, funil Especial e Central de Pendências).
-3. **`TASK-027`:** criar `/admin/alunos` (`AdminStudentsPage.jsx`, `StudentOverrideDrawer.jsx`, `HardDeleteDialog.jsx`, `AuditLogList.jsx` — gestão soberana de estados, validação de responsáveis, descontos 100% manuais com alertas `v_referral_eligibility`, soft/hard delete auditados).
-4. **`TASK-028`:** criar `/admin/turmas` e `/admin/convites` (CRUD turmas + emissão em lote de `invite_keys`).
+Iniciar a **Fase 09 (Studio de Conteúdo estilo VS Code em `/admin/studio`, 100% lazy-loaded)**:
+1. **`TASK-029`:** criar `src/services/studioService.js`, `AdminStudioPage.jsx` (substituindo `AdminStudioPlaceholder.jsx`) e `StudioExplorer.jsx` (árvore CRUD `Bloco → Tecnologia → Módulo → Aula` com ordenação e `draft`/`published`).
+2. **`TASK-030`:** instalar Tiptap (`@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-underline`, `@tiptap/extension-link`, `@tiptap/extension-image`) e construir `RichLessonEditor.jsx` + `StudioToolbar.jsx` com todos os presets solicitados (Título, Subtítulo, Parágrafo, Negrito, Sublinhado, Listas, Links, Botões CTA, Imagens via Storage, Vídeos/Iframes whitelisted, Bloco de Código e Callouts).
+3. **`TASK-031`:** blocos interativos/forms padronizados (Quiz de fixação, Checklist prático, Entrega de projeto `project_submissions`) no editor e no `LessonRenderer`.
+4. **`TASK-032`:** painel `LessonLivePreview.jsx` (split-view Desktop/Mobile em tempo real + aba HTML compilado + publicação atômica).
 
 ### Antes de continuar
 1. Ler [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md), [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) (v2.0) e [ARCHITECTURE.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/ARCHITECTURE.md) (v2.0).

@@ -262,7 +262,7 @@
 ### Etapa 08.01 — Shell Administrativo e Dashboard BI
 
 #### TASK-025 — `AdminLayout.jsx` (Lazy-Loaded) e Modo *"Ver como Estudante"*
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados com chunk lazy dedicado; aguardando `TEST-016`/`TEST-029` em `TASK-017`)*
 - **Objetivo:** Criar o shell administrativo exclusivo do Adm Master carregado via `React.lazy`, com navegação dedicada e botão para alternar instantaneamente para a visão de estudante.
 - **Descrição do escopo:** Criar `src/layouts/AdminLayout.jsx` (sidebar administrativa com links: *Visão Executiva* `/admin`, *Alunos & Financeiro* `/admin/alunos`, *Turmas* `/admin/turmas`, *Convites* `/admin/convites`, *Studio VS Code* `/admin/studio` e botão **VER_COMO_ESTUDANTE**); adicionar barra discreta de retorno *"VOLTAR_AO_ADM_MASTER"* quando o Adm Master estiver visualizando `/home` ou `/trilha/*`.
 - **Requisitos relacionados:** `RF-021`, `RF-025`, `RNF-004`, `RNF-008`, `RNF-014`.
@@ -276,7 +276,7 @@
 - **Resultado esperado:** Base modular e performática para toda a área do Adm Master.
 
 #### TASK-026 — Dashboard Executivo & BI do Adm Master (`/admin`)
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados com Recharts em chunk lazy; aguardando `TEST-024` em `TASK-017`)*
 - **Objetivo:** Fornecer visão executiva e operacional em tempo real sobre alunos, turmas, rendimentos, descontos, desempenho pedagógico e pendências.
 - **Descrição do escopo:** Instalar `recharts`; criar `src/services/adminService.js` (consultas agregadas de BI); criar `src/pages/admin/AdminDashboardPage.jsx` e componentes em `src/components/admin/` exibindo: total de alunos por status, total de turmas, **MRR Previsto vs. MRR Realizado**, faturamento acumulado, alunos **com desconto vs. sem desconto** (e valor total concedido), inadimplência, desempenho por turma e por aluno, **alerta de risco de evasão (> 14 dias inativo)**, **funil de elegibilidade ao Módulo Especial** e **Central de Pendências Acionáveis** (menores pendentes, atraso 1–10 dias, alertas de ganho/perda de indicação, acessos `+1 ano` expirando, projetos sem revisão).
 - **Requisitos relacionados:** `RF-019`, `RF-021`, `RNF-008`, `RNF-014`.
@@ -292,7 +292,7 @@
 ### Etapa 08.02 — Governança Soberana, Indicações Manuais, Turmas e Convites
 
 #### TASK-027 — Gestão Soberana de Alunos, Financeiro, Indicações Manuais, Responsáveis e Exclusões (`/admin/alunos`)
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-022`/`TEST-025` em `TASK-017`)*
 - **Objetivo:** Permitir ao Adm Master inspecionar e alterar **qualquer estado** de qualquer estudante, gerir mensalidades e descontos manualmente (com alertas de indicações) ou deletar registros com auditoria.
 - **Descrição do escopo:** Criar `src/pages/admin/AdminStudentsPage.jsx` e drawer/modal `StudentOverrideDrawer.jsx` com abas:
   1. **Cadastro & Responsável:** edição de qualquer campo de `profiles` + aprovação/rejeição de `guardian_consents` para menores.
@@ -310,7 +310,7 @@
 - **Resultado esperado:** Controle total e seguro do Adm Master sobre toda a base de alunos.
 
 #### TASK-028 — Gestão de Turmas (`/admin/turmas`) e Emissão de Convites em Lote (`/admin/convites`)
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-026` em `TASK-017`)*
 - **Objetivo:** Permitir ao Adm Master criar/editar/arquivar/deletar turmas (`cohorts`) e emitir tokens de convite (`invite_keys`) unitários ou em lote diretamente pela interface.
 - **Descrição do escopo:** Criar `src/pages/admin/AdminCohortsPage.jsx` (CRUD completo de turmas com capacidade 20–30, >= 4h/semana, >= 10 meses, mensalidade >= R\$ 170 e toggle `startup_challenge_enabled`) e `src/pages/admin/AdminInvitesPage.jsx` (gerador de 1 a N chaves de 10 chars UPPER vinculadas à turma, validade opcional e indicação, com cópia rápida e revogação/exclusão).
 - **Requisitos relacionados:** `RF-023`, `RNF-003`, `RNF-015`.

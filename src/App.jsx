@@ -20,9 +20,18 @@ import ProfilePage from "@/pages/ProfilePage";
 import RegisterPage from "@/pages/RegisterPage";
 import TrackDetailPage from "@/pages/TrackDetailPage";
 
-// Caminho 2 (Adm Master) obrigatoriamente lazy-loaded (ADR-008 / RNF-014)
-const AdminEntryPlaceholder = lazy(
-  () => import("@/pages/admin/AdminEntryPlaceholder")
+// Caminho 2 (Adm Master + Studio) obrigatoriamente lazy-loaded (ADR-008 / RNF-014)
+const AdminLayout = lazy(() => import("@/layouts/AdminLayout"));
+const AdminDashboardPage = lazy(
+  () => import("@/pages/admin/AdminDashboardPage")
+);
+const AdminStudentsPage = lazy(
+  () => import("@/pages/admin/AdminStudentsPage")
+);
+const AdminCohortsPage = lazy(() => import("@/pages/admin/AdminCohortsPage"));
+const AdminInvitesPage = lazy(() => import("@/pages/admin/AdminInvitesPage"));
+const AdminStudioPlaceholder = lazy(
+  () => import("@/pages/admin/AdminStudioPlaceholder")
 );
 
 function RootRedirect() {
@@ -47,7 +56,7 @@ function RootRedirect() {
 function LazyFallback() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background font-mono text-lg tracking-widest text-secondary">
-      CARREGANDO_MÓDULO...
+      CARREGANDO_PAINEL_ADM...
     </div>
   );
 }
@@ -69,7 +78,7 @@ function App() {
 
       {/* Rotas Autenticadas */}
       <Route element={<ProtectedRoute />}>
-        {/* Onboarding Obrigatório & Tela de Acesso Bloqueado (sem loop de guardas) */}
+        {/* Onboarding Obrigatório & Tela de Acesso Bloqueado */}
         <Route path="/completar-perfil" element={<CompleteProfilePage />} />
         <Route path="/acesso-bloqueado" element={<BlockedAccessPage />} />
 
@@ -88,16 +97,22 @@ function App() {
           </Route>
         </Route>
 
-        {/* Caminho 2 — Adm Master (Lazy-loaded, bloqueado para estudantes) */}
+        {/* Caminho 2 — Adm Master (100% Lazy-loaded, bloqueado para estudantes) */}
         <Route element={<RoleRoute allowedRoles={["admin_master"]} />}>
           <Route
-            path="/admin/*"
+            path="/admin"
             element={
               <Suspense fallback={<LazyFallback />}>
-                <AdminEntryPlaceholder />
+                <AdminLayout />
               </Suspense>
             }
-          />
+          >
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="alunos" element={<AdminStudentsPage />} />
+            <Route path="turmas" element={<AdminCohortsPage />} />
+            <Route path="convites" element={<AdminInvitesPage />} />
+            <Route path="studio" element={<AdminStudioPlaceholder />} />
+          </Route>
         </Route>
       </Route>
 

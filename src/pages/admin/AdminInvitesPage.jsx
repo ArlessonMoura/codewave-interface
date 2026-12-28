@@ -1,0 +1,276 @@
+import { useCallback, useEffect, useState } from "react";
+import { Copy, KeyRound, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useAuth } from "@/context/AuthContext";
+import { adminService } from "@/services/adminService";
+
+export default function AdminInvitesPage() {
+  const { isDevPreview } = useAuth();
+  const [invites, setInvites] = useState([]);
+  const [cohorts, setCohorts] = useState([]);
+  const [count, setCount] = useState(5);
+  const [cohortId, setCohortId] = useState("");
+  const [targetRole, setTargetRole] = useState("student");
+  const [expiresInDays, setExpiresInDays] = useState(14);
+  const [generating, setGenerating] = useState(false);
+
+  const reload = useCallback(async () => {
+    const snap = await adminService.loadSnapshot({ isDevPreview });
+    setInvites(snap.invites);
+    setCohorts(snap.cohorts.filter((c) => !c.deleted_at));
+  }, [isDevPreview]);
+
+  useEffect(() => {
+    let active = true;
+    adminService.loadSnapshot({ isDevPreview }).then((snap) => {
+      if (!active) return;
+      setInvites(snap.invites);
+      setCohorts(snap.cohorts.filter((c) => !c.deleted_at));
+    });
+    return () => {
+      active = false;
+    };
+  }, [isDevPreview]);
+
+  async function handleGenerate(e) {
+    e.preventDefault();
+    setGenerating(true);
+    try {
+      const selectedCohort = cohorts.find((c) => c.id === cohortId);
+      const created = await adminService.generateInviteBatch({
+        isDevPreview,
+        count,
+        cohortId: cohortId || null,
+        cohortCode: selectedCohort?.code ?? "Geral",
+        targetRole,
+        expiresInDays,
+      });
+      await reload();
+      toast.success(`${created.length}_CHAVE(S)_DE_CONVITE_GERADAS`);
+    } catch {
+      toast.error("ERRO_AO_GERAR_CONVITES");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  async function handleCopy(text, label = "CHAVE_COPIADA") {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(label);
+    } catch {
+      toast.error("NÃO_FOI_POSSÍVEL_COPIAR");
+    }
+  }
+
+  async function handleRevoke(inviteId) {
+    await adminService.deleteInvite({ isDevPreview, inviteId });
+    await reload();
+    toast.success("CONVITE_REVOGADO");
+  }
+
+  const availableKeys = invites.filter((i) => !i.is_used);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <div className="font-mono text-xs uppercase tracking-[0.24em] text-amber-300">
+          GOV.04 // EMISSÃO_DE_TOKENS_DE_CONVITE (10 CHARS UPPER)
+        </div>
+        <h1 className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em]">
+          CHAVES_DE_CONVITE
+        </h1>
+      </div>
+
+      {/* Gerador Unitário / Lote */}
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+        <div className="ova-hazard-strip" aria-hidden="true" />
+        <CardHeader className="px-6 pt-5 pb-3">
+          <CardTitle className="font-mono text-xl tracking-wider text-secondary">
+            GERAR_CONVITES_EM_LOTE
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Gere de 1 a 30 chaves criptograficamente seguras vinculadas a uma
+            turma e com prazo de validade opcional.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="px-6 pb-6">
+          <form
+            onSubmit={handleGenerate}
+            className="grid grid-cols-1 gap-4 sm:grid-cols-4"
+          >
+            <div className="grid gap-1.5">
+              <Label className="font-mono text-xs uppercase text-secondary">
+                quantidade (1–30)
+              </Label>
+              <Input
+                type="number"
+                min="1"
+                max="30"
+                value={count}
+                onChange={(e) => setCount(Number(e.target.value))}
+                className="ova-input-hud h-10 font-mono"
+              />
+            </div>
+
+            <div className="grid gap-1.5">
+              <Label className="font-mono text-xs uppercase text-secondary">
+                turma_vinculada
+              </Label>
+              <select
+                value={cohortId}
+                onChange={(e) => setCohortId(e.target.value)}
+                className="ova-input-hud h-10 rounded-md px-3 font-mono text-xs text-foreground"
+              >
+                <option value="">Sem turma fixa (Geral)</option>
+                {cohorts.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid gap-1.5">
+              <Label className="font-mono text-xs uppercase text-secondary">
+                papel_destino
+              </Label>
+              <select
+                value={targetRole}
+                onChange={(e) => setTargetRole(e.target.value)}
+                className="ova-input-hud h-10 rounded-md px-3 font-mono text-xs text-foreground"
+              >
+                <option value="student">Estudante (student)</option>
+                <option value="admin_master">Adm Master (admin_master)</option>
+              </select>
+            </div>
+
+            <div className="grid gap-1.5">
+              <Label className="font-mono text-xs uppercase text-secondary">
+                validade (dias, 0 = sem)
+              </Label>
+              <Input
+                type="number"
+                min="0"
+                max="365"
+                value={expiresInDays}
+                onChange={(e) => setExpiresInDays(Number(e.target.value))}
+                className="ova-input-hud h-10 font-mono"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-4">
+              {availableKeys.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    handleCopy(
+                      availableKeys.map((k) => k.key).join("\n"),
+                      `${availableKeys.length}_CHAVES_DISPONÍVEIS_COPIADAS`
+                    )
+                  }
+                  className="border-secondary/40 bg-secondary/10 font-mono text-xs uppercase text-secondary"
+                >
+                  <Copy className="size-3.5" />
+                  COPIAR_TODAS_DISPONÍVEIS ({availableKeys.length})
+                </Button>
+              ) : (
+                <span />
+              )}
+
+              <Button
+                type="submit"
+                disabled={generating}
+                className="ova-btn-cyber font-mono text-xs uppercase tracking-[0.18em]"
+              >
+                <Plus className="size-3.5" />
+                {generating ? "GERANDO..." : "GERAR_CHAVES"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Lista de Chaves Emitidas */}
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+        <CardContent className="divide-y divide-secondary/15 p-0">
+          {invites.map((inv) => (
+            <div
+              key={inv.id}
+              className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-xs"
+            >
+              <div className="flex items-center gap-3">
+                <KeyRound className="size-4 text-secondary" />
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-base font-bold tracking-[0.2em] text-foreground">
+                      {inv.key}
+                    </span>
+                    <Badge
+                      variant="outline"
+                      className={
+                        inv.is_used
+                          ? "border-muted bg-muted/20 font-mono text-[10px] text-muted-foreground"
+                          : "border-[#c4ff00]/55 bg-[#c4ff00]/12 font-mono text-[10px] text-[#c4ff00]"
+                      }
+                    >
+                      {inv.is_used ? "USADA" : "DISPONÍVEL"}
+                    </Badge>
+                    {inv.target_role === "admin_master" && (
+                      <Badge
+                        variant="outline"
+                        className="border-amber-400/55 bg-amber-500/12 font-mono text-[10px] text-amber-300"
+                      >
+                        ADM_MASTER
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="font-mono text-[11px] text-muted-foreground">
+                    Turma: {inv.cohort_code || "Geral"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {!inv.is_used && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopy(inv.key)}
+                    className="border-secondary/40 bg-secondary/10 font-mono text-[11px] uppercase text-secondary"
+                  >
+                    <Copy className="size-3.5" />
+                    COPIAR
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleRevoke(inv.id)}
+                  className="font-mono text-[11px] uppercase text-destructive hover:bg-destructive/15"
+                >
+                  <Trash2 className="size-3.5" />
+                  REVOGAR
+                </Button>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
