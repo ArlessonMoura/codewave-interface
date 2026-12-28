@@ -17,7 +17,7 @@
 O **CodeWave Interface** — apresentado ao usuário sob a marca **Trilha Neon (`trilha_neon_v_1.0`)** — é uma aplicação web com identidade visual **Vaporwave / Retro-Terminal** voltada à organização, descoberta e acompanhamento de uma trilha de aprendizagem em desenvolvimento de software full-stack, protegida por controle de acesso baseado em convites.
 
 A experiência divide-se claramente em dois ambientes coerentes:
-1. **Ambiente de Acesso (`AuthLayout`):** entrada imersiva sobre plano de fundo em vídeo Vaporwave dedicada a login, validação de token de convite, criação de conta e recuperação de chave de acesso.
+1. **Ambiente de Acesso (`AuthLayout`):** entrada imersiva sobre abertura animada em estilo OVA 1988 gerada no Google Flow (Veo) e pós-produzida localmente (`11,15s`, `opening-mecha.webm` VP9 ultraleve `372 KB` + fallback `.mp4` — piloto já plugado na nuca acionando manches/manômetros/CRTs seguido do Mecha colossal liberando vapor, erguendo a cabeça e acendendo os olhos no hangar).
 2. **Ambiente Autenticado (`DashboardLayout` — padrão `shadcn dashboard-01`):** dashboard estruturado com navegação lateral retrátil (`inset`), cabeçalho contextual e área principal focada no catálogo visual das tecnologias da Trilha Neon.
 
 ---
@@ -118,7 +118,7 @@ A experiência divide-se claramente em dois ambientes coerentes:
 | **BR-005** | Normalização e limite de e-mail | E-mail obrigatório, formato válido, máximo de 50 caracteres e normalizado em letras minúsculas (`lowercase`). |
 | **BR-006** | Política de chave de acesso (senha) | No estado atual exige mínimo de 6 e máximo de 10 caracteres. **[REVISÃO RECOMENDADA / A DEFINIR]:** confirmar se o teto de 10 caracteres deve ser mantido ou ampliado. |
 | **BR-007** | Confirmação obrigatória de senha no cadastro | No cadastro (`/cadastro`), `confirmar_chave` deve coincidir exatamente com `chave_acesso`. |
-| **BR-008** | Separação entre fluxo de acesso e shell autenticado | Rotas públicas usam `AuthLayout` (vídeo Vaporwave + card central); rotas autenticadas usam `DashboardLayout` (`AppSidebar variant="inset"` + `SidebarInset` + `SiteHeader`). |
+| **BR-008** | Separação entre fluxo de acesso e shell autenticado | Rotas públicas usam `AuthLayout` (abertura cinematográfica `.webm`/`.mp4` + card glassmorphism); rotas autenticadas usam `DashboardLayout` (`AppSidebar variant="inset"` + `SidebarInset` + `SiteHeader`). |
 | **BR-009** | Redirecionamento da rota raiz (`/`) | `/` redireciona para `/home` quando autenticado ou `/login` quando deslogado; usuários autenticados acessando rotas públicas são redirecionados para `/home`. |
 | **BR-010** | Catálogo base de tecnologias | A `Home` exibe as 11 tecnologias (`html5`, `css3`, `javascript`, `react`, `nodejs`, `express`, `postgre`, `mongodb`, `electronjs`, `github`, `linux`) organizadas por categoria. **[A DEFINIR]:** inclusão de `bootstrap`, `redux`, `sequelize` e páginas internas por tecnologia. |
 | **BR-011** | Identidade visual Vaporwave fixa | Tema fixo `data-theme="vaporwave"` na v1.0, preservando os tokens CSS em `src/index.css`. |

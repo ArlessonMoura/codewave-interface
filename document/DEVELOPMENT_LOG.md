@@ -8,6 +8,74 @@
 
 ---
 
+## 2026-12-28 — Pós-Produção, Padronização Fotográfica e Emenda dos 2 Clipes do Google Flow (Veo)
+
+### Contexto
+Integração dos 2 clipes reais de anime OVA 1988 gerados pelo usuário no Google Flow (`clip1-cockpit.mp4` e `clip2-hangar.mp4`), corrigindo divergências fotográficas (tom mais quente/oliva e barras letterbox no Clipe 1 vs. tom azul-violeta full-bleed no Clipe 2) e otimizando o peso final para web.
+
+### Alterações
+- Removidas as barras letterbox horizontais do Clipe 1 com recorte proporcional exato 16:9 (`1280×720` full-bleed em ambos os atos).
+- Aplicada LUT unificada de filme 35mm OVA (alinhando sombras do Clipe 1 ao índigo/violeta frio do Clipe 2, preservando o âmbar dos manômetros, ciano dos osciloscópios e magenta/ciano dos cabos da nuca) + vinheta cinematográfica unificada.
+- Emendados os 2 atos (`223 frames`, **`11,15s @ 20 FPS`**, sem faixa de áudio) com corte sombrio/divisão cromática entre cenas e hold lento de `1,4s` no clímax dos olhos acesos com fade suave para loop infinito.
+- Comprimido via GStreamer de `5,3 MB` brutos para **`src/assets/img/opening-mecha.webm` (`371,6 KB` VP9 — redução de 14×)** + `src/assets/img/opening-mecha.mp4` (`1,69 MB` H.264 fallback).
+- Arquivados os originais `clip1-cockpit.mp4` e `clip2-hangar.mp4` de `public/img/` para `document/flow-assets/` (mantendo `public/img/` limpo para o build).
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; abertura unificada full-bleed pronta em `AuthLayout.jsx`.
+
+---
+
+## 2026-12-27 — Abertura OVA 1988 de 16 Segundos (*MADOX-01 × Akira × U.S. Manga Corps*)
+
+### Contexto
+Ajuste de direção artística solicitado pelo usuário: substituir o fotorrealismo por estética cel-animation 1987–1991 (*Metal Skin Panic MADOX-01*, *Akira*, *U.S. Manga Corps*) e ampliar a duração mínima para 15+ segundos mantendo o arquivo leve.
+
+### Alterações
+- Gerados 2 cels mestres desenhados à mão em estética 1988 (cockpit *MADOX-01* com piloto já plugado na nuca e Mecha colossal no hangar em guache escuro).
+- Aplicada animação multicamadas em Python (`384 frames`, **`16,0s @ 24 FPS`**, `1280×720`):
+  - **Ato 1 (`0s – 8s`):** ignição progressiva dos manômetros analógicos âmbar com ponteiros móveis, boot dos 2 monitores CRT com osciloscópio e barras de telemetria, cascata de LEDs/gatilhos, pulsos ciano/magenta pelos cabos neurais na nuca, engajamento dos manches e mira HUD no vidro frontal.
+  - **Ato 2 (`8s – 16s`):** recorte em camada independente da cabeça blindada do Mecha erguendo-se suavemente sobre pistões hidráulicos com liberação de vapor, culminando nos olhos ópticos ciano-brancos acendendo com halation airbrush, cone volumétrico e flare anamórfico 1988.
+- Codificação via GStreamer em `src/assets/img/opening-mecha.webm` (VP9 — **`751,5 KB`**) + `src/assets/img/opening-mecha.mp4` (H.264 fallback — `2,71 MB`).
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; abertura de 16 segundos revisada visualmente frame a frame com transição suave e peso mínimo em VP9.
+
+---
+
+## 2026-12-27 — Nova Abertura Cinematográfica Dark Visceral Fotorrealista (`6,5s` @ 24 FPS em `.webm` VP9 Ultraleve)
+
+### Contexto
+Refinamento da abertura conforme direção artística do usuário: textura fotorrealista dark visceral, mínimo de 5 segundos, personagem já plugado na nuca operando os comandos do cockpit e clímax com o Mecha ligando (cabeça se erguendo suavemente e olhos acendendo), priorizando o formato mais leve possível.
+
+### Alterações
+- Produzidos 5 keyframes fotorrealistas dark viscerais travados pixel a pixel:
+  - Ato 1 (Cockpit): piloto já plugado na nuca operando os manches duplos e acionando a ignição com pulso de fibra ótica ciano/magenta e osciloscópios acesos.
+  - Ato 2 (Hangar): Mecha colossal roxo-escuro desgastado na névoa, com cabeça abaixada → cabeça subindo suavemente → cabeça erguida com olhos ciano-brancos acendendo com flare anamórfico e luzes de status no peito.
+- Renderizados 156 frames (`1280×720`, `6,50s` @ 24 FPS) e codificados via GStreamer em `src/assets/img/opening-mecha.webm` (VP9 — **`299,3 KB`**, ~19× mais leve que `.jxl`) + `src/assets/img/opening-mecha.mp4` (H.264 fallback — `882,6 KB`).
+- Atualizado `src/layouts/AuthLayout.jsx` para reproduzir `.webm` com fallback `.mp4`; removidos os antigos `opening-mecha-ova.jxl`, `opening-mecha-ova.webp` e `assetsInclude` de `vite.config.js`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; abertura de `6,5s` em 24 FPS com apenas `299 KB` em VP9.
+
+---
+
+## 2026-12-27 — Substituição do `background.mp4` por Abertura Animada `.jxl` (OVA Mecha Evangelion × Matrix)
+
+### Contexto
+Substituição do vídeo `background.mp4` da tela de abertura por um `.jxl` animado autoral em estética de anime OVA dos anos 80/90 retratando um piloto em cockpit de mecha passando pela conexão neural na nuca (inspiração Evangelion Entry Plug × Matrix jack-in).
+
+### Alterações
+- Criados 3 keyframes travados pixel a pixel em estilo cel-animation OVA anos 80/90 (pré-encaixe com faíscas → impacto do encaixe neural na nuca com flare anamórfico → sincronização total com anéis concêntricos e chuva digital Matrix nos monitores).
+- Composta animação contínua em loop infinito de 48 frames (`1280×720`, `3.755s`) e codificada via `libjxl 0.11` nativo em `src/assets/img/opening-mecha-ova.jxl` (`5.63 MB`) + fallback idêntico em `src/assets/img/opening-mecha-ova.webp` (`3.97 MB`).
+- Configurado `assetsInclude: ["**/*.jxl"]` em `vite.config.js`.
+- Atualizado `src/layouts/AuthLayout.jsx` com `<picture>` priorizando `image/jxl` com fallback `.webp`, reposicionando o card glassmorphism à direita em desktop (`lg:justify-end`) para destacar a cena da nuca do piloto sem obstrução.
+- Removido o antigo `src/assets/img/background.mp4`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; `.jxl` animado verificado com `JxlDecoder` nativo (`anim=1`, `loops=0`, `48 frames`).
+
+---
+
 ## 2026-12-27 — Redesign Total do CSS: Vaporwave + Cyberpunk + Glassmorphism (Estética Anime OVA Anos 80/90)
 
 ### Contexto

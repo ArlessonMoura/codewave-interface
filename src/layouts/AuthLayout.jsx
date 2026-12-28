@@ -1,53 +1,60 @@
 import { Outlet } from "react-router";
 import { Terminal } from "lucide-react";
-import backgroundVideo from "@/assets/img/background.mp4";
+import openingMechaMp4 from "@/assets/img/opening-mecha.mp4";
+import openingMechaWebm from "@/assets/img/opening-mecha.webm";
 import { useAuth } from "@/context/AuthContext";
 
 export default function AuthLayout() {
   const { isSupabaseConfigured } = useAuth();
 
   return (
-    <div className="ova-stage relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4 sm:p-6">
+    <div className="ova-stage relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4 sm:p-6 lg:justify-end lg:pr-14 xl:pr-24">
+      {/* Abertura cinematográfica 6.5s @ 24fps (VP9 WebM ultraleve + fallback H.264 MP4) */}
       <video
         autoPlay
         loop
         muted
         playsInline
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-55 mix-blend-screen"
+        className="pointer-events-none fixed inset-0 h-full w-full object-cover object-[40%_center] opacity-85"
       >
-        <source src={backgroundVideo} type="video/mp4" />
+        <source src={openingMechaWebm} type="video/webm" />
+        <source src={openingMechaMp4} type="video/mp4" />
       </video>
 
+      {/* Vinheta atmosférica preservando a cena à esquerda e garantindo contraste ao card à direita */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#070116]/70 via-[#12042c]/50 to-[#070116]/85"
+        className="pointer-events-none fixed inset-0 bg-gradient-to-r from-[#070116]/30 via-[#0b0320]/45 to-[#070116]/85"
       />
-      <div aria-hidden="true" className="ova-horizon-grid opacity-70" />
-      <div aria-hidden="true" className="ova-orb ova-orb-pink" />
-      <div aria-hidden="true" className="ova-orb ova-orb-cyan" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#070116]/45 via-transparent to-[#070116]/75"
+      />
       <div aria-hidden="true" className="ova-crt-overlay" />
 
       {/* Telemetria de canto estilo HUD de OVA anos 80/90 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-4 left-5 z-20 hidden flex-col gap-0.5 font-mono text-xs tracking-[0.2em] text-secondary/75 sm:flex"
+        className="pointer-events-none fixed top-4 left-5 z-20 hidden flex-col gap-0.5 font-mono text-xs tracking-[0.2em] text-secondary/85 sm:flex"
       >
         <span className="flex items-center gap-2">
           <span className="ova-led text-secondary" />
-          CH-01 // TERMINAL_ACESSO
+          CH-01 // NEURAL_LINK_ACTIVE
         </span>
-        <span className="text-[11px] text-muted-foreground/75">
-          SECTOR: NEO-CODEWAVE // 1989.09
+        <span className="text-[11px] text-muted-foreground/85">
+          UNIT-01: CODEWAVE // HANGAR BAY 04
         </span>
       </div>
 
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-4 right-5 z-20 hidden flex-col items-end gap-0.5 font-mono text-xs tracking-[0.2em] text-primary/80 sm:flex"
+        className="pointer-events-none fixed bottom-4 left-5 z-20 hidden flex-col gap-0.5 font-mono text-xs tracking-[0.2em] text-primary/85 lg:flex"
       >
-        <span>ネオン・ゲートウェイ</span>
-        <span className="text-[11px] text-secondary/70">SYNC: 60.0Hz</span>
+        <span>神経接続 // IGNITION SEQUENCE</span>
+        <span className="text-[11px] text-[#c4ff00]/85">
+          SYNC RATIO: 99.8% // 24.0 FPS
+        </span>
       </div>
 
       <div className="relative z-20 flex w-full max-w-md flex-col gap-5">

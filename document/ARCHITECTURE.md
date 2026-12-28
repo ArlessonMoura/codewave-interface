@@ -32,7 +32,7 @@ Todas as dependências foram atualizadas para as versões estáveis mais recente
 
 A aplicação é uma **SPA client-side** organizada em **dois layouts de rota independentes** — eliminando estados acoplados e animações manuais via `setTimeout`:
 
-1. **`AuthLayout` (Rotas Públicas):** envolve `/login`, `/convite`, `/cadastro` e `/recuperar-chave` dentro de `PublicOnlyRoute`, mantendo o fundo ambiente Vaporwave (`background.mp4`) e um card central focado.
+1. **`AuthLayout` (Rotas Públicas):** envolve `/login`, `/convite`, `/cadastro` e `/recuperar-chave` dentro de `PublicOnlyRoute`, apresentando a abertura animada OVA 1988 (`11,15s`, `opening-mecha.webm` VP9 `372 KB` + fallback `opening-mecha.mp4` H.264, color-graded e full-bleed 16:9) e o card glassmorphism HUD posicionado à direita em desktop sem obstruir a cena.
 2. **`DashboardLayout` (Rotas Protegidas — Réplica fiel `shadcn dashboard-01`):** envolve `/home` e `/perfil` dentro de `ProtectedRoute`, compondo `<SidebarProvider>`, `<AppSidebar variant="inset" />`, `<SidebarInset>` e `<SiteHeader />`.
 
 ```mermaid
@@ -41,7 +41,7 @@ flowchart TD
     MainJSX --> AppJSX["src/App.jsx (Routes)"]
 
     AppJSX --> PublicGuard["PublicOnlyRoute"]
-    PublicGuard --> AuthLayout["layouts/AuthLayout.jsx (background.mp4 + Card central)"]
+    PublicGuard --> AuthLayout["layouts/AuthLayout.jsx (opening-mecha.webm/.mp4 + Card HUD)"]
     AuthLayout --> LoginPage["/login -> LoginPage"]
     AuthLayout --> InvitePage["/convite -> InvitePage"]
     AuthLayout --> RegisterPage["/cadastro -> RegisterPage"]
@@ -107,7 +107,7 @@ codewave-interface/
     ├── App.jsx                      # Mapa completo de rotas públicas, privadas e 404
     ├── index.css                    # Tailwind v4 + fontes + tokens Vaporwave
     ├── assets/
-    │   └── img/                     # background.mp4 e assets estáticos adicionais
+    │   └── img/                     # opening-mecha.webm, opening-mecha.mp4 e assets estáticos adicionais
     ├── context/
     │   └── AuthContext.jsx          # Estado global enxuto de sessão + hook useAuth()
     ├── data/
