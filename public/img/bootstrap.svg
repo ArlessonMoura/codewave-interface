@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bsGrad" x1="16" y1="18" x2="112" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ff14c8"/>
+    </linearGradient>
+    <linearGradient id="bsFill" x1="64" y1="20" x2="64" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ff14c8" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <!-- Iconic Bootstrap curly-brace rounded badge -->
+  <path d="M26 36C26 26 34 20 44 20H84C94 20 102 26 102 36V48C102 55 106 60 112 64C106 68 102 73 102 80V92C102 102 94 108 84 108H44C34 108 26 102 26 92V80C26 73 22 68 16 64C22 60 26 55 26 48V36Z" fill="url(#bsFill)" stroke="url(#bsGrad)" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Bold geometric Bootstrap "B" -->
+  <path d="M47 38H69C78 38 84 43 84 51C84 57 80 61 74 62.5C82 64 87 69 87 77C87 86 80 92 69 92H47V38ZM57 59H67C72 59 75 56.5 75 52.5C75 48.5 72 46 67 46H57V59ZM57 84H68.5C74 84 77.5 81 77.5 76C77.5 71 74 68 68.5 68H57V84Z" fill="#f4feff" fill-opacity="0.95"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="jsGrad" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="60%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ff6b2b"/>
+    </linearGradient>
+    <linearGradient id="jsBg" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff9e00" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="96" height="96" rx="14" fill="url(#jsBg)" stroke="url(#jsGrad)" stroke-width="4"/>
+  <path d="M28 28H44M100 100H84" stroke="#fde047" stroke-width="2" stroke-opacity="0.55" stroke-linecap="round"/>
+  <path d="M58 48V85C58 94 52 99 43 99C36.5 99 32 95.5 29.5 90.5L39 85C40.5 87.8 42.3 89.2 44.8 89.2C47.8 89.2 49.5 87.4 49.5 83.2V48H58Z" fill="url(#jsGrad)"/>
+  <path d="M68 89.5L77.2 84.2C79.5 88 82.6 90.2 87.2 90.2C91.5 90.2 94.2 88.2 94.2 85.2C94.2 81.8 91.5 80.5 85.4 77.9L82.4 76.6C73.6 72.9 69.2 68.4 69.2 60.5C69.2 52.3 75.5 46.8 84.8 46.8C92.4 46.8 97.6 49.8 100.8 55.6L92 61C90 57.7 87.6 56.2 84.6 56.2C81.2 56.2 79 58 79 60.5C79 63.6 81.2 65 86.8 67.4L89.8 68.7C99.5 72.9 104 77.2 104 85.3C104 94.4 96.8 99.6 87 99.6C77.6 99.6 71.4 95.6 68 89.5Z" fill="url(#jsGrad)"/>
+</svg>

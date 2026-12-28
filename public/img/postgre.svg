@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="pgGrad" x1="18" y1="16" x2="110" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#00f5ff"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="pgHeadFill" x1="64" y1="20" x2="64" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#0b0820"/>
+    </linearGradient>
+    <linearGradient id="pgEarFill" x1="64" y1="20" x2="64" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+  <!-- Left rear ear (behind head) -->
+  <path d="M49 27C34 21 20 31 20 49C20 63 29 73 43 72Z" fill="url(#pgEarFill)" stroke="url(#pgGrad)" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Large right Slonik elephant ear (behind head) -->
+  <path d="M76 28C94 20 110 31 110 53C110 73 98 86 83 85C75 84 72 76 74 66Z" fill="url(#pgEarFill)" stroke="url(#pgGrad)" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M84 40C94 40 99 48 98 59C97 68 91 74 84 74" stroke="#00f5ff" stroke-opacity="0.5" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Elephant head dome & sweeping curled trunk (clean dark fill hides rear ear seam) -->
+  <path d="M39 54C39 30 51 19 66 20C80 21 89 32 89 48C89 61 84 72 75 79C71 82 68 85 67 90C66 96 69 99 73 99C77 99 79 95 77 92C83 91 88 97 86 104C83 111 74 115 65 113C53 110 47 98 48 84C48 77 45 72 42 66C40 62 39 58 39 54Z" fill="url(#pgHeadFill)" stroke="url(#pgGrad)" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Curved ivory tusk -->
+  <path d="M49 71C39 78 27 79 20 72C26 73 35 70 43 62" fill="#f4feff" fill-opacity="0.9" stroke="#00f5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Expressive eye & brow highlight -->
+  <circle cx="56" cy="45" r="4.2" fill="#f4feff"/>
+  <circle cx="55.2" cy="45" r="1.9" fill="#090418"/>
+  <path d="M49 37.5C53 34.5 59 34.5 63 37.5" stroke="#00f5ff" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Subtle trunk ridges -->
+  <path d="M52 84H59M53 93H60" stroke="#00f5ff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+</svg>

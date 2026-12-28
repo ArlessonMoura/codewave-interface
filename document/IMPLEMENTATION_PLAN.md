@@ -1,8 +1,8 @@
 # IMPLEMENTATION_PLAN.md — Plano de Implementação
 
 **Projeto:** CodeWave Interface (`Trilha Neon` v1.0)  
-**Versão:** 1.1 (Requalificado para arquitetura `AuthLayout` + `shadcn dashboard-01`)  
-**Última atualização:** 2026-12-27  
+**Versão:** 1.2 (Requalificado para arquitetura `AuthLayout` + `shadcn dashboard-01` + domínio Bootcamp Full Stack)  
+**Última atualização:** 2026-12-28  
 **Referências:** [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) | [REQUIREMENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/REQUIREMENTS.md) | [ARCHITECTURE.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/ARCHITECTURE.md)
 
 ---
@@ -135,14 +135,14 @@
 - **Testes necessários:** `TEST-014`, `TEST-015`.
 - **Resultado esperado:** Camada de infraestrutura segura e desacoplada.
 
-#### TASK-008 — Migration SQL, políticas RLS e RPCs de `invite_keys`
-- **Status:** `EM ANDAMENTO` *(SQL versionado no repositório; aplicação no projeto Supabase remoto pendente de credenciais)*
-- **Objetivo:** Versionar schema seguro para `public.invite_keys` com RLS restritivo e funções atômicas `validate_invite_key` e `consume_invite_key`.
-- **Descrição do escopo:** Criar `supabase/migrations/001_invite_keys.sql` com tabela, índices, RLS e RPCs `SECURITY DEFINER`.
-- **Requisitos relacionados:** `RF-004`, `RF-005`, `RNF-003`, `RNF-004`
-- **Regras de negócio envolvidas:** `BR-002`, `BR-003`, `BR-004`, `BR-014`
+#### TASK-008 — Migrations SQL, políticas RLS e RPCs (`001_invite_keys.sql` e `002_bootcamp_core.sql`)
+- **Status:** `EM ANDAMENTO` *(Scripts SQL versionados no repositório; aplicação no projeto Supabase remoto pendente de execução)*
+- **Objetivo:** Versionar schema seguro para `public.invite_keys` (RLS + RPCs atômicas) e o domínio core do Bootcamp Full Stack (`profiles`, `cohorts`, `enrollments`, `user_topic_progress`, `project_submissions`).
+- **Descrição do escopo:** Criar `supabase/migrations/001_invite_keys.sql` e `supabase/migrations/002_bootcamp_core.sql` com tabelas, índices, coluna calculada de desconto por indicações, controle de acesso ao Módulo Especial e políticas RLS.
+- **Requisitos relacionados:** `RF-004`, `RF-005`, `RF-013`, `RNF-003`, `RNF-004`
+- **Regras de negócio envolvidas:** `BR-002`, `BR-003`, `BR-004`, `BR-014`, `BR-015`, `BR-016`, `BR-017`
 - **Dependências:** `TASK-007`.
-- **Arquivos e módulos envolvidos:** `supabase/migrations/001_invite_keys.sql`.
+- **Arquivos e módulos envolvidos:** `supabase/migrations/001_invite_keys.sql`, `supabase/migrations/002_bootcamp_core.sql`.
 - **Orientações técnicas:** Usar `UPDATE ... WHERE key = upper(trim(p_key)) AND is_used = false` verificando `FOUND` para atomicidade.
 - **Restrições de implementação:** Nenhuma política `SELECT` aberta para `anon`.
 - **Critérios de aceitação:** Script SQL idempotente criado; após execução no Supabase remoto, validar bloqueio RLS e uso único.
@@ -255,19 +255,19 @@
 - **Testes necessários:** `TEST-012`.
 - **Resultado esperado:** Tratamento elegante de rotas inválidas.
 
-#### TASK-016 — Detalhamento interativo das trilhas tecnológicas *(Bloqueada por especificação)*
-- **Status:** `BLOQUEADA` *(Aguardando definição humana das lacunas 1 e 2 de `PRODUCT_SPEC.md`)*
-- **Objetivo:** Criar páginas internas por tecnologia (`/trilha/:slug`) com módulos, recursos e progresso.
-- **Descrição do escopo:** A definir após aprovação de escopo pelo dono do produto.
-- **Requisitos relacionados:** `RF-013`
-- **Regras de negócio envolvidas:** `BR-010`
-- **Dependências:** Definição humana + `TASK-014`.
-- **Arquivos e módulos envolvidos:** A definir.
-- **Orientações técnicas:** Atualizar `PRODUCT_SPEC.md`, `REQUIREMENTS.md` e `ARCHITECTURE.md` antes de codificar.
-- **Restrições de implementação:** Não inventar estrutura de aulas/progresso sem aprovação.
-- **Critérios de aceitação:** A definir.
+#### TASK-016 — Catálogo oficial de 17 trilhas, emblemas `.svg` verificados e detalhamento interativo (`/trilha/:slug`)
+- **Status:** `IMPLEMENTADA` *(Lint, build e inspeção visual dos 17 SVGs aprovados; aguardando `TEST-013` em `TASK-017`)*
+- **Objetivo:** Substituir os `.png` pesados por 17 emblemas vetoriais `.svg` otimizados (incluindo `Fundamentos`, Tux para `Linux`, `CSS3` e `PostgreSQL` refeitos, além de `Bootstrap`, `Tailwind CSS`, `React Native`, `Sequelize` e `AWS`), alinhar a sidebar aos 4 blocos pedagógicos oficiais de `bootcampjs.netlify.app` e abrir módulos/tópicos/projetos no `SidebarInset`.
+- **Descrição do escopo:** Criar e validar visualmente os 17 `.svg` em `public/img/`, remover `.png` legados (`public/img/*.png` e `src/assets/img/bootstrap.png`), organizar `src/data/technologies.js` com `COURSE_META` e os 4 blocos (`Fundamentos`, `Front-end`, `Back-end`, `Especial`), centralizar tópicos conceituais no card `Fundamentos`, criar `src/services/progressService.js`, redesenhar `TechCatalog.jsx` e `AppSidebar.jsx` e implementar `src/pages/TrackDetailPage.jsx`.
+- **Requisitos relacionados:** `RF-011`, `RF-013`, `RNF-005`, `RNF-007`, `RNF-008`
+- **Regras de negócio envolvidas:** `BR-001`, `BR-010`, `BR-015`, `BR-017`
+- **Dependências:** `TASK-014`.
+- **Arquivos e módulos envolvidos:** `public/img/*.svg`, `src/data/technologies.js`, `src/services/progressService.js`, `src/components/dashboard/{AppSidebar,TechCatalog,SiteHeader,NavMain}.jsx`, `src/pages/{HomePage,TrackDetailPage}.jsx`, `src/App.jsx`.
+- **Orientações técnicas:** Preservar `AppSidebar` e `SiteHeader` ao navegar para `/trilha/:slug`; usar `progressService.js` como ponto único de persistência preparado para sincronização com `public.user_topic_progress`.
+- **Restrições de implementação:** Não alocar conceitos transversais (como *Como a Web funciona*) dentro de tecnologias específicas — centralizar em `Fundamentos`.
+- **Critérios de aceitação:** 17 `.svg` validados visualmente (~20 KB totais), cards grandes centralizados sem parágrafo descritivo, sinalização de `Módulo extra` no bloco Especial e clique abrindo módulos/tópicos/projetos no `SidebarInset`.
 - **Testes necessários:** `TEST-013`.
-- **Resultado esperado:** Evolução de conteúdo alinhada ao produto.
+- **Resultado esperado:** Catálogo e detalhamento 100% aderentes à estrutura pedagógica real do Bootcamp Full Stack.
 
 ---
 

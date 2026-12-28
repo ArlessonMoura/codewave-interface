@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { Link, useLocation, useSearchParams } from "react-router";
+import { Link, useLocation, useMatch, useSearchParams } from "react-router";
 import { Compass } from "lucide-react";
 import {
   SidebarGroup,
@@ -9,11 +9,17 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { getTechnologyBySlug } from "@/data/technologies";
 
 export function NavMain({ items }) {
   const location = useLocation();
+  const trackMatch = useMatch("/trilha/:slug");
   const [searchParams] = useSearchParams();
-  const activeCategory = searchParams.get("categoria") || "all";
+  const activeTrack = trackMatch?.params?.slug
+    ? getTechnologyBySlug(trackMatch.params.slug)
+    : null;
+  const activeCategory =
+    activeTrack?.category || searchParams.get("categoria") || "all";
 
   return (
     <SidebarGroup>
@@ -23,7 +29,7 @@ export function NavMain({ items }) {
             <SidebarMenuButton
               asChild
               tooltip="Explorar todas as trilhas"
-              className="ova-btn-cyber h-9 font-mono text-sm font-bold uppercase tracking-[0.16em] text-[#070116] hover:text-[#070116]"
+              className="ova-btn-cyber h-9 font-mono text-sm font-bold uppercase tracking-[0.16em]"
             >
               <Link to="/home">
                 <Compass className="size-4" />
@@ -42,7 +48,8 @@ export function NavMain({ items }) {
           {items.map((item) => {
             const Icon = item.icon;
             const isActive =
-              location.pathname === "/home" && activeCategory === item.category;
+              (location.pathname === "/home" || Boolean(activeTrack)) &&
+              activeCategory === item.category;
 
             return (
               <SidebarMenuItem key={item.title}>

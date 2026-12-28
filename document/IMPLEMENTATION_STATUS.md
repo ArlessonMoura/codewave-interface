@@ -1,7 +1,7 @@
 # IMPLEMENTATION_STATUS.md — Estado da Implementação
 
 **Projeto:** CodeWave Interface (`Trilha Neon` v1.0)  
-**Última atualização:** 2026-12-27  
+**Última atualização:** 2026-12-28  
 **Branch atual:** `main`
 
 ---
@@ -13,10 +13,10 @@
 Todas as dependências foram atualizadas para as versões estáveis mais atuais (`npm outdated` limpo), a estrutura abandonada/over-engineered foi removida e a aplicação foi reconstruída de forma limpa com tema Vaporwave, rotas reais protegidas, serviços Supabase desacoplados e migration SQL/RLS versionada.
 
 Permanecem pendentes:
-1. Configuração de credenciais reais do projeto Supabase (`.env.local`) e execução da migration `supabase/migrations/001_invite_keys.sql` no projeto remoto para validação E2E real de login/convites.
-2. Configuração da suíte de testes automatizados (`TASK-017` — Vitest + React Testing Library).
-3. Atualização final do `README.md` e auditoria em `vite preview` (`TASK-018`).
-4. Decisão de produto para o detalhamento interno de cada trilha (`TASK-016` — bloqueada pelas lacunas da Seção 11 de `PRODUCT_SPEC.md`).
+1. Execução das migrations `supabase/migrations/001_invite_keys.sql` e `supabase/migrations/002_bootcamp_core.sql` no projeto Supabase remoto e validação E2E real de login/convites com `.env.local`.
+2. Integração da persistência remota de progresso (`progressService.js` → `public.user_topic_progress`) e eventual UI de submissão de projetos (`project_submissions`).
+3. Configuração da suíte de testes automatizados (`TASK-017` — Vitest + React Testing Library).
+4. Atualização final do `README.md` e auditoria em `vite preview` (`TASK-018`).
 
 ---
 
@@ -40,15 +40,15 @@ Permanecem pendentes:
 | `TASK-005` | Implementação de `DashboardLayout.jsx` (Réplica fiel `shadcn dashboard-01`) | `IMPLEMENTADA` | `AppSidebar`, `NavMain`, `NavUser`, `SiteHeader` validados em lint/build |
 | `TASK-006` | Roteamento completo com `ProtectedRoute` e `PublicOnlyRoute` | `IMPLEMENTADA` | Aguardando teste automatizado (`TEST-003`) |
 | `TASK-007` | Cliente Supabase (`src/lib/supabase.js`), `.env.example`, serviços e `<Toaster />` | `CONCLUÍDA` | Degradação graciosa sem `.env.local` implementada |
-| `TASK-008` | Migration SQL, políticas RLS e RPCs de `invite_keys` | `EM ANDAMENTO` | `supabase/migrations/001_invite_keys.sql` criado; pendente aplicar no Supabase remoto |
+| `TASK-008` | Migrations SQL, políticas RLS e RPCs (`001_invite_keys.sql` e `002_bootcamp_core.sql`) | `EM ANDAMENTO` | Scripts SQL versionados; pendente aplicar no Supabase remoto |
 | `TASK-009` | Página de validação de token de convite (`InvitePage.jsx`) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-004` |
 | `TASK-010` | Página de criação de perfil (`RegisterPage.jsx`) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-005` |
 | `TASK-011` | `AuthContext.jsx` e `LoginPage.jsx` (Sessão Real e Logout) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-006`/`TEST-007` |
 | `TASK-012` | Página de recuperação de chave (`ForgotPasswordPage.jsx`) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-008` |
 | `TASK-013` | Página de edição de perfil (`ProfilePage.jsx`) e `NavUser.jsx` | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-009`/`TEST-010` |
-| `TASK-014` | `HomePage.jsx` (`TechCatalog`) | `IMPLEMENTADA` | Container único `CATÁLOGO_TRILHA_NEON` com 11 tecnologias e filtro por categoria; aguardando `TEST-011` |
+| `TASK-014` | `HomePage.jsx` (`TechCatalog`) | `IMPLEMENTADA` | Container único `CATÁLOGO_TRILHA_NEON` com 17 trilhas em 4 blocos oficiais e emblemas `.svg` verificados visualmente; aguardando `TEST-011` |
 | `TASK-015` | Página `NotFoundPage.jsx` (404 Vaporwave) | `IMPLEMENTADA` | Aguardando `TEST-012` |
-| `TASK-016` | Detalhamento interativo das trilhas tecnológicas | `BLOQUEADA` | Aguardando definição humana das lacunas em `PRODUCT_SPEC.md` |
+| `TASK-016` | Detalhamento interativo das trilhas (`/trilha/:slug`) | `IMPLEMENTADA` | `TrackDetailPage.jsx` + `progressService.js` alinhados a `bootcampjs.netlify.app` (com card `Fundamentos`, `Bootstrap`, `Tailwind CSS`, `React Native`, `Sequelize`, `AWS` e avisos de `Módulo extra`); aguardando `TEST-013` |
 | `TASK-017` | Configuração de Vitest + React Testing Library (`TEST-001`..`TEST-015`) | `PENDENTE` | Próxima tarefa técnica offline |
 | `TASK-018` | Auditoria final de acessibilidade, desempenho, `README.md` e produção | `PENDENTE` | Depende de `TASK-017` e validação em `vite preview` |
 
@@ -73,7 +73,7 @@ Permanecem pendentes:
 - `src/components/ProtectedRoute.jsx`, `src/components/PublicOnlyRoute.jsx`
 - `src/components/dashboard/{AppSidebar,NavMain,NavUser,SiteHeader,TechCatalog}.jsx`
 - `src/components/ui/{avatar,badge,breadcrumb,dropdown-menu}.jsx`
-- `src/pages/{LoginPage,InvitePage,RegisterPage,ForgotPasswordPage,HomePage,ProfilePage,NotFoundPage}.jsx`
+- `src/pages/{LoginPage,InvitePage,RegisterPage,ForgotPasswordPage,HomePage,TrackDetailPage,ProfilePage,NotFoundPage}.jsx`
 
 ### Modificados / Normalizados
 - `package.json`, `package-lock.json` (todas as dependências nas versões estáveis mais atuais)
@@ -103,24 +103,23 @@ Permanecem pendentes:
 
 ## 6. Problemas Conhecidos e Dívidas Restantes
 
-1. **Chunk JS principal de `527 kB` no build (`dist/assets/index-*.js`):** Vite reporta aviso informativo de chunk > 500 kB (inclui Supabase SDK + Radix + Lucide). Pode ser otimizado via `React.lazy` nas páginas ou `codeSplitting` na `TASK-018`.
-2. **Asset ainda não importado em `src/assets/img/bootstrap.png`:** preservado intacto até decisão do dono do produto sobre inclusão no catálogo.
-3. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** verificar em `TASK-018`.
+1. **Chunk JS principal de ~`551 kB` no build (`dist/assets/index-*.js`):** Vite reporta aviso informativo de chunk > 500 kB (inclui Supabase SDK + Radix + Lucide). Pode ser otimizado via `React.lazy` nas páginas ou `codeSplitting` na `TASK-018`.
+2. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** verificar em `TASK-018`.
 
 ---
 
 ## 7. Bloqueios
 
-1. **Validação real de Auth e Convites (`TASK-008` remoto):** depende da criação/fornecimento do `.env.local` com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` e da aplicação de `supabase/migrations/001_invite_keys.sql` no painel SQL do Supabase.
-2. **Detalhamento das trilhas (`TASK-016`):** bloqueada pelas decisões de produto listadas na Seção 11 de [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md).
+1. **Validação real de Auth, Convites e Domínio do Bootcamp (`TASK-008` remoto):** depende da aplicação de `supabase/migrations/001_invite_keys.sql` e `supabase/migrations/002_bootcamp_core.sql` no painel SQL do Supabase e teste ao vivo com `.env.local`.
+2. **Decisões de produto pendentes (baixa prioridade):** confirmar política de visualização/bloqueio do Módulo Especial para alunos sem `has_extra_module`, limite da senha (`BR-006`) e prioridade da UI de envio de projetos (Seção 11 de [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md)).
 
 ---
 
 ## 8. HANDOFF — Ponto de Retomada
 
 ### Próxima ação recomendada
-1. **Sem depender de credenciais externas:** executar **`TASK-017`** — instalar Vitest + React Testing Library + `jsdom` e criar os testes automatizados (`TEST-001` a `TEST-015`) com mocks de `authService` e `inviteService`, validando todos os fluxos de `AuthLayout`, `DashboardLayout`, guards, formulários e `HomePage`.
-2. **Com projeto Supabase disponível:** copiar `.env.example` para `.env.local`, preencher as chaves públicas, rodar `supabase/migrations/001_invite_keys.sql` no SQL Editor do Supabase, inserir um convite de teste e validar login/cadastro/perfil ao vivo em `npm run dev`.
+1. **Com projeto Supabase disponível (`.env.local`):** executar `supabase/migrations/001_invite_keys.sql` e `supabase/migrations/002_bootcamp_core.sql` no SQL Editor do Supabase, conectar `progressService.js` a `public.user_topic_progress` e validar o fluxo completo em `npm run dev`.
+2. **Sem depender de credenciais externas:** executar **`TASK-017`** — instalar Vitest + React Testing Library + `jsdom` e criar os testes automatizados (`TEST-001` a `TEST-015`) com mocks de `authService`, `inviteService` e `progressService`.
 
 ### Antes de continuar
 1. Ler [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md) e [IMPLEMENTATION_PLAN.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/IMPLEMENTATION_PLAN.md).

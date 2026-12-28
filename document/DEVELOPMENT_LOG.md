@@ -8,6 +8,62 @@
 
 ---
 
+## 2026-12-28 — Expansão para 17 Trilhas em 4 Blocos Oficiais, Correção dos SVGs e Schema Core do Bootcamp
+
+### Contexto
+Revisão visual e pedagógica do usuário apontou: necessidade de incluir `Bootstrap`, `Tailwind CSS`, `React Native`, `Sequelize` e `AWS`; mover tópicos conceituais/transversais (como *Como a Web funciona*) para um card próprio chamado `Fundamentos`; refazer os SVGs de `CSS3` (aberração geométrica) e `PostgreSQL` (imagem ininteligível); reutilizar o ícone anterior de `Linux` em `Fundamentos` e desenhar um novo pinguim Tux para `Linux`; e alinhar arquitetura, UI/UX e banco de dados às regras reais do curso em `https://bootcampjs.netlify.app/`.
+
+### Alterações
+- **Emblemas vetoriais (`public/img/*.svg` — 17 arquivos, verificados visualmente em contact sheet renderizado):**
+  - `fundamentos.svg`: recebeu exatamente o ícone anterior do card `Linux`.
+  - `linux.svg`: novo mascote pinguim Tux estilizado em estética dark OVA neon.
+  - `css3.svg`: refeito com numeral geométrico `3` limpo sem linhas cruzadas.
+  - `postgre.svg`: refeito com silhueta reconhecível do elefante Slonik (orelhas, tromba curvada, presa e olho).
+  - Criados `bootstrap.svg`, `tailwind.svg`, `react-native.svg`, `sequelize.svg` e `aws.svg`; removido o legado `src/assets/img/bootstrap.png`.
+- **Alinhamento pedagógico e de negócio (`src/data/technologies.js`, `AppSidebar.jsx`, `TechCatalog.jsx`, `TrackDetailPage.jsx`):**
+  - Reestruturados os canais da `AppSidebar` para os **4 blocos oficiais** do Bootcamp (`Visão Geral`, `Fundamentos`, `Front-end`, `Back-end`, `Especial (Extra)`).
+  - Centralizados em `Fundamentos` os módulos conceituais/transversais (*Como a Web funciona*, *System Design/SOLID/DDD/TDD/MSC*, *Modelagem de banco de dados* e *Desafio final: a startup da turma*).
+  - Adicionados metadados oficiais do curso (`COURSE_META`), badge `EXTRA`, nota de elegibilidade do Módulo Especial e suporte a `mod.desc` / `mod.tag` (`Opcional`) na `TrackDetailPage`.
+  - Extraído `src/services/progressService.js` como ponto único de persistência de progresso (preparado para sync com Supabase).
+- **Modelagem de banco de dados (`supabase/migrations/002_bootcamp_core.sql`):**
+  - Criada migration com `profiles`, `cohorts` (20–30 alunos, >= 4h/semana, >= 10 meses, mensalidade >= R\$ 170), `enrollments` (`has_extra_module` + coluna gerada de desconto R\$ 20 a cada 2 indicações), `user_topic_progress` e `project_submissions`, todas protegidas por RLS.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; todos os 17 SVGs verificados visualmente sem distorções.
+
+---
+
+## 2026-12-28 — Novos Emblemas Vetoriais `.svg`, Cards Grandes Clicáveis e `TrackDetailPage` (Ementa Oficial)
+
+### Contexto
+Os 11 `.png` legados em `public/img/` somavam `2,7 MB` e conflituavam com o tema dark glassmorphism; além disso, o usuário definiu a interação ao clicar nos cards (trocar o conteúdo do `SidebarInset` pela lista oficial de tópicos/lições extraída de `https://bootcampjs.netlify.app/`).
+
+### Alterações
+- Substituídos todos os 11 `.png` de `public/img/` (`2,7 MB`) por emblemas vetoriais `.svg` autorais harmonizados ao tema dark Vaporwave/Cyberpunk OVA (`~13 KB` de dados totais — redução superior a 200×).
+- Atualizado `src/data/technologies.js` com a ementa oficial (módulos, tópicos e projetos práticos) extraída diretamente de `https://bootcampjs.netlify.app/`.
+- Redesenho de `src/components/dashboard/TechCatalog.jsx`: cards clicáveis (`/trilha/:slug`) com emblema vetorial grande e centralizado (`size-24` em dock `size-32`), sem parágrafo descritivo.
+- Criada `src/pages/TrackDetailPage.jsx` e registrada rota protegida `/trilha/:slug` em `src/App.jsx`, renderizando todos os módulos, tópicos marcáveis (persistência em `localStorage`), barra de progresso e projetos práticos dentro do `SidebarInset`.
+- Atualizados `SiteHeader.jsx` (breadcrumb dinâmico `trilha_neon > Categoria > Tecnologia`) e `NavMain.jsx` (destaque ativo da categoria ao navegar na trilha).
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; `TASK-016` / `RF-013` desbloqueados e implementados.
+
+---
+
+## 2026-12-28 — Refinamento dos Botões `.ova-btn-cyber` para Estética Dark Industrial de Cockpit
+
+### Contexto
+Os botões primários (`.ova-btn-cyber`) com gradiente rosa/ciano saturado e texto preto pareciam desconexos e infantis frente à estética dark industrial de OVA 1988.
+
+### Alterações
+- `src/index.css`: `.ova-btn-cyber` redesenhado como interruptor tático escuro em vidro fumê translúcido (`rgba(36, 12, 64, 0.88)` → `rgba(11, 4, 28, 0.95)`), cantos técnicos mais firmes, filetes laterais de ignição magenta/ciano (`inset 3px`), texto fósforo claro (`#f4feff`) e reflexo sutil ciano/magenta no hover; `.ova-hazard-strip` também suavizado para tom fumê escuro.
+- `src/components/dashboard/NavMain.jsx`: removida sobrescrita `text-[#070116]` do botão `Explorar_Trilhas` para herdar a nova tipografia clara do `.ova-btn-cyber`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; todos os botões primários alinhados à estética dark madura de cockpit de mecha.
+
+---
+
 ## 2026-12-28 — Pós-Produção, Padronização Fotográfica e Emenda dos 2 Clipes do Google Flow (Veo)
 
 ### Contexto

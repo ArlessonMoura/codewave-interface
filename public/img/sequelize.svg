@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="seqGrad" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00f5ff"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="seqFill" x1="64" y1="18" x2="64" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+  <!-- Top isometric ORM layer -->
+  <path d="M64 16L106 36L64 56L22 36L64 16Z" fill="url(#seqFill)" stroke="url(#seqGrad)" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Middle isometric ORM layer -->
+  <path d="M22 54L64 74L106 54" stroke="url(#seqGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 54V66L64 86L106 66V54" fill="#3b82f6" fill-opacity="0.14" stroke="url(#seqGrad)" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Bottom isometric ORM layer -->
+  <path d="M22 80L64 100L106 80" stroke="url(#seqGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 80V92L64 112L106 92V80" fill="#8b5cf6" fill-opacity="0.16" stroke="url(#seqGrad)" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Center vertical spine & relation nodes -->
+  <path d="M64 56V112" stroke="#00f5ff" stroke-opacity="0.55" stroke-width="2.2"/>
+  <circle cx="64" cy="36" r="4.2" fill="#00f5ff"/>
+</svg>

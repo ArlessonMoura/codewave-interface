@@ -17,6 +17,7 @@ export default function HomePage() {
   return (
     <TechCatalog
       technologies={categoryFiltered}
+      activeCategoryId={categoryObj.id}
       activeCategoryLabel={categoryObj.label}
     />
   );

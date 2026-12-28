@@ -10,6 +10,7 @@ import LoginPage from "@/pages/LoginPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import ProfilePage from "@/pages/ProfilePage";
 import RegisterPage from "@/pages/RegisterPage";
+import TrackDetailPage from "@/pages/TrackDetailPage";
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/home" element={<HomePage />} />
+          <Route path="/trilha/:slug" element={<TrackDetailPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
         </Route>
       </Route>

@@ -1,8 +1,8 @@
 # REQUIREMENTS.md — Requisitos do Sistema
 
 **Projeto:** CodeWave Interface (`Trilha Neon` v1.0)  
-**Versão:** 1.1  
-**Última atualização:** 2026-12-27  
+**Versão:** 1.2  
+**Última atualização:** 2026-12-28  
 **Referência de produto:** [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md)
 
 > [!IMPORTANT]
@@ -24,9 +24,9 @@
 | **RF-008** | Recuperação de chave de acesso (`/recuperar-chave`) | Permitir solicitar e-mail de redefinição de senha a partir do login. | BR-005, BR-012, BR-013 | 1. Link "Esqueceu a chave?" navega para `/recuperar-chave`.<br>2. Envio aciona `authService.resetPassword(email)` com feedback neutro de sucesso ou erro. | TASK-012 | TEST-008 | EM ANDAMENTO |
 | **RF-009** | Menu do usuário autenticado (`NavUser`) | Exibir avatar/iniciais e e-mail no rodapé da `AppSidebar` com dropdown para `/perfil` e logout. | BR-008, BR-014 | 1. Exibe avatar e e-mail do usuário autenticado.<br>2. Dropdown abre opções funcionais para `Editar Perfil` (`/perfil`) e `Encerrar Sessão`. | TASK-005, TASK-013 | TEST-009 | EM ANDAMENTO |
 | **RF-010** | Edição de perfil (`/perfil`) | Permitir ao usuário autenticado atualizar seu e-mail e/ou nova chave de acesso. | BR-005, BR-006, BR-012, BR-014 | 1. Pré-preenche e-mail atual do usuário.<br>2. Permite alterar e-mail e/ou senha de forma segura via `authService.updateProfile`.<br>3. Exibe feedback via `sonner` sem logar credenciais. | TASK-013 | TEST-010 | EM ANDAMENTO |
-| **RF-011** | Dashboard inicial (`HomePage`: `TechCatalog`) | Renderizar o container único `CATÁLOGO_TRILHA_NEON` com a grade visual das 11 tecnologias (`/img/*.png`) filtrável pelas categorias da `AppSidebar`. | BR-001, BR-010 | 1. Todas as 11 imagens carregam com caminhos `/img/<slug>.png` (incluindo `electronjs.png` lowercase) e `key`/`alt` válidos.<br>2. Filtro por categoria na `AppSidebar` filtra corretamente os cards exibidos.<br>3. Layout limpo e responsivo dentro do `SidebarInset` do `dashboard-01`. | TASK-003, TASK-014 | TEST-011 | IMPLEMENTADA |
+| **RF-011** | Dashboard inicial (`HomePage`: `TechCatalog`) | Renderizar o container único `CATÁLOGO_TRILHA_NEON` com as **17 trilhas** (emblemas `.svg` grandes centralizados em `/img/*.svg`, sem texto descritivo nos cards), organizadas pelos **4 blocos oficiais do Bootcamp** (`Fundamentos`, `Front-end`, `Back-end`, `Especial`) na `AppSidebar`. | BR-001, BR-010, BR-015 | 1. Todos os 17 emblemas `.svg` carregam ultraleves (~20 KB totais) harmonizados ao tema dark OVA com `key`/`alt` válidos.<br>2. Cards exibem emblema grande ao centro, badge `EXTRA` nas trilhas especiais, contador/progresso real e são clicáveis para `/trilha/:slug`.<br>3. Filtro por bloco pedagógico na `AppSidebar` filtra corretamente os cards e exibe nota oficial ao filtrar `Especial`. | TASK-003, TASK-014, TASK-016 | TEST-011 | IMPLEMENTADA |
 | **RF-012** | Página 404 (`NotFoundPage`) | Exibir tela de erro 404 no padrão Vaporwave para rotas inexistentes com botão de retorno contextual. | BR-009, BR-011 | 1. Rotas não mapeadas exibem `NotFoundPage` estilizada.<br>2. Botão retorna para `/home` (se autenticado) ou `/login` (se visitante). | TASK-015 | TEST-012 | EM ANDAMENTO |
-| **RF-013** | Detalhamento interativo das trilhas tecnológicas **[A DEFINIR]** | Navegação interna ao selecionar uma tecnologia específica na `Home`. | BR-010 | A ser especificado após definição humana da Seção 11 de `PRODUCT_SPEC.md`. | TASK-016 | TEST-013 | BLOQUEADO |
+| **RF-013** | Detalhamento interativo das trilhas (`/trilha/:slug`) | Ao clicar em qualquer card do catálogo, trocar o conteúdo do `SidebarInset` pela lista oficial de módulos, tópicos, descrições opcionais e projetos práticos daquela trilha (`bootcampjs.netlify.app`), centralizando tópicos conceituais no card `Fundamentos`. | BR-001, BR-010, BR-015, BR-017 | 1. Clicar em qualquer card navega para `/trilha/:slug` mantendo `AppSidebar` e `SiteHeader` (breadcrumb atualizado).<br>2. Exibe módulos, tópicos oficiais, projetos individuais/grupo, desafio opcional (`tag: Opcional`) e aviso de `Módulo extra` quando aplicável.<br>3. Botão `VOLTAR_AO_CATÁLOGO` retorna para `/home` e progresso é centralizado em `progressService.js`. | TASK-016 | TEST-013 | IMPLEMENTADA |
 | **RF-014** | Notificações globais (`sonner`) | Prover feedback visual não bloqueante em toda a aplicação. | BR-012 | 1. `<Toaster />` montado na raiz (`src/main.jsx`).<br>2. Zero ocorrências de `window.alert()` no código. | TASK-007 | TEST-014 | EM ANDAMENTO |
 
 ---
@@ -68,3 +68,6 @@
 | BR-012 | RF-004, RF-005, RF-006, RF-008, RF-010, RF-014, RNF-001, RNF-012 | TASK-007, TASK-009..013 | TEST-004..006, TEST-014, TEST-015 |
 | BR-013 | RF-008 | TASK-012 | TEST-008 |
 | BR-014 | RF-009, RF-010, RNF-004 | TASK-008, TASK-013 | TEST-009, TEST-010 |
+| BR-015 | RF-011, RF-013, RNF-003, RNF-004 | TASK-008, TASK-016 | TEST-011, TEST-013 |
+| BR-016 | RNF-003, RNF-004 | TASK-008 | TEST-015 |
+| BR-017 | RF-013 | TASK-008, TASK-016 | TEST-013 |

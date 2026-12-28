@@ -1,4 +1,4 @@
-import { Link, useLocation, useSearchParams } from "react-router";
+import { Link, useLocation, useMatch, useSearchParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
@@ -11,19 +11,27 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/context/AuthContext";
-import { TECH_CATEGORIES } from "@/data/technologies";
+import { getTechnologyBySlug, TECH_CATEGORIES } from "@/data/technologies";
 
 export function SiteHeader() {
   const location = useLocation();
+  const trackMatch = useMatch("/trilha/:slug");
   const [searchParams] = useSearchParams();
   const { isDevPreview } = useAuth();
   const activeCategoryId = searchParams.get("categoria") || "all";
 
   const categoryObj = TECH_CATEGORIES.find((c) => c.id === activeCategoryId);
+  const activeTrack = trackMatch?.params?.slug
+    ? getTechnologyBySlug(trackMatch.params.slug)
+    : null;
 
   let currentPageLabel = "Visão Geral";
   if (location.pathname === "/perfil") {
     currentPageLabel = "Editar Perfil";
+  } else if (activeTrack) {
+    currentPageLabel = activeTrack.name;
+  } else if (trackMatch) {
+    currentPageLabel = "Trilha";
   } else if (activeCategoryId !== "all" && categoryObj) {
     currentPageLabel = categoryObj.label;
   }
@@ -53,6 +61,23 @@ export function SiteHeader() {
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden text-primary/70 sm:inline-flex" />
+
+            {activeTrack && (
+              <>
+                <BreadcrumbItem className="hidden md:inline-flex">
+                  <BreadcrumbLink asChild>
+                    <Link
+                      to={`/home?categoria=${activeTrack.category}`}
+                      className="font-mono text-sm uppercase tracking-[0.16em] text-muted-foreground hover:text-secondary"
+                    >
+                      {activeTrack.categoryLabel}
+                    </Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden text-primary/70 md:inline-flex" />
+              </>
+            )}
+
             <BreadcrumbItem>
               <BreadcrumbPage className="font-mono text-base uppercase tracking-[0.16em] text-foreground">
                 {currentPageLabel}

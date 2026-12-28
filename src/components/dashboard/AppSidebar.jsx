@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 import {
+  BookOpen,
   Code2,
-  Database,
   LayoutDashboard,
   Server,
+  Sparkles,
   Terminal,
-  Wrench,
 } from "lucide-react";
 import {
   Sidebar,
@@ -28,32 +28,32 @@ const navMainItems = [
     icon: LayoutDashboard,
   },
   {
-    title: "Frontend",
+    title: "Fundamentos",
     code: "01",
+    to: "/home?categoria=fundamentos",
+    category: "fundamentos",
+    icon: BookOpen,
+  },
+  {
+    title: "Front-end",
+    code: "02",
     to: "/home?categoria=frontend",
     category: "frontend",
     icon: Code2,
   },
   {
-    title: "Backend",
-    code: "02",
+    title: "Back-end",
+    code: "03",
     to: "/home?categoria=backend",
     category: "backend",
     icon: Server,
   },
   {
-    title: "Bancos de Dados",
-    code: "03",
-    to: "/home?categoria=database",
-    category: "database",
-    icon: Database,
-  },
-  {
-    title: "Desktop & DevOps",
+    title: "Especial (Extra)",
     code: "04",
-    to: "/home?categoria=tools",
-    category: "tools",
-    icon: Wrench,
+    to: "/home?categoria=especial",
+    category: "especial",
+    icon: Sparkles,
   },
 ];
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="mongoGrad" x1="64" y1="14" x2="64" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c4ff00"/>
+      <stop offset="55%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#00f5ff"/>
+    </linearGradient>
+    <linearGradient id="mongoLeft" x1="40" y1="20" x2="64" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c4ff00" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 14C64 14 96 42 96 72C96 92 81 104 64 108C47 104 32 92 32 72C32 42 64 14 64 14Z" fill="url(#mongoLeft)" stroke="url(#mongoGrad)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 14C64 14 96 42 96 72C96 92 81 104 64 108V14Z" fill="#00f5ff" fill-opacity="0.14"/>
+  <path d="M64 26V114" stroke="url(#mongoGrad)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M64 52L78 42M64 70L80 58M64 62L50 52M64 82L48 70" stroke="#c4ff00" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.7"/>
+</svg>

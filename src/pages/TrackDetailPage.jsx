@@ -1,0 +1,311 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Circle,
+  FolderKanban,
+  Layers,
+  Sparkles,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  COURSE_META,
+  getTechnologyBySlug,
+  getTechnologyChecklistIds,
+} from "@/data/technologies";
+import {
+  getCompletedTopicIds,
+  toggleCompletedTopicId,
+} from "@/services/progressService";
+
+export default function TrackDetailPage() {
+  const { slug } = useParams();
+  const tech = getTechnologyBySlug(slug);
+  const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
+
+  if (!tech) {
+    return (
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+        <div className="ova-hazard-strip" aria-hidden="true" />
+        <CardHeader className="space-y-2 p-6 text-center">
+          <CardTitle className="ova-chromatic-title font-mono text-3xl tracking-widest">
+            TRILHA_NÃO_ENCONTRADA
+          </CardTitle>
+          <CardDescription>
+            O módulo solicitado não existe no catálogo atual da Trilha Neon.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center pb-6">
+          <Button
+            asChild
+            className="ova-btn-cyber font-mono text-sm uppercase tracking-[0.2em]"
+          >
+            <Link to="/home">
+              <ArrowLeft className="size-4" />
+              VOLTAR_AO_CATÁLOGO
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  function toggleItem(itemId) {
+    setCompletedIds((prev) => toggleCompletedTopicId(prev, itemId));
+  }
+
+  const allItemIds = getTechnologyChecklistIds(tech);
+  const totalItems = allItemIds.length;
+  const completedCount = allItemIds.filter((id) =>
+    completedIds.includes(id)
+  ).length;
+  const progressPct =
+    totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
+
+  return (
+    <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+      <div className="ova-hazard-strip" aria-hidden="true" />
+
+      {/* Cabeçalho da Tecnologia selecionada */}
+      <CardHeader className="flex flex-col gap-5 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="border-secondary/40 bg-secondary/8 font-mono text-xs uppercase tracking-[0.2em] text-secondary hover:border-secondary hover:bg-secondary/18 hover:text-secondary"
+          >
+            <Link to="/home">
+              <ArrowLeft className="size-3.5" />
+              VOLTAR_AO_CATÁLOGO
+            </Link>
+          </Button>
+
+          <div className="flex items-center gap-2">
+            {tech.extra && (
+              <Badge
+                variant="outline"
+                className="border-amber-400/50 bg-amber-500/12 font-mono text-xs uppercase tracking-[0.18em] text-amber-300"
+              >
+                Módulo extra
+              </Badge>
+            )}
+            <Badge
+              variant="outline"
+              className="border-primary/50 bg-primary/12 px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-primary"
+            >
+              Bloco: {tech.block}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+          <div className="ova-icon-dock flex size-24 shrink-0 items-center justify-center rounded-2xl p-3">
+            <img
+              src={tech.img}
+              alt={`Emblema ${tech.name}`}
+              width={72}
+              height={72}
+              className="size-18 object-contain drop-shadow-[0_0_12px_rgba(0,245,255,0.45)]"
+            />
+          </div>
+
+          <div className="flex-1 space-y-2">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-secondary/85">
+              <span className="ova-led size-1.5 text-secondary" />
+              <span>
+                TRILHA // {tech.block} //{" "}
+                {String(tech.modules.length).padStart(2, "0")}{" "}
+                {tech.modules.length === 1 ? "MÓDULO" : "MÓDULOS"}
+              </span>
+            </div>
+            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
+              {tech.name.toUpperCase()}
+            </CardTitle>
+
+            {/* Barra de progresso HUD */}
+            <div className="max-w-md space-y-1.5 pt-1">
+              <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <Layers className="size-3.5 text-secondary" />
+                  {String(completedCount).padStart(2, "0")} /{" "}
+                  {String(totalItems).padStart(2, "0")} CONCLUÍDOS
+                </span>
+                <span className="text-[#c4ff00]">{progressPct}%</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full border border-secondary/30 bg-black/50">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-[#c4ff00] transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {tech.extra && (
+          <div
+            role="note"
+            className="flex items-start gap-3 rounded-xl border border-amber-400/40 bg-amber-500/8 px-4 py-3 text-sm text-amber-100/95"
+          >
+            <Sparkles className="mt-0.5 size-4 shrink-0 text-amber-300" />
+            <p>{COURSE_META.extraModuleNote}</p>
+          </div>
+        )}
+      </CardHeader>
+
+      <div className="ova-laser-line opacity-80" aria-hidden="true" />
+
+      {/* Lista de Módulos, Tópicos e Projetos Oficiais */}
+      <CardContent className="space-y-6 p-6">
+        {tech.modules.map((mod, modIndex) => {
+          const isProjectOnly = mod.topics.length === 0;
+          const projectItemId = `${mod.id}::project`;
+          const projectDone = completedIds.includes(projectItemId);
+
+          return (
+            <section
+              key={mod.id}
+              className="rounded-xl border border-secondary/25 bg-black/30 p-5 backdrop-blur-sm"
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-secondary/20 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded border border-secondary/40 bg-secondary/10 px-2 py-0.5 font-mono text-xs tracking-[0.2em] text-secondary">
+                    MOD.{String(modIndex + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="font-mono text-xl font-bold tracking-wider text-foreground">
+                    {mod.title}
+                  </h2>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {mod.tag && (
+                    <Badge
+                      variant="outline"
+                      className="border-secondary/50 bg-secondary/12 font-mono text-[11px] uppercase tracking-[0.18em] text-secondary"
+                    >
+                      {mod.tag}
+                    </Badge>
+                  )}
+                  {mod.meta && (
+                    <Badge
+                      variant="outline"
+                      className="border-amber-400/45 bg-amber-500/10 font-mono text-[11px] uppercase tracking-[0.18em] text-amber-300"
+                    >
+                      {mod.meta}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              {mod.desc && (
+                <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+                  {mod.desc}
+                </p>
+              )}
+
+              {!isProjectOnly && (
+                <ol className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {mod.topics.map((topic, tIdx) => {
+                    const itemId = `${mod.id}::topic-${tIdx}`;
+                    const isDone = completedIds.includes(itemId);
+
+                    return (
+                      <li key={itemId}>
+                        <button
+                          type="button"
+                          onClick={() => toggleItem(itemId)}
+                          aria-pressed={isDone}
+                          className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 text-left transition-all ${
+                            isDone
+                              ? "border-[#c4ff00]/50 bg-[#c4ff00]/10 text-[#c4ff00]"
+                              : "border-border/50 bg-background/55 text-foreground hover:border-secondary/60 hover:bg-secondary/10"
+                          }`}
+                        >
+                          <span
+                            className={`flex size-6 shrink-0 items-center justify-center rounded-md ${
+                              isDone ? "text-[#c4ff00]" : "text-secondary/75"
+                            }`}
+                          >
+                            {isDone ? (
+                              <CheckCircle2 className="size-4" />
+                            ) : (
+                              <Circle className="size-4" />
+                            )}
+                          </span>
+
+                          <span className="font-mono text-xs tracking-widest text-muted-foreground">
+                            {String(tIdx + 1).padStart(2, "0")}
+                          </span>
+
+                          <span
+                            className={`text-sm font-medium ${
+                              isDone
+                                ? "line-through decoration-[#c4ff00]/55"
+                                : ""
+                            }`}
+                          >
+                            {topic}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+
+              {mod.project && (
+                <div
+                  className={`${
+                    isProjectOnly ? "" : "mt-4"
+                  } flex flex-col gap-3 rounded-lg border border-primary/35 bg-primary/8 p-4 sm:flex-row sm:items-center sm:justify-between`}
+                >
+                  <div className="flex items-start gap-3">
+                    <FolderKanban className="mt-0.5 size-5 shrink-0 text-primary" />
+                    <div className="space-y-0.5">
+                      <span className="font-mono text-xs uppercase tracking-[0.22em] text-primary">
+                        {isProjectOnly ? "Skills exercitadas" : "Projeto prático"}
+                      </span>
+                      <p className="text-sm text-foreground/95">
+                        {mod.project}
+                      </p>
+                    </div>
+                  </div>
+
+                  {isProjectOnly && (
+                    <button
+                      type="button"
+                      onClick={() => toggleItem(projectItemId)}
+                      aria-pressed={projectDone}
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.18em] transition-all ${
+                        projectDone
+                          ? "border-[#c4ff00]/60 bg-[#c4ff00]/15 text-[#c4ff00]"
+                          : "border-secondary/45 bg-black/40 text-secondary hover:bg-secondary/15"
+                      }`}
+                    >
+                      {projectDone ? (
+                        <CheckCircle2 className="size-4" />
+                      ) : (
+                        <Circle className="size-4" />
+                      )}
+                      {projectDone ? "CONCLUÍDO" : "MARCAR_CONCLUÍDO"}
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,8 +1,8 @@
 # ARCHITECTURE.md — Arquitetura e Decisões Técnicas
 
 **Projeto:** CodeWave Interface (`Trilha Neon` v1.0)  
-**Versão:** 1.1  
-**Última atualização:** 2026-12-27  
+**Versão:** 1.2  
+**Última atualização:** 2026-12-28  
 **Diagrama visual:** [codewave-trilha-neon.excalidraw](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/codewave-trilha-neon.excalidraw)  
 **Referências:** [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) | [REQUIREMENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/REQUIREMENTS.md)
 
@@ -52,6 +52,7 @@ flowchart TD
     DashboardLayout --> AppSidebar["components/dashboard/AppSidebar (variant='inset')"]
     DashboardLayout --> SidebarInset["SidebarInset (SiteHeader + Outlet)"]
     SidebarInset --> HomePage["/home -> HomePage (TechCatalog)"]
+    SidebarInset --> TrackDetailPage["/trilha/:slug -> TrackDetailPage (Módulos & Tópicos)"]
     SidebarInset --> ProfilePage["/perfil -> ProfilePage"]
 
     AppJSX --> NotFoundPage["* -> NotFoundPage (404)"]
@@ -88,30 +89,37 @@ codewave-interface/
 │   └── codewave-trilha-neon.excalidraw
 ├── supabase/
 │   └── migrations/
-│       └── 001_invite_keys.sql      # Schema, RLS e RPCs de invite_keys
+│       ├── 001_invite_keys.sql      # Schema, RLS e RPCs de invite_keys
+│       └── 002_bootcamp_core.sql    # Domínio do Bootcamp: profiles, cohorts, enrollments, user_topic_progress, project_submissions + RLS
 ├── public/
-│   └── img/                         # Logos das 11 tecnologias em lowercase (/img/*.png)
-│       ├── css3.png
-│       ├── electronjs.png
-│       ├── express.png
-│       ├── github.png
-│       ├── html5.png
-│       ├── javascript.png
-│       ├── linux.png
-│       ├── mongodb.png
-│       ├── nodejs.png
-│       ├── postgre.png
-│       └── react.png
+│   └── img/                         # 17 emblemas vetoriais SVG (/img/*.svg, ~20 KB total)
+│       ├── aws.svg
+│       ├── bootstrap.svg
+│       ├── css3.svg
+│       ├── electronjs.svg
+│       ├── express.svg
+│       ├── fundamentos.svg
+│       ├── github.svg
+│       ├── html5.svg
+│       ├── javascript.svg
+│       ├── linux.svg
+│       ├── mongodb.svg
+│       ├── nodejs.svg
+│       ├── postgre.svg
+│       ├── react-native.svg
+│       ├── react.svg
+│       ├── sequelize.svg
+│       └── tailwind.svg
 └── src/
     ├── main.jsx                     # Bootstrap (AuthProvider, BrowserRouter, Toaster)
     ├── App.jsx                      # Mapa completo de rotas públicas, privadas e 404
-    ├── index.css                    # Tailwind v4 + fontes + tokens Vaporwave
+    ├── index.css                    # Tailwind v4 + fontes + tokens Vaporwave/OVA
     ├── assets/
-    │   └── img/                     # opening-mecha.webm, opening-mecha.mp4 e assets estáticos adicionais
+    │   └── img/                     # opening-mecha.webm e opening-mecha.mp4
     ├── context/
     │   └── AuthContext.jsx          # Estado global enxuto de sessão + hook useAuth()
     ├── data/
-    │   └── technologies.js          # Catálogo estruturado das tecnologias da Trilha Neon
+    │   └── technologies.js          # Catálogo oficial das 17 trilhas em 4 blocos (bootcampjs.netlify.app) + COURSE_META
     ├── hooks/
     │   └── use-mobile.js            # Hook responsivo shadcn (< 768px)
     ├── lib/
@@ -119,7 +127,8 @@ codewave-interface/
     │   └── supabase.js              # Instância única do cliente Supabase
     ├── services/
     │   ├── authService.js           # Operações de autenticação (Supabase Auth)
-    │   └── inviteService.js         # Validação e consumo atômico de invite_keys (RPC)
+    │   ├── inviteService.js         # Validação e consumo atômico de invite_keys (RPC)
+    │   └── progressService.js       # Leitura/persistência de progresso (ponto de sync com user_topic_progress)
     ├── layouts/
     │   ├── AuthLayout.jsx           # Layout público Vaporwave
     │   └── DashboardLayout.jsx      # Layout autenticado (réplica shadcn dashboard-01)
@@ -139,6 +148,7 @@ codewave-interface/
         ├── RegisterPage.jsx
         ├── ForgotPasswordPage.jsx
         ├── HomePage.jsx
+        ├── TrackDetailPage.jsx
         ├── ProfilePage.jsx
         └── NotFoundPage.jsx
 ```
@@ -168,6 +178,12 @@ codewave-interface/
   - RLS ativado bloqueando `SELECT`/`INSERT`/`UPDATE`/`DELETE` diretos para `anon` e `authenticated`.
   - `validate_invite_key(p_key text) returns boolean` (`SECURITY DEFINER`): valida existência e `is_used = false` sem expor registros.
   - `consume_invite_key(p_key text) returns boolean` (`SECURITY DEFINER`): executa `UPDATE public.invite_keys SET is_used = true, used_by = auth.uid(), used_at = now() WHERE key = upper(trim(p_key)) AND is_used = false`, garantindo uso único e atômico.
+- **Domínio Core do Bootcamp + RLS** (versionado em `supabase/migrations/002_bootcamp_core.sql`):
+  - `public.profiles`: estende `auth.users` com `full_name`, `whatsapp`, `role` (`student|instructor|admin`) e vínculo de indicação (`referred_by_*`).
+  - `public.cohorts`: turmas (20–30 alunos, >= 4h/semana, >= 10 meses, mensalidade base >= R\$ 170, flag `startup_challenge_enabled`); `invite_keys.cohort_id` vincula convites a uma turma específica.
+  - `public.enrollments`: matrícula com `completed_main_bootcamp`, `has_extra_module` (controle de acesso ao Módulo Especial) e coluna gerada `monthly_discount_cents = (referral_count / 2) * 2000`.
+  - `public.user_topic_progress`: persistência remota do progresso marcado em `/trilha/:slug` (RLS restrito ao próprio `auth.uid()` e leitura por staff).
+  - `public.project_submissions`: submissões de projetos práticos individuais, em grupo ou desafio startup da turma (RLS restrito ao próprio aluno e revisão por staff).
 
 ---
 
@@ -196,5 +212,5 @@ codewave-interface/
 | **ADR-003** | **Separação em `AuthLayout` (público) e `DashboardLayout` (autenticado) com rotas reais** | Cada tela de acesso (`/login`, `/convite`, `/cadastro`, `/recuperar-chave`) vira uma rota simples do React Router, eliminando booleans `landing`/`creating`/`editing` e timers encadeados. | Manter formulários de auth dentro da sidebar do dashboard. | Código drasticamente mais simples, URLs compartilháveis e histórico nativo do navegador funcionando. |
 | **ADR-004** | **Camada de serviços centralizada (`src/services/`) e remoção de `useAxios.jsx` / `useAppTransition.jsx`** | Desacopla UI da SDK Supabase e remove abstrações mortas/frágeis. | Chamar `supabase` direto nos componentes. | Componentes limpos e fáceis de testar com mocks. |
 | **ADR-005** | **Proteção de `invite_keys` via RLS + RPCs atômicas no Supabase** | Impede enumeração pública de convites e condição de corrida em cadastros simultâneos. | `SELECT`/`UPDATE` direto da tabela pelo frontend. | Segurança real no banco de dados com script SQL versionado. |
-| **ADR-006** | **Padronização de assets em `/img/<slug>.png` (lowercase) e hook único em `src/hooks/`** | Elimina falhas de case-sensitivity no Linux (`Electronjs.png` → `electronjs.png`) e duplicidade de pastas. | Importar todas as imagens estaticamente. | Caminhos previsíveis em dev e produção. |
+| **ADR-006** | **Emblemas vetoriais SVG em `/img/<slug>.svg` e hook único em `src/hooks/`** | Substitui PNGs pesados (`2,7 MB`) por vetores SVG dark-OVA (~20 KB totais), sem conflito com glassmorphism e sem falhas de case-sensitivity no Linux. | Manter PNGs pesados em `public/img/`. | Carregamento instantâneo, nitidez em qualquer DPI e caminhos previsíveis em dev e produção. |
 | **ADR-007** | **Notificações padronizadas com `sonner` + tipografia `@fontsource`** | Substitui `alert()` nativo e garante carregamento determinístico das fontes Vaporwave sem depender de CDN externa. | Google Fonts via `<link>` externo e toast manual. | Melhor UX e consistência visual offline/online. |

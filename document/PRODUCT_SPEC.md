@@ -2,8 +2,8 @@
 
 **Produto:** CodeWave Interface (`Trilha Neon` v1.0)  
 **Repositório:** `codewave-interface`  
-**Versão da especificação:** 1.1  
-**Última atualização:** 2026-12-27  
+**Versão da especificação:** 1.2  
+**Última atualização:** 2026-12-28  
 **Diagrama visual:** [codewave-trilha-neon.excalidraw](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/codewave-trilha-neon.excalidraw)  
 **Status:** Requalificada para arquitetura limpa `AuthLayout` + `DashboardLayout` (`shadcn dashboard-01`)
 
@@ -61,8 +61,12 @@ A experiência divide-se claramente em dois ambientes coerentes:
 - **Navegação Lateral (`AppSidebar`):** Marca `Trilha Neon v1.0`, ação rápida de exploração, menu principal por categoria de trilha (`NavMain`) e menu do usuário (`NavUser` com avatar, e-mail, acesso a `/perfil` e logout).
 - **Cabeçalho (`SiteHeader`):** Botão para recolher/expandir a sidebar, breadcrumb dinâmico da rota atual e indicador de sessão.
 - **Painel Inicial (`/home`):**
-  - **Catálogo Visual (`CATÁLOGO_TRILHA_NEON` / `TechCatalog`):** Único container principal da página inicial, exibindo a grade responsiva com as 11 tecnologias da Trilha Neon (`HTML5`, `CSS3`, `JavaScript`, `React`, `Node.js`, `Express`, `PostgreSQL`, `MongoDB`, `Electron.js`, `GitHub`, `Linux`), filtrável pelas categorias da `AppSidebar`.
-  - *(Asset adicional presente em `src/assets/img/`: `bootstrap.png` — **[A DEFINIR]** inclusão oficial na trilha).*
+  - **Catálogo Visual (`CATÁLOGO_TRILHA_NEON` / `TechCatalog`):** Único container principal da página inicial, exibindo a grade responsiva com **17 cards clicáveis** e emblemas vetoriais `.svg` grandes e centralizados (`/img/*.svg`), sem texto descritivo no card, organizados nos **4 blocos pedagógicos oficiais** do curso (`https://bootcampjs.netlify.app/`):
+    - **Bloco 01 — Fundamentos (`fundamentos`):** `Fundamentos` (módulos conceituais/transversais: *Como a Web funciona*, *System Design/SOLID/DDD/TDD/MSC*, *Modelagem de banco de dados* e *Desafio final: a startup da turma*), `Linux`, `GitHub`, `HTML5`, `CSS3`, `Bootstrap`, `Tailwind CSS` e `JavaScript`.
+    - **Bloco 02 — Front-end (`frontend`):** `React` (inclui *Projeto React em grupo* e *Projeto final Front-end*).
+    - **Bloco 03 — Back-end (`backend`):** `Node.js`, `Express` (inclui *Projeto em grupo: Back-end*), `PostgreSQL` (inclui *Supabase*), `Sequelize` e `MongoDB`.
+    - **Bloco 04 — Especial / Extra (`especial`):** `Electron.js`, `React Native` e `AWS` (marcados com badge `EXTRA` e aviso oficial de contratação separada após o bootcamp principal).
+  - **Detalhamento de Trilha (`/trilha/:slug` — `TrackDetailPage`):** Ao clicar em qualquer card do catálogo, o conteúdo do `SidebarInset` muda para a lista completa de módulos, tópicos, projetos individuais/em grupo e desafio opcional daquela tecnologia, com marcação de conclusão via `src/services/progressService.js` e barra de progresso.
 
 ### 5.3. Gestão de Perfil (`/perfil`)
 - Atualização de e-mail e/ou nova chave de acesso do usuário autenticado, acessível diretamente pelo dropdown do usuário (`NavUser`).
@@ -100,9 +104,12 @@ A experiência divide-se claramente em dois ambientes coerentes:
 
 | Entidade | Descrição Conceitual | Atributos Principais |
 | --- | --- | --- |
-| **Usuário / Perfil** | Participante autenticado da Trilha Neon. | `id`, `email` (lowercase), credencial gerenciada pelo Supabase Auth; **[A DEFINIR]** nome, avatar customizado, progresso. |
-| **Chave de Convite (`InviteKey`)** | Código único de 10 caracteres que autoriza um cadastro. | `key` (10 chars UPPER), `is_used`, `used_by`, `used_at`, `created_at`. |
-| **Tecnologia / Trilha** | Unidade temática exibida no catálogo e tabela da `Home`. | `slug`, `name`, `category`, `summary`, `img`, `status`; **[A DEFINIR]** módulos/aulas/progresso. |
+| **Usuário / Perfil (`profiles`)** | Participante autenticado da Trilha Neon (aluno, instrutor ou admin). | `id`, `email` (lowercase), `full_name`, `whatsapp`, `role`, `referred_by_name`, `referred_by_user_id`. |
+| **Turma (`cohorts`)** | Turma do Bootcamp Full Stack (20 a 30 alunos, >= 4h/semana, >= 10 meses). | `id`, `code`, `name`, `ideal_students` (20), `max_students` (30), `weekly_hours` (>= 4), `min_duration_months` (10), `base_monthly_fee_cents` (>= 17000), `startup_challenge_enabled`, `status`. |
+| **Matrícula (`enrollments`)** | Vínculo do aluno com uma turma, controle de indicações e acesso ao Módulo Especial. | `user_id`, `cohort_id`, `status`, `completed_main_bootcamp`, `has_extra_module`, `referral_count`, `monthly_discount_cents` (`floor(referral_count / 2) * 2000`). |
+| **Chave de Convite (`invite_keys`)** | Código único de 10 caracteres que autoriza um cadastro (opcionalmente vinculado a uma turma). | `key` (10 chars UPPER), `cohort_id`, `is_used`, `used_by`, `used_at`, `created_at`. |
+| **Trilha / Módulo / Progresso (`user_topic_progress`)** | Unidades temáticas do catálogo (17 cards em 4 blocos) e progresso marcado por usuário. | `slug`, `name`, `block`, `extra`, `modules[]`, `user_id`, `item_key`, `completed_at`. |
+| **Entrega de Projeto (`project_submissions`)** | Submissão de projetos práticos individuais, em grupo ou desafio startup da turma. | `user_id`, `cohort_id`, `track_slug`, `module_id`, `repo_url`, `deploy_url`, `is_group_project`, `status`, `instructor_feedback`. |
 | **Sessão** | Vínculo autenticado ativo entre navegador e usuário. | `session`, `user`, expiração JWT. |
 
 ---
@@ -120,11 +127,14 @@ A experiência divide-se claramente em dois ambientes coerentes:
 | **BR-007** | Confirmação obrigatória de senha no cadastro | No cadastro (`/cadastro`), `confirmar_chave` deve coincidir exatamente com `chave_acesso`. |
 | **BR-008** | Separação entre fluxo de acesso e shell autenticado | Rotas públicas usam `AuthLayout` (abertura cinematográfica `.webm`/`.mp4` + card glassmorphism); rotas autenticadas usam `DashboardLayout` (`AppSidebar variant="inset"` + `SidebarInset` + `SiteHeader`). |
 | **BR-009** | Redirecionamento da rota raiz (`/`) | `/` redireciona para `/home` quando autenticado ou `/login` quando deslogado; usuários autenticados acessando rotas públicas são redirecionados para `/home`. |
-| **BR-010** | Catálogo base de tecnologias | A `Home` exibe as 11 tecnologias (`html5`, `css3`, `javascript`, `react`, `nodejs`, `express`, `postgre`, `mongodb`, `electronjs`, `github`, `linux`) organizadas por categoria. **[A DEFINIR]:** inclusão de `bootstrap`, `redux`, `sequelize` e páginas internas por tecnologia. |
+| **BR-010** | Catálogo oficial de 17 trilhas em 4 blocos | A `Home` exibe as **17 trilhas** alinhadas aos 4 blocos pedagógicos de `bootcampjs.netlify.app`: **Fundamentos** (`fundamentos`, `linux`, `github`, `html5`, `css3`, `bootstrap`, `tailwind`, `javascript`), **Front-end** (`react`), **Back-end** (`nodejs`, `express`, `postgre`, `sequelize`, `mongodb`) e **Especial** (`electronjs`, `react-native`, `aws`). Tópicos conceituais/transversais ficam concentrados no card `Fundamentos`. |
 | **BR-011** | Identidade visual Vaporwave fixa | Tema fixo `data-theme="vaporwave"` na v1.0, preservando os tokens CSS em `src/index.css`. |
 | **BR-012** | Feedback padronizado sem exposição de segredos | Notificações de erro/sucesso devem usar `sonner` ou feedback inline acessível, sem `alert()` nativo e sem `console.log` de credenciais ou tokens. |
 | **BR-013** | Recuperação de acesso | Usuários podem solicitar redefinição de senha em `/recuperar-chave` a partir do link no login, recebendo confirmação neutra sem enumerar contas. |
 | **BR-014** | Edição restrita ao próprio perfil | Usuário autenticado só pode visualizar e alterar suas próprias credenciais em `/perfil`. |
+| **BR-015** | Elegibilidade do Módulo Especial (Extra) | As trilhas do bloco **Especial** (`Electron.js`, `React Native`, `AWS`) constituem um módulo extra adquirido separadamente por alunos que concluíram o bootcamp principal (não integram a duração mínima de 10 meses) e devem ser sinalizadas como `EXTRA` na UI e controladas por `enrollments.has_extra_module` no banco. |
+| **BR-016** | Regras de turma, carga horária e desconto por indicações | Turmas possuem ideal de 20 e limite de 30 alunos (maiores mediante acordo), carga horária mínima de 4h/semana, duração mínima de 10 meses (sem cobrança extra em caso de atraso do professor; término antecipado encerra mensalidades), mensalidade a partir de R\$ 170 e desconto automático de R\$ 20 a cada 2 indicações confirmadas (`floor(referral_count / 2) * 2000` centavos). |
+| **BR-017** | Projetos práticos e desafio opcional da turma | Cada etapa contém projetos práticos (individuais ou em grupo); o *Desafio final: a startup da turma* é opcional e habilitado por turma (`cohorts.startup_challenge_enabled`) caso os alunos decidam executá-lo. |
 
 ---
 
@@ -153,8 +163,7 @@ A experiência divide-se claramente em dois ambientes coerentes:
 
 ## 11. Lacunas de Especificação em Aberto (Para Decisão Humana)
 
-1. **Conteúdo interno das trilhas (`RF-013` / `TASK-016`):** O que acontece ao clicar em uma tecnologia na `Home` (módulos, aulas, links externos, marcação de progresso)?
-2. **Tecnologias adicionais:** Confirmar se `bootstrap.png` (presente em `src/assets/img/`) entra na `Home`.
-3. **Política de senha (`BR-006`):** Manter limite máximo de 10 caracteres ou expandir para um teto moderno (ex.: 64 caracteres)?
-4. **Confirmação de e-mail no cadastro:** Entrada imediata após `signUp` ou confirmação obrigatória via e-mail do Supabase?
-5. **Campos adicionais do perfil:** Incluir `nome`, `username` ou seleção de avatar além de e-mail e senha?
+1. **Bloqueio de acesso vs. visualização do Módulo Especial:** Confirmar se alunos sem `has_extra_module = true` podem visualizar a ementa das trilhas `Especial` em modo leitura (prévia/vitrine) ou se devem ver um bloqueio visual de desbloqueio.
+2. **Política de senha (`BR-006`):** Manter limite máximo de 10 caracteres ou expandir para um teto moderno (ex.: 64 caracteres)?
+3. **Confirmação de e-mail no cadastro:** Entrada imediata após `signUp` ou confirmação obrigatória via e-mail do Supabase?
+4. **Painel do instrutor e submissão de projetos na UI:** Confirmar prioridade para a tela de envio de links de repositório/deploy (`project_submissions`) e painel de gestão de turmas/indicações (`cohorts`, `enrollments`).
