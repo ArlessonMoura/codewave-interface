@@ -39,19 +39,26 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <Card className="border-secondary/35 bg-card/85 shadow-[0_0_32px_rgba(0,245,255,0.2)] backdrop-blur-md">
-      <CardHeader className="space-y-1 text-center">
-        <CardTitle className="font-mono text-4xl font-bold tracking-wider text-primary drop-shadow-[0_0_12px_rgba(255,0,217,0.6)]">
+    <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+      <div className="ova-hazard-strip" aria-hidden="true" />
+
+      <CardHeader className="space-y-1.5 px-6 pt-6 pb-4 text-center">
+        <div className="font-mono text-xs uppercase tracking-[0.26em] text-secondary/80">
+          REC.04 // キー再発行
+        </div>
+        <CardTitle className="ova-chromatic-title ova-cursor font-mono text-4xl font-bold tracking-[0.12em]">
           RECUPERAR_CHAVE
         </CardTitle>
-        <CardDescription className="font-mono text-base uppercase tracking-widest text-muted-foreground">
+        <CardDescription className="font-mono text-base uppercase tracking-[0.2em] text-muted-foreground">
           Envie_instruções_para_seu_email
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <div className="ova-laser-line opacity-75" aria-hidden="true" />
+
+      <CardContent className="px-6 py-6">
         {sent ? (
-          <div className="rounded-lg border border-secondary/40 bg-secondary/10 p-4 text-center text-sm text-foreground">
+          <div className="rounded-xl border border-secondary/45 bg-secondary/12 p-4 text-center text-sm text-foreground shadow-[0_0_20px_rgba(0,245,255,0.16)]">
             Se o e-mail informado estiver cadastrado, você receberá um link para
             redefinir sua chave de acesso.
           </div>
@@ -60,7 +67,7 @@ export default function ForgotPasswordPage() {
             <div className="grid gap-2">
               <Label
                 htmlFor="forgot-email"
-                className="font-mono text-sm uppercase tracking-widest text-primary"
+                className="font-mono text-sm uppercase tracking-[0.2em] text-secondary"
               >
                 email_usuário
               </Label>
@@ -73,20 +80,20 @@ export default function ForgotPasswordPage() {
                 maxLength={50}
                 value={email}
                 onChange={(e) => setEmail(e.target.value.toLowerCase())}
-                className="h-11 bg-background/60"
+                className="ova-input-hud h-11"
               />
             </div>
           </form>
         )}
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-3">
+      <CardFooter className="flex flex-col gap-3 px-6 pt-0 pb-6">
         {!sent && (
           <Button
             form="forgot-form"
             type="submit"
             disabled={loading}
-            className="h-11 w-full font-mono text-base font-bold uppercase tracking-[0.2em] shadow-[0_0_20px_rgba(255,0,217,0.35)]"
+            className="ova-btn-cyber h-11 w-full font-mono text-base font-bold uppercase tracking-[0.22em]"
           >
             {loading ? "ENVIANDO..." : "ENVIAR_INSTRUÇÕES"}
           </Button>
@@ -95,7 +102,7 @@ export default function ForgotPasswordPage() {
         <Button
           asChild
           variant="ghost"
-          className="w-full font-mono text-sm uppercase tracking-widest text-muted-foreground hover:text-secondary"
+          className="w-full font-mono text-sm uppercase tracking-[0.2em] text-muted-foreground hover:text-secondary"
         >
           <Link to="/login">VOLTAR_AO_LOGIN</Link>
         </Button>

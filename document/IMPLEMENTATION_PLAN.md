@@ -14,7 +14,7 @@
 | **Fase 01 — Fundação, Dependências e Saneamento** | Atualizar todas as dependências estáveis, configurar fontes Vaporwave e sanear pastas/assets. | 01.01, 01.02 | TASK-001 a TASK-003 |
 | **Fase 02 — Layouts Base (`AuthLayout` + `DashboardLayout` `dashboard-01`)** | Reconstruir a arquitetura de telas com separação de layouts, sidebar `inset`, cabeçalho e roteamento protegido. | 02.01 | TASK-004 a TASK-006 |
 | **Fase 03 — Autenticação, Convites e Perfil (Supabase)** | Configurar Supabase/RLS/RPC, `sonner` e implementar todas as páginas de acesso e edição de perfil. | 03.01, 03.02 | TASK-007 a TASK-013 |
-| **Fase 04 — Dashboard da Trilha Neon (`Home` e `NotFound`)** | Construir `SectionCards`, `TechCatalog`, `TechTable` filtrável e página 404 estilizada; planejar detalhamento de trilhas. | 04.01 | TASK-014 a TASK-016 |
+| **Fase 04 — Dashboard da Trilha Neon (`Home` e `NotFound`)** | Construir o container `TechCatalog` filtrável por categoria e página 404 estilizada; planejar detalhamento de trilhas. | 04.01 | TASK-014 a TASK-016 |
 | **Fase 05 — Qualidade, Testes Automatizados e Preparação para Deploy** | Configurar Vitest + React Testing Library, auditar acessibilidade e atualizar `README.md`. | 05.01 | TASK-017 a TASK-018 |
 
 ---
@@ -90,11 +90,11 @@
 #### TASK-005 — Implementação de `DashboardLayout.jsx` (Réplica fiel `shadcn dashboard-01`)
 - **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-002`/`TEST-009` em `TASK-017`)*
 - **Objetivo:** Implementar o shell autenticado replicando exatamente a anatomia do bloco `dashboard-01` (`SidebarProvider` + `AppSidebar variant="inset"` + `SidebarInset` + `SiteHeader`).
-- **Descrição do escopo:** Criar `src/layouts/DashboardLayout.jsx` e os módulos `src/components/dashboard/AppSidebar.jsx`, `NavMain.jsx`, `NavSecondary.jsx`, `NavUser.jsx` e `SiteHeader.jsx` utilizando os primitivos shadcn (`sidebar`, `avatar`, `dropdown-menu`, `breadcrumb`, `separator`, `badge`).
+- **Descrição do escopo:** Criar `src/layouts/DashboardLayout.jsx` e os módulos `src/components/dashboard/AppSidebar.jsx`, `NavMain.jsx`, `NavUser.jsx` e `SiteHeader.jsx` utilizando os primitivos shadcn (`sidebar`, `avatar`, `dropdown-menu`, `breadcrumb`, `separator`, `badge`).
 - **Requisitos relacionados:** `RF-002`, `RF-009`, `RNF-006`, `RNF-007`, `RNF-008`
 - **Regras de negócio envolvidas:** `BR-001`, `BR-008`, `BR-011`
 - **Dependências:** `TASK-002`.
-- **Arquivos e módulos envolvidos:** `src/layouts/DashboardLayout.jsx`, `src/components/dashboard/{AppSidebar,NavMain,NavSecondary,NavUser,SiteHeader}.jsx`.
+- **Arquivos e módulos envolvidos:** `src/layouts/DashboardLayout.jsx`, `src/components/dashboard/{AppSidebar,NavMain,NavUser,SiteHeader}.jsx`.
 - **Orientações técnicas:** Configurar `SidebarProvider` com `--sidebar-width: 16rem` e `--header-height: 3.5rem`, `AppSidebar` com `variant="inset"` e `collapsible="icon"`, e `SiteHeader` com `SidebarTrigger` + breadcrumb dinâmico.
 - **Restrições de implementação:** Não usar `setTimeout` manual para transição; delegar animações ao componente `Sidebar` do shadcn.
 - **Critérios de aceitação:** Layout visualmente fiel ao `dashboard-01` no tema Vaporwave, responsivo em mobile (`Sheet`) e desktop (`icon`), com `Ctrl+B` funcional.

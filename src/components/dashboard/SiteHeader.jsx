@@ -29,12 +29,15 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b border-border/60 px-4 transition-[width,height] ease-linear lg:px-6">
+    <header className="flex h-(--header-height) shrink-0 items-center gap-2 bg-black/25 px-4 backdrop-blur-md transition-[width,height] ease-linear lg:px-6">
       <div className="flex w-full items-center gap-2">
-        <SidebarTrigger className="-ml-1" aria-label="Alternar barra lateral" />
+        <SidebarTrigger
+          className="-ml-1 border border-secondary/30 bg-secondary/10 text-secondary hover:border-secondary hover:bg-secondary/20 hover:text-secondary"
+          aria-label="Alternar barra lateral"
+        />
         <Separator
           orientation="vertical"
-          className="mx-1 data-[orientation=vertical]:h-4"
+          className="mx-1 bg-secondary/30 data-[orientation=vertical]:h-4"
         />
 
         <Breadcrumb>
@@ -43,35 +46,42 @@ export function SiteHeader() {
               <BreadcrumbLink asChild>
                 <Link
                   to="/home"
-                  className="font-mono text-sm uppercase tracking-wider"
+                  className="font-mono text-sm uppercase tracking-[0.2em] text-secondary/85 hover:text-secondary"
                 >
                   trilha_neon
                 </Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden sm:inline-flex" />
+            <BreadcrumbSeparator className="hidden text-primary/70 sm:inline-flex" />
             <BreadcrumbItem>
-              <BreadcrumbPage className="font-medium">
+              <BreadcrumbPage className="font-mono text-base uppercase tracking-[0.16em] text-foreground">
                 {currentPageLabel}
               </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2.5">
+          <span className="hidden items-center gap-1.5 font-mono text-xs tracking-[0.2em] text-muted-foreground/80 md:inline-flex">
+            <span className="ova-led size-1.5 text-primary" />
+            REC // 60Hz
+          </span>
+
           {import.meta.env.DEV && isDevPreview && (
             <Badge
               variant="outline"
-              className="border-emerald-400/40 bg-emerald-500/10 font-mono text-xs uppercase tracking-widest text-emerald-300"
+              className="border-[#c4ff00]/50 bg-[#c4ff00]/12 font-mono text-xs uppercase tracking-[0.2em] text-[#c4ff00] shadow-[0_0_12px_rgba(196,255,0,0.2)]"
             >
               dev_preview
             </Badge>
           )}
+
           <Badge
             variant="outline"
-            className="border-secondary/40 bg-secondary/10 font-mono text-xs uppercase tracking-widest text-secondary"
+            className="gap-1.5 border-secondary/50 bg-secondary/12 font-mono text-xs uppercase tracking-[0.2em] text-secondary shadow-[0_0_14px_rgba(0,245,255,0.22)]"
           >
-            v1.0 // ativo
+            <span className="ova-led size-1.5 text-secondary" />
+            v1.0 // online
           </Badge>
         </div>
       </div>

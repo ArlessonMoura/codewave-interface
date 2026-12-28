@@ -66,22 +66,29 @@ export default function RegisterPage() {
   }
 
   return (
-    <Card className="border-secondary/35 bg-card/85 shadow-[0_0_32px_rgba(0,245,255,0.2)] backdrop-blur-md">
-      <CardHeader className="space-y-1 text-center">
-        <CardTitle className="font-mono text-4xl font-bold tracking-wider text-primary drop-shadow-[0_0_12px_rgba(255,0,217,0.6)]">
+    <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+      <div className="ova-hazard-strip" aria-hidden="true" />
+
+      <CardHeader className="space-y-1.5 px-6 pt-6 pb-4 text-center">
+        <div className="font-mono text-xs uppercase tracking-[0.26em] text-secondary/80">
+          REG.03 // 新規登録
+        </div>
+        <CardTitle className="ova-chromatic-title ova-cursor font-mono text-4xl font-bold tracking-[0.14em]">
           NOVO_PERFIL
         </CardTitle>
-        <CardDescription className="font-mono text-base uppercase tracking-widest text-muted-foreground">
+        <CardDescription className="font-mono text-base uppercase tracking-[0.2em] text-muted-foreground">
           Inicie_sua_jornada_na_Trilha_Neon
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <div className="ova-laser-line opacity-75" aria-hidden="true" />
+
+      <CardContent className="px-6 py-6">
         <form id="register-form" onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-2">
             <Label
               htmlFor="register-email"
-              className="font-mono text-sm uppercase tracking-widest text-primary"
+              className="font-mono text-sm uppercase tracking-[0.2em] text-secondary"
             >
               email_usuário
             </Label>
@@ -94,7 +101,7 @@ export default function RegisterPage() {
               maxLength={50}
               value={email}
               onChange={(e) => setEmail(e.target.value.toLowerCase())}
-              className="h-11 bg-background/60"
+              className="ova-input-hud h-11"
             />
           </div>
 
@@ -102,11 +109,11 @@ export default function RegisterPage() {
             <div className="flex items-center justify-between">
               <Label
                 htmlFor="register-password"
-                className="font-mono text-sm uppercase tracking-widest text-primary"
+                className="font-mono text-sm uppercase tracking-[0.2em] text-secondary"
               >
                 chave_acesso
               </Label>
-              <span className="font-mono text-xs uppercase text-secondary/75">
+              <span className="font-mono text-xs uppercase text-primary/85">
                 [6-10 chars]
               </span>
             </div>
@@ -120,14 +127,14 @@ export default function RegisterPage() {
               maxLength={10}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-11 bg-background/60"
+              className="ova-input-hud h-11"
             />
           </div>
 
           <div className="grid gap-2">
             <Label
               htmlFor="register-confirm-password"
-              className="font-mono text-sm uppercase tracking-widest text-primary"
+              className="font-mono text-sm uppercase tracking-[0.2em] text-secondary"
             >
               confirmar_chave
             </Label>
@@ -141,18 +148,18 @@ export default function RegisterPage() {
               maxLength={10}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="h-11 bg-background/60"
+              className="ova-input-hud h-11"
             />
           </div>
         </form>
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-3">
+      <CardFooter className="flex flex-col gap-3 px-6 pt-0 pb-6">
         <Button
           form="register-form"
           type="submit"
           disabled={loading}
-          className="h-11 w-full font-mono text-base font-bold uppercase tracking-[0.2em] shadow-[0_0_20px_rgba(255,0,217,0.35)]"
+          className="ova-btn-cyber h-11 w-full font-mono text-base font-bold uppercase tracking-[0.22em]"
         >
           {loading ? "REGISTRANDO..." : "FINALIZAR_REGISTRO"}
         </Button>
@@ -160,7 +167,7 @@ export default function RegisterPage() {
         <Button
           asChild
           variant="ghost"
-          className="w-full font-mono text-sm uppercase tracking-widest text-muted-foreground hover:text-secondary"
+          className="w-full font-mono text-sm uppercase tracking-[0.2em] text-muted-foreground hover:text-secondary"
         >
           <Link to="/login">VOLTAR_AO_LOGIN</Link>
         </Button>

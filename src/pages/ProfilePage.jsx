@@ -55,17 +55,25 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <Card className="border-secondary/35 bg-card/85 shadow-[0_0_28px_rgba(0,245,255,0.12)]">
-        <CardHeader className="space-y-1">
-          <CardTitle className="font-mono text-3xl font-bold tracking-wider text-primary">
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+        <div className="ova-hazard-strip" aria-hidden="true" />
+
+        <CardHeader className="space-y-1.5 px-6 pt-6 pb-4">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
+            <span className="ova-led size-1.5 text-secondary" />
+            <span>USR.01 // プロフィール設定</span>
+          </div>
+          <CardTitle className="ova-chromatic-title ova-cursor font-mono text-4xl font-bold tracking-[0.12em]">
             EDITAR_PERFIL
           </CardTitle>
-          <CardDescription className="font-mono text-base uppercase tracking-widest text-muted-foreground">
+          <CardDescription className="font-mono text-base uppercase tracking-[0.18em] text-muted-foreground">
             Atualize_suas_credenciais_de_acesso
           </CardDescription>
         </CardHeader>
 
-        <CardContent>
+        <div className="ova-laser-line opacity-75" aria-hidden="true" />
+
+        <CardContent className="px-6 py-6">
           <form
             id="edit-profile-form"
             onSubmit={handleSubmit}
@@ -74,7 +82,7 @@ export default function ProfilePage() {
             <div className="grid gap-2">
               <Label
                 htmlFor="profile-email"
-                className="font-mono text-sm uppercase tracking-widest text-primary"
+                className="font-mono text-sm uppercase tracking-[0.2em] text-secondary"
               >
                 email_usuário
               </Label>
@@ -87,7 +95,7 @@ export default function ProfilePage() {
                 maxLength={50}
                 value={email}
                 onChange={(e) => setEmail(e.target.value.toLowerCase())}
-                className="h-11 bg-background/60"
+                className="ova-input-hud h-11"
               />
             </div>
 
@@ -95,11 +103,11 @@ export default function ProfilePage() {
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="profile-password"
-                  className="font-mono text-sm uppercase tracking-widest text-primary"
+                  className="font-mono text-sm uppercase tracking-[0.2em] text-secondary"
                 >
                   nova_chave_acesso
                 </Label>
-                <span className="font-mono text-xs uppercase text-secondary/75">
+                <span className="font-mono text-xs uppercase text-primary/85">
                   [opcional • 6-10 chars]
                 </span>
               </div>
@@ -112,17 +120,17 @@ export default function ProfilePage() {
                 maxLength={10}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-11 bg-background/60"
+                className="ova-input-hud h-11"
               />
             </div>
           </form>
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3 sm:flex-row sm:justify-between">
+        <CardFooter className="flex flex-col gap-3 px-6 pt-0 pb-6 sm:flex-row sm:justify-between">
           <Button
             asChild
             variant="outline"
-            className="w-full sm:w-auto font-mono uppercase tracking-widest"
+            className="w-full border-secondary/45 bg-secondary/8 font-mono uppercase tracking-[0.2em] text-secondary hover:bg-secondary/18 hover:text-secondary sm:w-auto"
           >
             <Link to="/home">VOLTAR</Link>
           </Button>
@@ -131,7 +139,7 @@ export default function ProfilePage() {
             form="edit-profile-form"
             type="submit"
             disabled={loading}
-            className="w-full sm:w-auto font-mono text-base font-bold uppercase tracking-[0.15em]"
+            className="ova-btn-cyber w-full font-mono text-base font-bold uppercase tracking-[0.18em] sm:w-auto"
           >
             {loading ? "SALVANDO..." : "ATUALIZAR_DADOS"}
           </Button>

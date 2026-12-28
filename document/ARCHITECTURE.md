@@ -132,7 +132,7 @@ codewave-interface/
     │   │   ├── NavUser.jsx
     │   │   ├── SiteHeader.jsx
     │   │   └── TechCatalog.jsx
-    │   └── ui/                      # Primitivos shadcn/ui (avatar, badge, breadcrumb, button, card, dropdown-menu, input, label, separator, sheet, sidebar, skeleton, table, tooltip, etc.)
+    │   └── ui/                      # Primitivos shadcn/ui (avatar, badge, breadcrumb, button, card, dropdown-menu, input, label, separator, sheet, sidebar, skeleton, tooltip)
     └── pages/
         ├── LoginPage.jsx
         ├── InvitePage.jsx

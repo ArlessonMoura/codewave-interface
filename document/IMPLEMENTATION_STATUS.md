@@ -37,7 +37,7 @@ Permanecem pendentes:
 | `TASK-002` | Atualização total de dependências estáveis, fontes `@fontsource` e `lang="pt-BR"` | `CONCLUÍDA` | `npm outdated` vazio; `lint` e `build` exit code 0 |
 | `TASK-003` | Remoção de arquitetura abandonada e padronização de assets (`public/img/`) | `CONCLUÍDA` | `Electronjs.png` → `electronjs.png`; arquivos legados removidos |
 | `TASK-004` | Implementação de `AuthLayout.jsx` (Fluxo Público Vaporwave) | `IMPLEMENTADA` | Aguardando teste automatizado (`TEST-001`) |
-| `TASK-005` | Implementação de `DashboardLayout.jsx` (Réplica fiel `shadcn dashboard-01`) | `IMPLEMENTADA` | `AppSidebar`, `NavMain`, `NavSecondary`, `NavUser`, `SiteHeader` validados em lint/build |
+| `TASK-005` | Implementação de `DashboardLayout.jsx` (Réplica fiel `shadcn dashboard-01`) | `IMPLEMENTADA` | `AppSidebar`, `NavMain`, `NavUser`, `SiteHeader` validados em lint/build |
 | `TASK-006` | Roteamento completo com `ProtectedRoute` e `PublicOnlyRoute` | `IMPLEMENTADA` | Aguardando teste automatizado (`TEST-003`) |
 | `TASK-007` | Cliente Supabase (`src/lib/supabase.js`), `.env.example`, serviços e `<Toaster />` | `CONCLUÍDA` | Degradação graciosa sem `.env.local` implementada |
 | `TASK-008` | Migration SQL, políticas RLS e RPCs de `invite_keys` | `EM ANDAMENTO` | `supabase/migrations/001_invite_keys.sql` criado; pendente aplicar no Supabase remoto |
@@ -72,7 +72,7 @@ Permanecem pendentes:
 - `src/layouts/AuthLayout.jsx`, `src/layouts/DashboardLayout.jsx`
 - `src/components/ProtectedRoute.jsx`, `src/components/PublicOnlyRoute.jsx`
 - `src/components/dashboard/{AppSidebar,NavMain,NavUser,SiteHeader,TechCatalog}.jsx`
-- `src/components/ui/{avatar,badge,breadcrumb,dropdown-menu,table}.jsx`
+- `src/components/ui/{avatar,badge,breadcrumb,dropdown-menu}.jsx`
 - `src/pages/{LoginPage,InvitePage,RegisterPage,ForgotPasswordPage,HomePage,ProfilePage,NotFoundPage}.jsx`
 
 ### Modificados / Normalizados
@@ -103,10 +103,9 @@ Permanecem pendentes:
 
 ## 6. Problemas Conhecidos e Dívidas Restantes
 
-1. **Chunk JS principal de `536 kB` no build (`dist/assets/index-*.js`):** Vite reporta aviso informativo de chunk > 500 kB (inclui Supabase SDK + Radix + Lucide). Pode ser otimizado via `React.lazy` nas páginas ou `codeSplitting` na `TASK-018`.
-2. **Dependência `vite-tsconfig-paths` em `package.json`:** não é mais utilizada em `vite.config.js` (substituída pelo alias nativo do Vite 8); pode ser removida na próxima limpeza.
-3. **Arquivos com acento em `src/assets/img/` (`pasárgada.jpg`, `pasárgada2.jpg`):** preservados intactos até confirmação do dono do produto sobre uso dessas imagens.
-4. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** verificar em `TASK-018`.
+1. **Chunk JS principal de `527 kB` no build (`dist/assets/index-*.js`):** Vite reporta aviso informativo de chunk > 500 kB (inclui Supabase SDK + Radix + Lucide). Pode ser otimizado via `React.lazy` nas páginas ou `codeSplitting` na `TASK-018`.
+2. **Asset ainda não importado em `src/assets/img/bootstrap.png`:** preservado intacto até decisão do dono do produto sobre inclusão no catálogo.
+3. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** verificar em `TASK-018`.
 
 ---
 

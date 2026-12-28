@@ -62,10 +62,10 @@ A experiência divide-se claramente em dois ambientes coerentes:
 - **Cabeçalho (`SiteHeader`):** Botão para recolher/expandir a sidebar, breadcrumb dinâmico da rota atual e indicador de sessão.
 - **Painel Inicial (`/home`):**
   - **Catálogo Visual (`CATÁLOGO_TRILHA_NEON` / `TechCatalog`):** Único container principal da página inicial, exibindo a grade responsiva com as 11 tecnologias da Trilha Neon (`HTML5`, `CSS3`, `JavaScript`, `React`, `Node.js`, `Express`, `PostgreSQL`, `MongoDB`, `Electron.js`, `GitHub`, `Linux`), filtrável pelas categorias da `AppSidebar`.
-  - *(Assets adicionais presentes em `src/assets/img/`: `bootstrap`, `redux`, `sequelize` — **[A DEFINIR]** inclusão oficial na trilha).*
+  - *(Asset adicional presente em `src/assets/img/`: `bootstrap.png` — **[A DEFINIR]** inclusão oficial na trilha).*
 
 ### 5.3. Gestão de Perfil (`/perfil`)
-- Atualização de e-mail e/ou nova chave de acesso do usuário autenticado, acessível diretamente pelo menu `NavUser` ou `NavSecondary`.
+- Atualização de e-mail e/ou nova chave de acesso do usuário autenticado, acessível diretamente pelo dropdown do usuário (`NavUser`).
 
 ### 5.4. Tratamento de Rotas Inexistentes (`404`)
 - Tela 404 estilizada no padrão Vaporwave com ação clara de retorno para `/home` (autenticado) ou `/login` (visitante).
@@ -154,7 +154,7 @@ A experiência divide-se claramente em dois ambientes coerentes:
 ## 11. Lacunas de Especificação em Aberto (Para Decisão Humana)
 
 1. **Conteúdo interno das trilhas (`RF-013` / `TASK-016`):** O que acontece ao clicar em uma tecnologia na `Home` (módulos, aulas, links externos, marcação de progresso)?
-2. **Tecnologias adicionais e imagens temáticas:** Confirmar se `bootstrap`, `redux` e `sequelize` entram na `Home` e qual o uso das imagens temáticas em `src/assets/img/`.
+2. **Tecnologias adicionais:** Confirmar se `bootstrap.png` (presente em `src/assets/img/`) entra na `Home`.
 3. **Política de senha (`BR-006`):** Manter limite máximo de 10 caracteres ou expandir para um teto moderno (ex.: 64 caracteres)?
 4. **Confirmação de e-mail no cadastro:** Entrada imediata após `signUp` ou confirmação obrigatória via e-mail do Supabase?
 5. **Campos adicionais do perfil:** Incluir `nome`, `username` ou seleção de avatar além de e-mail e senha?

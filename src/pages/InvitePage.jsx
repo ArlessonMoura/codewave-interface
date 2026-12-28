@@ -59,22 +59,29 @@ export default function InvitePage() {
   }
 
   return (
-    <Card className="border-primary/35 bg-card/85 shadow-[0_0_32px_rgba(0,245,255,0.2)] backdrop-blur-md">
-      <CardHeader className="space-y-1 text-center">
-        <CardTitle className="font-mono text-4xl font-bold tracking-wider text-primary drop-shadow-[0_0_12px_rgba(255,0,217,0.6)]">
+    <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+      <div className="ova-hazard-strip" aria-hidden="true" />
+
+      <CardHeader className="space-y-1.5 px-6 pt-6 pb-4 text-center">
+        <div className="font-mono text-xs uppercase tracking-[0.26em] text-secondary/80">
+          GATE.02 // 招待キー確認
+        </div>
+        <CardTitle className="ova-chromatic-title ova-cursor font-mono text-5xl font-bold tracking-[0.14em]">
           ACESSO
         </CardTitle>
-        <CardDescription className="font-mono text-base uppercase tracking-widest text-muted-foreground">
+        <CardDescription className="font-mono text-base uppercase tracking-[0.2em] text-muted-foreground">
           Insira_seu_token_de_convite
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <div className="ova-laser-line opacity-75" aria-hidden="true" />
+
+      <CardContent className="px-6 py-6">
         <form id="invite-form" onSubmit={handleSubmit} className="space-y-5">
           <div className="grid gap-2">
             <Label
               htmlFor="invite-token"
-              className="text-center font-mono text-sm uppercase tracking-widest text-primary"
+              className="text-center font-mono text-sm uppercase tracking-[0.2em] text-secondary"
             >
               token_de_convite_criptografado
             </Label>
@@ -87,18 +94,18 @@ export default function InvitePage() {
               maxLength={10}
               value={inviteKey}
               onChange={(e) => setInviteKey(e.target.value.toUpperCase())}
-              className="h-12 bg-background/60 text-center font-mono text-2xl tracking-[0.35em]"
+              className="ova-input-hud h-12 text-center font-mono text-2xl tracking-[0.35em]"
             />
           </div>
         </form>
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-3">
+      <CardFooter className="flex flex-col gap-3 px-6 pt-0 pb-6">
         <Button
           form="invite-form"
           type="submit"
           disabled={loading}
-          className="h-11 w-full font-mono text-base font-bold uppercase tracking-[0.2em] shadow-[0_0_20px_rgba(255,0,217,0.35)]"
+          className="ova-btn-cyber h-11 w-full font-mono text-base font-bold uppercase tracking-[0.22em]"
         >
           {loading ? "VALIDANDO..." : "VERIFICAR_AUTORIZAÇÃO"}
         </Button>
@@ -106,7 +113,7 @@ export default function InvitePage() {
         <Button
           asChild
           variant="ghost"
-          className="w-full font-mono text-sm uppercase tracking-widest text-muted-foreground hover:text-secondary"
+          className="w-full font-mono text-sm uppercase tracking-[0.2em] text-muted-foreground hover:text-secondary"
         >
           <Link to="/login">VOLTAR_AO_LOGIN</Link>
         </Button>
@@ -116,7 +123,7 @@ export default function InvitePage() {
             type="button"
             variant="ghost"
             onClick={handleDevInvite}
-            className="h-9 w-full border border-dashed border-emerald-400/40 font-mono text-xs uppercase tracking-widest text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
+            className="h-9 w-full border border-dashed border-[#c4ff00]/45 bg-[#c4ff00]/5 font-mono text-xs uppercase tracking-[0.2em] text-[#c4ff00] hover:bg-[#c4ff00]/15 hover:text-[#c4ff00]"
           >
             SIMULAR_CONVITE_VÁLIDO [DEV]
           </Button>

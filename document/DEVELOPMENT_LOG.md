@@ -8,6 +8,40 @@
 
 ---
 
+## 2026-12-27 — Redesign Total do CSS: Vaporwave + Cyberpunk + Glassmorphism (Estética Anime OVA Anos 80/90)
+
+### Contexto
+A paleta anterior parecia estática/chapada; o usuário solicitou uma reconstrução completa do CSS unindo Vaporwave, Cyberpunk e Glassmorphism com riqueza de microdetalhes inspirada em OVAs de anime dos anos 80 e 90.
+
+### Alterações
+- `src/index.css`: reescrita integral do sistema visual com:
+  - Palco atmosférico vivo (`.ova-stage`), grade 3D synthwave animada em perspectiva (`.ova-horizon-grid`), orbes luminosos flutuantes (`.ova-orb-*`) e overlay CRT Trinitron com scanlines sutis, vinheta e feixe periódico (`.ova-crt-overlay`).
+  - Vidro fosco multicamada real (`.ova-glass-panel`, `.ova-glass-inset`, `[data-slot="sidebar-inner"]`) com `backdrop-filter: blur(...) saturate(...)`, brilho especular superior e borda cromática ciano/magenta.
+  - Microdetalhes HUD de OVA: cantoneiras de mira (`.ova-hud-frame`), faixa cyber diagonal (`.ova-hazard-strip`), divisórias laser animadas (`.ova-laser-line`), títulos com aberração cromática/fósforo pulsante (`.ova-chromatic-title`), LEDs de telemetria (`.ova-led`), cursor piscante (`.ova-cursor`), cards holográficos com varredura luminosa no hover (`.ova-holo-card`), botões cyber com reflexo (`.ova-btn-cyber`), inputs CRT (`.ova-input-hud`) e scrollbar neon.
+  - Suporte completo a `@media (prefers-reduced-motion: reduce)` preservando acessibilidade (`RNF-007`).
+- Aplicados os novos estilos e detalhes HUD (códigos `MOD.01..11`, telemetria `SYS.01 / REC 60Hz`, acentos em katakana) em `DashboardLayout`, `AuthLayout`, `AppSidebar`, `NavMain`, `NavUser`, `SiteHeader`, `TechCatalog` e todas as páginas (`LoginPage`, `InvitePage`, `RegisterPage`, `ForgotPasswordPage`, `ProfilePage`, `NotFoundPage`).
+
+### Resultado
+`npm run lint` e `npm run build` aprovados.
+
+---
+
+## 2026-12-27 — Varredura e Limpeza de Resíduos Legados
+
+### Contexto
+Auditoria completa do repositório para eliminar quaisquer arquivos, atributos, dependências e referências documentais remanescentes das estruturas removidas.
+
+### Alterações
+- Removidos primitivos shadcn sem uso em `src/components/ui/`: `accordion.jsx`, `slider.jsx` e `table.jsx`.
+- Removido atributo morto `id="catalogo"` em `src/components/dashboard/TechCatalog.jsx`.
+- Desinstaladas dependências mortas `cn` (instalada indevidamente pelo CLI shadcn) e `vite-tsconfig-paths` (substituída pelo alias nativo do Vite 8).
+- Atualizados `document/codewave-trilha-neon.excalidraw`, `PRODUCT_SPEC.md`, `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md` e `IMPLEMENTATION_STATUS.md` para refletir fielmente a base minimalista atual.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados sem resíduos de código legado.
+
+---
+
 ## 2026-12-27 — Simplificação da Sidebar e da HomePage (Remoção de Redundâncias)
 
 ### Contexto

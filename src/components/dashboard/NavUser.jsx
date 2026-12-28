@@ -51,40 +51,40 @@ export function NavUser() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="rounded-lg border border-primary/25 bg-primary/8 transition-all hover:border-secondary/50 hover:bg-secondary/12 data-[state=open]:border-secondary/60 data-[state=open]:bg-secondary/15"
             >
-              <Avatar className="size-8 rounded-lg">
-                <AvatarFallback className="rounded-lg bg-primary/20 font-mono text-sm font-bold text-primary">
+              <Avatar className="size-8 rounded-lg ring-1 ring-primary/50">
+                <AvatarFallback className="rounded-lg bg-gradient-to-br from-primary/35 to-secondary/30 font-mono text-sm font-bold text-foreground">
                   {initials}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium text-foreground">
+                <span className="truncate font-mono text-base tracking-wider text-foreground">
                   {displayName}
                 </span>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="truncate text-[11px] text-muted-foreground">
                   {email}
                 </span>
               </div>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="ml-auto size-4 text-secondary/80" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
 
           <DropdownMenuContent
-            className="min-w-56 rounded-lg border border-border bg-popover"
+            className="ova-glass-panel min-w-56 rounded-xl border-secondary/40"
             side={isMobile ? "bottom" : "right"}
             align="end"
-            sideOffset={4}
+            sideOffset={6}
           >
             <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-2 py-1.5 text-left text-sm">
-                <Avatar className="size-8 rounded-lg">
-                  <AvatarFallback className="rounded-lg bg-primary/20 font-mono text-sm font-bold text-primary">
+              <div className="flex items-center gap-2.5 px-2.5 py-2 text-left text-sm">
+                <Avatar className="size-8 rounded-lg ring-1 ring-secondary/50">
+                  <AvatarFallback className="rounded-lg bg-gradient-to-br from-primary/35 to-secondary/30 font-mono text-sm font-bold text-foreground">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium text-foreground">
+                  <span className="truncate font-mono text-base tracking-wider text-foreground">
                     {displayName}
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
@@ -94,20 +94,27 @@ export function NavUser() {
               </div>
             </DropdownMenuLabel>
 
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="bg-secondary/20" />
 
             <DropdownMenuGroup>
-              <DropdownMenuItem onSelect={() => navigate("/perfil")}>
-                <UserCog />
-                <span>Editar Perfil</span>
+              <DropdownMenuItem
+                onSelect={() => navigate("/perfil")}
+                className="cursor-pointer font-mono text-sm tracking-wider"
+              >
+                <UserCog className="text-secondary" />
+                <span>EDITAR_PERFIL</span>
               </DropdownMenuItem>
             </DropdownMenuGroup>
 
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="bg-secondary/20" />
 
-            <DropdownMenuItem variant="destructive" onSelect={handleSignOut}>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={handleSignOut}
+              className="cursor-pointer font-mono text-sm tracking-wider"
+            >
               <LogOut />
-              <span>Encerrar Sessão</span>
+              <span>ENCERRAR_SESSÃO</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -48,22 +48,29 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className="border-primary/35 bg-card/85 shadow-[0_0_32px_rgba(0,245,255,0.2)] backdrop-blur-md">
-      <CardHeader className="space-y-1 text-center">
-        <CardTitle className="font-mono text-4xl font-bold tracking-wider text-primary drop-shadow-[0_0_12px_rgba(255,0,217,0.6)]">
+    <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+      <div className="ova-hazard-strip" aria-hidden="true" />
+
+      <CardHeader className="space-y-1.5 px-6 pt-6 pb-4 text-center">
+        <div className="font-mono text-xs uppercase tracking-[0.26em] text-secondary/80">
+          AUTH.01 // アクセス認証
+        </div>
+        <CardTitle className="ova-chromatic-title ova-cursor font-mono text-5xl font-bold tracking-[0.14em]">
           LOGIN
         </CardTitle>
-        <CardDescription className="font-mono text-base uppercase tracking-widest text-muted-foreground">
+        <CardDescription className="font-mono text-base uppercase tracking-[0.2em] text-muted-foreground">
           Acesse_a_interface_da_Trilha_Neon
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <div className="ova-laser-line opacity-75" aria-hidden="true" />
+
+      <CardContent className="px-6 py-6">
         <form id="login-form" onSubmit={handleSubmit} className="space-y-5">
           <div className="grid gap-2">
             <Label
               htmlFor="login-email"
-              className="font-mono text-sm uppercase tracking-widest text-primary"
+              className="font-mono text-sm uppercase tracking-[0.2em] text-secondary"
             >
               email_usuário
             </Label>
@@ -76,7 +83,7 @@ export default function LoginPage() {
               maxLength={50}
               value={email}
               onChange={(e) => setEmail(e.target.value.toLowerCase())}
-              className="h-11 bg-background/60"
+              className="ova-input-hud h-11"
             />
           </div>
 
@@ -84,13 +91,13 @@ export default function LoginPage() {
             <div className="flex items-center justify-between gap-2">
               <Label
                 htmlFor="login-password"
-                className="font-mono text-sm uppercase tracking-widest text-primary"
+                className="font-mono text-sm uppercase tracking-[0.2em] text-secondary"
               >
                 chave_acesso
               </Label>
               <Link
                 to="/recuperar-chave"
-                className="text-xs text-secondary underline-offset-4 transition-colors hover:text-secondary/80 hover:underline"
+                className="font-mono text-xs tracking-wider text-primary underline-offset-4 transition-colors hover:text-secondary hover:underline"
               >
                 Esqueceu a chave?
               </Link>
@@ -105,18 +112,18 @@ export default function LoginPage() {
               maxLength={10}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-11 bg-background/60"
+              className="ova-input-hud h-11"
             />
           </div>
         </form>
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-3">
+      <CardFooter className="flex flex-col gap-3 px-6 pt-0 pb-6">
         <Button
           form="login-form"
           type="submit"
           disabled={loading}
-          className="h-11 w-full font-mono text-base font-bold uppercase tracking-[0.2em] shadow-[0_0_20px_rgba(255,0,217,0.35)]"
+          className="ova-btn-cyber h-11 w-full font-mono text-base font-bold uppercase tracking-[0.22em]"
         >
           {loading ? "AUTENTICANDO..." : "EXECUTAR_LOGIN"}
         </Button>
@@ -124,7 +131,7 @@ export default function LoginPage() {
         <Button
           asChild
           variant="outline"
-          className="h-11 w-full border-secondary/50 font-mono text-base uppercase tracking-widest text-secondary hover:bg-secondary/10 hover:text-secondary"
+          className="h-11 w-full border-secondary/50 bg-secondary/8 font-mono text-base uppercase tracking-[0.2em] text-secondary hover:border-secondary hover:bg-secondary/18 hover:text-secondary hover:shadow-[0_0_20px_rgba(0,245,255,0.3)]"
         >
           <Link to="/convite">CRIAR_NOVO_PERFIL</Link>
         </Button>
@@ -134,7 +141,7 @@ export default function LoginPage() {
             type="button"
             variant="ghost"
             onClick={handleDevPreview}
-            className="h-9 w-full border border-dashed border-emerald-400/40 font-mono text-xs uppercase tracking-widest text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
+            className="h-9 w-full border border-dashed border-[#c4ff00]/45 bg-[#c4ff00]/5 font-mono text-xs uppercase tracking-[0.22em] text-[#c4ff00] hover:bg-[#c4ff00]/15 hover:text-[#c4ff00]"
           >
             PREVIEW_DEV
           </Button>
