@@ -8,6 +8,30 @@
 
 ---
 
+## 2026-12-28 — Conclusão da Fase 07 (`TASK-022`, `TASK-023`, `TASK-024`): Jornada Completa do Estudante
+
+### Contexto
+Implementação integral do Caminho 1 (Estudante) conforme v2.0: onboarding obrigatório com legalização para menores de 18 anos, régua de inadimplência (10 dias) e tela de bloqueio, além da página padronizada de leitura de aulas com sanitização XSS/iframe.
+
+### Alterações
+- **`TASK-022` (`/completar-perfil` + CEP + Menor `< 18`):**
+  - Criado `src/lib/cepLookup.js` com máscaras (`formatCep`, `formatPhoneBr`, `formatCpf`), validação de dígitos verificadores `isValidCpf` e busca ViaCEP com timeout de 6s e fallback manual.
+  - Criada `src/pages/CompleteProfilePage.jsx` coletando nome completo, celular + WhatsApp, data de nascimento, endereço completo, indicação e bloco condicional obrigatório de **Autorização de Responsável Legal (LGPD Art. 14)** para menores de 18 anos.
+  - Expandida `src/pages/ProfilePage.jsx` com card resumo do cadastro/status de acesso e link para atualizar cadastro.
+- **`TASK-023` (Régua Soft Lock + `/acesso-bloqueado`):**
+  - Adicionados banners contextuais de atraso em `src/layouts/DashboardLayout.jsx` (dias 1–7 aviso discreto; dias 8–10 alerta regressivo com botão WhatsApp).
+  - Criada `src/pages/BlockedAccessPage.jsx` exibindo motivo exato (`blocked_overdue`, `expired_post_grad`, `blocked_manual`), botão WhatsApp, botão `VERIFICAR_NOVAMENTE` (`refreshProfile`) e logout.
+- **`TASK-024` (Leitura de Aula Padronizada, `DOMPurify` e Progresso na Nuvem):**
+  - Instalado `dompurify` e criado `src/lib/sanitizeHtml.js` com whitelist estrita de tags/atributos, bloqueio de `iframe` fora da `ALLOWED_IFRAME_HOSTS` e `rel="noopener noreferrer"` automático.
+  - Adicionado stylesheet canônico `.cw-lesson-prose` em `src/index.css` e criado `src/components/lesson/LessonRenderer.jsx` (com botões de cópia rápida em blocos `<pre>`).
+  - Criada `src/pages/LessonPage.jsx` (`/trilha/:slug/aula/:lessonSlug`) com proteção `BR-015` para módulos extras bloqueados, navegação *Anterior / Próxima aula* e sincronização real com `public.user_lesson_progress` via `src/services/progressService.js`.
+  - Atualizados `TrackDetailPage.jsx` (link direto `AULA >>` em cada tópico + checkbox rápido), `SiteHeader.jsx`, `NavMain.jsx` e `App.jsx`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados sem erros ou warnings; zero `console.log`/`alert()` em `src/`.
+
+---
+
 ## 2026-12-28 — Conclusão da Fase 06 (`TASK-019`, `TASK-020`, `TASK-021`): Schema v2.0, Auth Dual-Role, Guards e Vitrine Travada do Especial
 
 ### Contexto

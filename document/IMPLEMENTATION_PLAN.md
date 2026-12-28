@@ -212,7 +212,7 @@
 ### Etapa 07.01 — Onboarding, Menor de Idade e Régua de Acesso
 
 #### TASK-022 — Página `/completar-perfil` (Onboarding Obrigatório, Busca por CEP e Fluxo Menor de Idade)
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-018`/`TEST-019` em `TASK-017`)*
 - **Objetivo:** Coletar todos os dados cadastrais obrigatórios do estudante pós-login e legalizar a contratação/LGPD de menores de 18 anos.
 - **Descrição do escopo:** Criar `src/lib/cepLookup.js` (consulta ViaCEP/BrasilAPI com fallback manual), `src/pages/CompleteProfilePage.jsx` e atualizar `ProfilePage.jsx` para exibir dados cadastrais. Incluir máscaras de celular/CEP/CPF, flag `has_whatsapp`, cálculo automático de idade pela `birth_date` e bloco condicional **Autorização de Responsável Legal** (nome, CPF validado, parentesco, WhatsApp do responsável, checkbox do Termo LGPD/Financeiro e gravação em `guardian_consents`).
 - **Requisitos relacionados:** `RF-010`, `RF-015`, `RF-016`, `RNF-001`, `RNF-007`, `RNF-008`.
@@ -226,7 +226,7 @@
 - **Resultado esperado:** Onboarding completo, ergonômico e juridicamente lastreado.
 
 #### TASK-023 — Régua de Inadimplência (Soft Lock 1–10 dias), `/acesso-bloqueado` e CTA do Módulo Especial
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-020`/`TEST-021` em `TASK-017`)*
 - **Objetivo:** Comunicar amigavelmente pendências dentro da janela de 10 dias, bloquear de forma clara no dia 11+ ou pós-conclusão expirado (`+1 ano`) e oferecer CTA de aquisição do Módulo Especial ao concluinte.
 - **Descrição do escopo:** Adicionar banner contextual de Soft Lock no `DashboardLayout.jsx` (dias 1–7 aviso discreto; dias 8–10 contagem regressiva); criar `src/pages/BlockedAccessPage.jsx` com motivo exato do bloqueio e botão WhatsApp da coordenação; adicionar CTA *"DESBLOQUEAR_MÓDULO_EXTRA"* no bloco `Especial` quando `completed_main_bootcamp = true && !has_extra_module`.
 - **Requisitos relacionados:** `RF-017`, `RF-018`, `RNF-007`, `RNF-008`.
@@ -242,7 +242,7 @@
 ### Etapa 07.02 — Leitura de Aulas Padronizadas e Progresso na Nuvem
 
 #### TASK-024 — Página de Leitura da Aula (`/trilha/:slug/aula/:lessonSlug`), Stylesheet `.cw-lesson-prose`, `DOMPurify` e Progresso no Supabase
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-023`/`TEST-030` em `TASK-017`)*
 - **Objetivo:** Permitir que o estudante abra e estude cada aula produzida no Studio com layout padronizado, seguro contra XSS e progresso salvo no banco.
 - **Descrição do escopo:** Instalar `dompurify`; criar `src/lib/sanitizeHtml.js` (sanitização + whitelist de domínios de `iframe`); definir `.cw-lesson-prose` em `src/index.css`; criar `src/components/lesson/LessonRenderer.jsx` (suportando títulos, listas, links, botões CTA, imagens, iframes seguros, blocos de código com botão copiar, callouts e renderizador dos blocos interativos/forms); criar `src/pages/LessonPage.jsx` com navegação *Anterior / Próxima aula* e atualizar `src/services/progressService.js` para sincronizar com `public.user_lesson_progress` (mantendo fallback local em `PREVIEW_DEV`).
 - **Requisitos relacionados:** `RF-013`, `RF-020`, `RNF-005`, `RNF-007`, `RNF-013`.

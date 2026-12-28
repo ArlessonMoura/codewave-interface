@@ -8,18 +8,18 @@
 
 ## 1. Estado Geral
 
-**Fase 06 (Banco v2.0, RLS, Guards Dual-Role, `BR-006` e Catálogo Dinâmico com Vitrine Travada do Módulo Especial) concluída em código (`TASK-019`, `TASK-020`, `TASK-021`) — `lint` e `build` 100% aprovados.**
+**Fase 07 (Caminho 1 — Jornada Completa do Estudante: `TASK-022`, `TASK-023`, `TASK-024`) concluída em código — `lint` e `build` 100% aprovados.**
 
-A divergência anterior no rascunho `002_bootcamp_core.sql` foi corrigida (desconto automático removido; aplicação 100% manual pelo Adm Master com view `v_referral_eligibility`), `003_cms_and_audit.sql` e a Edge Function `admin-delete-user` foram criados, o `AuthContext` agora distingue `student` e `admin_master` (com `PREVIEW_ESTUDANTE` e `PREVIEW_ADM_MASTER` em DEV e chunk lazy para `/admin/*`), a senha foi atualizada para `8–64` chars e o bloco `Especial` agora exibe vitrine travada com cadeado tático até conclusão integral do curso principal.
+O Caminho 1 (Estudante) está completo em código: onboarding obrigatório `/completar-perfil` (com busca de CEP, máscaras e bloco legal LGPD Art. 14 para menores de 18 anos), régua de inadimplência Soft Lock (dias 1–10 no `DashboardLayout`) e Hard Lock (`/acesso-bloqueado` com botão WhatsApp e revalidação), vitrine travada no Módulo Especial e leitura de aulas padronizadas `/trilha/:slug/aula/:lessonSlug` com `DOMPurify`, whitelist de domínios de `iframe`, `.cw-lesson-prose` e progresso sincronizado com `public.user_lesson_progress`.
 
 ---
 
 ## 2. Progresso
 
-- **Fase atual:** `07 / 09 — Caminho 1: Jornada Completa do Estudante` *(Pronta para iniciar)*
-- **Etapa atual:** `07.01 — Onboarding Completo, Menor de Idade e Régua de Acesso`
-- **Últimas entregas concluídas em código (Fase 06):** `TASK-019`, `TASK-020`, `TASK-021` (lint + build + chunk lazy verificados)
-- **Próxima tarefa prioritária:** **`TASK-022`** — Página `/completar-perfil` (Onboarding obrigatório + busca CEP + fluxo legal para menor `< 18 anos` com responsável e termo LGPD) seguida de **`TASK-023`** (régua 10 dias + `/acesso-bloqueado`) e **`TASK-024`** (`LessonPage` + `DOMPurify` + `.cw-lesson-prose`)
+- **Fase atual:** `08 / 09 — Caminho 2: Painel Executivo e Governança do Adm Master` *(Pronta para iniciar)*
+- **Etapa atual:** `08.01 — Shell Administrativo (AdminLayout Lazy) e Dashboard BI`
+- **Últimas entregas concluídas em código (Fase 07):** `TASK-022`, `TASK-023`, `TASK-024` (lint + build + DOMPurify verificados)
+- **Próxima tarefa prioritária:** **`TASK-025`** (`AdminLayout` lazy + *"Ver como Estudante"*), **`TASK-026`** (Dashboard Executivo BI `/admin`), **`TASK-027`** (Gestão soberana `/admin/alunos` com descontos manuais, responsáveis, overrides e soft/hard delete + auditoria) e **`TASK-028`** (Turmas `/admin/turmas` e Convites em lote `/admin/convites`)
 
 ---
 
@@ -46,10 +46,10 @@ A divergência anterior no rascunho `002_bootcamp_core.sql` foi corrigida (desco
 | `TASK-019` | Schema SQL v2.0 (`002` revisado + `003_cms_and_audit.sql` + Edge Function) | `IMPLEMENTADA` | Desconto automático removido; `002`, `003` e `admin-delete-user` criados (pendente deploy/aplicação remota no Supabase) |
 | `TASK-020` | `AuthContext` dual-role, Guards (`Role`/`Profile`/`Access`), `BR-006` e `PREVIEW_DEV` dual | `IMPLEMENTADA` | `profileService.js`, `RoleRoute`, `ProfileCompletionGuard`, `AccessStatusGuard`, senha 8–64 chars e `PREVIEW_ESTUDANTE`/`PREVIEW_ADM_MASTER` validados em lint/build |
 | `TASK-021` | `contentService.js` dinâmico + vitrine travada do Módulo Especial | `IMPLEMENTADA` | `contentService.js` com fallback para seed; cadeado tático e CTA de desbloqueio em `TechCatalog` e `TrackDetailPage` |
-| `TASK-022` | `/completar-perfil` (Onboarding completo + CEP + Menor de idade/Responsável) | `PENDENTE` | **Próxima tarefa prioritária** |
-| `TASK-023` | Régua de inadimplência (10 dias), `/acesso-bloqueado` e CTA Módulo Especial | `PENDENTE` | Depende de `TASK-020`, `TASK-021` |
-| `TASK-024` | `/trilha/:slug/aula/:lessonSlug`, `.cw-lesson-prose`, `DOMPurify` e progresso no BD | `PENDENTE` | Depende de `TASK-019`, `TASK-021` |
-| `TASK-025` | `AdminLayout.jsx` (lazy) + modo *"Ver como Estudante"* | `PENDENTE` | Depende de `TASK-020` |
+| `TASK-022` | `/completar-perfil` (Onboarding completo + CEP + Menor de idade/Responsável) | `IMPLEMENTADA` | `cepLookup.js`, `CompleteProfilePage.jsx` (máscaras, ViaCEP, validação de CPF e bloco LGPD `< 18`) e resumo em `ProfilePage.jsx` |
+| `TASK-023` | Régua de inadimplência (10 dias), `/acesso-bloqueado` e CTA Módulo Especial | `IMPLEMENTADA` | Banners Soft Lock (dias 1–7 e 8–10) em `DashboardLayout.jsx` + `BlockedAccessPage.jsx` com WhatsApp e revalidação |
+| `TASK-024` | `/trilha/:slug/aula/:lessonSlug`, `.cw-lesson-prose`, `DOMPurify` e progresso no BD | `IMPLEMENTADA` | `dompurify` instalado, `sanitizeHtml.js` (whitelist iframes), `.cw-lesson-prose`, `LessonRenderer.jsx`, `LessonPage.jsx` e sync em `progressService.js` |
+| `TASK-025` | `AdminLayout.jsx` (lazy) + modo *"Ver como Estudante"* | `PENDENTE` | **Próxima tarefa prioritária** |
 | `TASK-026` | Dashboard Executivo & BI do Adm Master (`/admin`) | `PENDENTE` | Depende de `TASK-019`, `TASK-025` |
 | `TASK-027` | Gestão soberana `/admin/alunos` (overrides, descontos manuais, responsáveis, soft/hard delete + auditoria) | `PENDENTE` | Depende de `TASK-019`, `TASK-025`, `TASK-026` |
 | `TASK-028` | Gestão de Turmas (`/admin/turmas`) e Convites em lote (`/admin/convites`) | `PENDENTE` | Depende de `TASK-019`, `TASK-025` |
@@ -94,10 +94,11 @@ A divergência anterior no rascunho `002_bootcamp_core.sql` foi corrigida (desco
 ## 7. HANDOFF — Ponto de Retomada
 
 ### Próxima ação recomendada
-Iniciar a **Fase 07 (Caminho 1 — Estudante)** executando:
-1. **`TASK-022`:** criar `src/lib/cepLookup.js`, `src/pages/CompleteProfilePage.jsx` (`/completar-perfil` com busca de CEP, máscaras de telefone/CEP/CPF e bloco condicional de Autorização de Responsável Legal para menores de 18 anos) e registrar a rota em `src/App.jsx`.
-2. **`TASK-023`:** adicionar banner de Soft Lock (dias 1–10 de atraso) no `DashboardLayout.jsx` e criar `src/pages/BlockedAccessPage.jsx` (`/acesso-bloqueado`).
-3. **`TASK-024`:** instalar `dompurify`, criar `src/lib/sanitizeHtml.js`, `.cw-lesson-prose`, `LessonRenderer.jsx` e `LessonPage.jsx` (`/trilha/:slug/aula/:lessonSlug`).
+Iniciar a **Fase 08 (Caminho 2 — Painel Executivo e Governança do Adm Master)** mantendo todo `/admin/*` obrigatoriamente via `React.lazy`:
+1. **`TASK-025`:** criar `src/layouts/AdminLayout.jsx` (sidebar dedicada + botão *"Ver como Estudante"*).
+2. **`TASK-026`:** instalar `recharts`, criar `src/services/adminService.js` e `AdminDashboardPage.jsx` (`/admin` com KPIs, MRR previsto vs. realizado, descontos, desempenho por turma/aluno, risco de evasão, funil Especial e Central de Pendências).
+3. **`TASK-027`:** criar `/admin/alunos` (`AdminStudentsPage.jsx`, `StudentOverrideDrawer.jsx`, `HardDeleteDialog.jsx`, `AuditLogList.jsx` — gestão soberana de estados, validação de responsáveis, descontos 100% manuais com alertas `v_referral_eligibility`, soft/hard delete auditados).
+4. **`TASK-028`:** criar `/admin/turmas` e `/admin/convites` (CRUD turmas + emissão em lote de `invite_keys`).
 
 ### Antes de continuar
 1. Ler [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md), [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) (v2.0) e [ARCHITECTURE.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/ARCHITECTURE.md) (v2.0).

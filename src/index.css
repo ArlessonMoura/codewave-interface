@@ -804,6 +804,194 @@
 }
 
 /* ==========================================================================
+   CANONICAL LESSON PROSE STYLESHEET (.cw-lesson-prose — BR-025 / ADR-010)
+   Garante material de estudos 100% padronizado entre Studio VS Code e Estudante
+   ========================================================================== */
+
+.cw-lesson-prose {
+  color: rgba(244, 254, 255, 0.92);
+  font-size: 0.98rem;
+  line-height: 1.78;
+}
+
+.cw-lesson-prose > * + * {
+  margin-top: 1.1rem;
+}
+
+.cw-lesson-prose h1 {
+  font-family: var(--font-terminal), monospace;
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--color-neon-cyan);
+  text-shadow: 0 0 14px rgba(0, 245, 255, 0.35);
+}
+
+.cw-lesson-prose h2 {
+  font-family: var(--font-terminal), monospace;
+  font-size: 1.55rem;
+  letter-spacing: 0.07em;
+  color: #f4feff;
+  border-bottom: 1px solid rgba(0, 245, 255, 0.25);
+  padding-bottom: 0.35rem;
+  margin-top: 1.75rem;
+}
+
+.cw-lesson-prose h3 {
+  font-family: var(--font-terminal), monospace;
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+  color: var(--color-neon-pink);
+  margin-top: 1.35rem;
+}
+
+.cw-lesson-prose strong,
+.cw-lesson-prose b {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.cw-lesson-prose u {
+  text-decoration-color: var(--color-neon-cyan);
+  text-underline-offset: 4px;
+}
+
+.cw-lesson-prose a {
+  color: var(--color-neon-cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cw-lesson-prose a:hover {
+  color: var(--color-neon-pink);
+}
+
+.cw-lesson-prose ul,
+.cw-lesson-prose ol {
+  padding-left: 1.45rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.cw-lesson-prose ul {
+  list-style-type: disc;
+}
+
+.cw-lesson-prose ol {
+  list-style-type: decimal;
+}
+
+.cw-lesson-prose blockquote {
+  border-left: 3px solid var(--color-neon-pink);
+  background: rgba(255, 20, 200, 0.08);
+  padding: 0.85rem 1.1rem;
+  border-radius: 0 0.65rem 0.65rem 0;
+  color: rgba(244, 254, 255, 0.88);
+}
+
+.cw-lesson-prose pre {
+  position: relative;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(0, 245, 255, 0.3);
+  background: rgba(6, 2, 18, 0.9);
+  padding: 1.1rem 1.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: #e0faff;
+}
+
+.cw-lesson-prose :not(pre) > code {
+  border-radius: 0.35rem;
+  border: 1px solid rgba(0, 245, 255, 0.28);
+  background: rgba(0, 245, 255, 0.1);
+  padding: 0.1rem 0.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+  color: var(--color-neon-cyan);
+}
+
+.cw-lesson-prose .cw-copy-code-btn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  border-radius: 0.35rem;
+  border: 1px solid rgba(0, 245, 255, 0.4);
+  background: rgba(14, 5, 36, 0.9);
+  padding: 0.2rem 0.55rem;
+  font-family: var(--font-terminal), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--color-neon-cyan);
+  cursor: pointer;
+}
+
+.cw-lesson-prose .cw-copy-code-btn:hover {
+  background: rgba(0, 245, 255, 0.18);
+}
+
+.cw-lesson-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(0, 245, 255, 0.28);
+  box-shadow: 0 12px 30px rgba(3, 0, 14, 0.55);
+}
+
+.cw-lesson-prose iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  border-radius: 0.85rem;
+  background: #060212;
+}
+
+.cw-lesson-prose .cw-btn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 20, 200, 0.6);
+  background: linear-gradient(180deg, rgba(44, 14, 78, 0.9), rgba(14, 5, 34, 0.95));
+  color: #f4feff;
+  font-family: var(--font-terminal), monospace;
+  font-size: 0.95rem;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.cw-lesson-prose .cw-btn-cta:hover {
+  border-color: var(--color-neon-cyan);
+  color: #ffffff;
+}
+
+.cw-lesson-prose .cw-callout-tip,
+.cw-lesson-prose .cw-callout-warn,
+.cw-lesson-prose .cw-callout-project {
+  border-radius: 0.75rem;
+  padding: 0.95rem 1.15rem;
+  font-size: 0.92rem;
+}
+
+.cw-lesson-prose .cw-callout-tip {
+  border: 1px solid rgba(0, 245, 255, 0.4);
+  background: rgba(0, 245, 255, 0.08);
+}
+
+.cw-lesson-prose .cw-callout-warn {
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.cw-lesson-prose .cw-callout-project {
+  border: 1px solid rgba(255, 20, 200, 0.45);
+  background: rgba(255, 20, 200, 0.1);
+}
+
+/* ==========================================================================
    ACCESSIBILITY — RESPECT REDUCED MOTION (RNF-007)
    ========================================================================== */
 

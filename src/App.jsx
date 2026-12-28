@@ -8,9 +8,12 @@ import RoleRoute from "@/components/RoleRoute";
 import { useAuth } from "@/context/AuthContext";
 import AuthLayout from "@/layouts/AuthLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
+import BlockedAccessPage from "@/pages/BlockedAccessPage";
+import CompleteProfilePage from "@/pages/CompleteProfilePage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import HomePage from "@/pages/HomePage";
 import InvitePage from "@/pages/InvitePage";
+import LessonPage from "@/pages/LessonPage";
 import LoginPage from "@/pages/LoginPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import ProfilePage from "@/pages/ProfilePage";
@@ -66,12 +69,20 @@ function App() {
 
       {/* Rotas Autenticadas */}
       <Route element={<ProtectedRoute />}>
+        {/* Onboarding Obrigatório & Tela de Acesso Bloqueado (sem loop de guardas) */}
+        <Route path="/completar-perfil" element={<CompleteProfilePage />} />
+        <Route path="/acesso-bloqueado" element={<BlockedAccessPage />} />
+
         {/* Caminho 1 — Estudante (e Adm Master em modo "Ver como Estudante") */}
         <Route element={<ProfileCompletionGuard />}>
           <Route element={<AccessStatusGuard />}>
             <Route element={<DashboardLayout />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/trilha/:slug" element={<TrackDetailPage />} />
+              <Route
+                path="/trilha/:slug/aula/:lessonSlug"
+                element={<LessonPage />}
+              />
               <Route path="/perfil" element={<ProfilePage />} />
             </Route>
           </Route>

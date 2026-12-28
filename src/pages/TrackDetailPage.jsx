@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import {
+  buildTopicLessonSlug,
   COURSE_META,
   getTechnologyBySlug,
   getTechnologyChecklistIds,
@@ -27,7 +28,8 @@ import {
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
-  toggleCompletedTopicId,
+  loadUserCompletedTopicIds,
+  syncToggleCompletedTopic,
 } from "@/services/progressService";
 
 const WHATSAPP_EXTRA_URL =
@@ -38,7 +40,7 @@ const WHATSAPP_EXTRA_URL =
 
 export default function TrackDetailPage() {
   const { slug } = useParams();
-  const { isAdminMaster, accessState } = useAuth();
+  const { user, isAdminMaster, accessState } = useAuth();
   const [tech, setTech] = useState(() => getTechnologyBySlug(slug));
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
 
@@ -54,6 +56,16 @@ export default function TrackDetailPage() {
       active = false;
     };
   }, [slug, isAdminMaster]);
+
+  useEffect(() => {
+    let active = true;
+    loadUserCompletedTopicIds(user?.id).then((ids) => {
+      if (active) setCompletedIds(ids);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   if (!tech) {
     return (
@@ -85,9 +97,16 @@ export default function TrackDetailPage() {
   const isLockedExtra = Boolean(tech.extra && !accessState?.canAccessExtra);
   const canRequestExtra = Boolean(tech.extra && accessState?.canRequestExtra);
 
-  function toggleItem(itemId) {
+  async function toggleItem(itemId, lessonId = null) {
     if (isLockedExtra) return;
-    setCompletedIds((prev) => toggleCompletedTopicId(prev, itemId));
+    const nextIds = await syncToggleCompletedTopic({
+      userId: user?.id,
+      trackSlug: tech.slug,
+      itemKey: itemId,
+      lessonId,
+      prevIds: completedIds,
+    });
+    setCompletedIds(nextIds);
   }
 
   const allItemIds = getTechnologyChecklistIds(tech);
@@ -278,30 +297,39 @@ export default function TrackDetailPage() {
                 <ol className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                   {mod.topics.map((topic, tIdx) => {
                     const itemId = `${mod.id}::topic-${tIdx}`;
-                    const isDone = !isLockedExtra && completedIds.includes(itemId);
+                    const remoteLesson = mod.lessons?.[tIdx] ?? null;
+                    const lessonSlug =
+                      remoteLesson?.slug || buildTopicLessonSlug(mod.id, tIdx);
+                    const isDone =
+                      !isLockedExtra && completedIds.includes(itemId);
 
                     return (
                       <li key={itemId}>
-                        <button
-                          type="button"
-                          disabled={isLockedExtra}
-                          onClick={() => toggleItem(itemId)}
-                          aria-pressed={isDone}
-                          className={`flex w-full items-center gap-3 rounded-lg border px-3.5 py-3 text-left transition-all ${
+                        <div
+                          className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 transition-all ${
                             isLockedExtra
-                              ? "cursor-not-allowed border-border/35 bg-background/35 text-muted-foreground opacity-80"
+                              ? "border-border/35 bg-background/35 text-muted-foreground opacity-80"
                               : isDone
-                                ? "cursor-pointer border-[#c4ff00]/50 bg-[#c4ff00]/10 text-[#c4ff00]"
-                                : "cursor-pointer border-border/50 bg-background/55 text-foreground hover:border-secondary/60 hover:bg-secondary/10"
+                                ? "border-[#c4ff00]/50 bg-[#c4ff00]/10 text-[#c4ff00]"
+                                : "border-border/50 bg-background/55 text-foreground hover:border-secondary/60 hover:bg-secondary/10"
                           }`}
                         >
-                          <span
-                            className={`flex size-6 shrink-0 items-center justify-center rounded-md ${
+                          <button
+                            type="button"
+                            disabled={isLockedExtra}
+                            onClick={() =>
+                              toggleItem(itemId, remoteLesson?.id ?? null)
+                            }
+                            aria-pressed={isDone}
+                            aria-label={`Marcar tópico ${topic} como ${
+                              isDone ? "não concluído" : "concluído"
+                            }`}
+                            className={`flex size-7 shrink-0 items-center justify-center rounded-md ${
                               isLockedExtra
-                                ? "text-amber-300/75"
+                                ? "cursor-not-allowed text-amber-300/75"
                                 : isDone
-                                  ? "text-[#c4ff00]"
-                                  : "text-secondary/75"
+                                  ? "cursor-pointer text-[#c4ff00]"
+                                  : "cursor-pointer text-secondary/75 hover:text-secondary"
                             }`}
                           >
                             {isLockedExtra ? (
@@ -311,22 +339,36 @@ export default function TrackDetailPage() {
                             ) : (
                               <Circle className="size-4" />
                             )}
-                          </span>
+                          </button>
 
                           <span className="font-mono text-xs tracking-widest text-muted-foreground">
                             {String(tIdx + 1).padStart(2, "0")}
                           </span>
 
-                          <span
-                            className={`text-sm font-medium ${
-                              isDone
-                                ? "line-through decoration-[#c4ff00]/55"
-                                : ""
-                            }`}
-                          >
-                            {topic}
-                          </span>
-                        </button>
+                          {isLockedExtra ? (
+                            <span className="flex-1 text-sm font-medium">
+                              {topic}
+                            </span>
+                          ) : (
+                            <Link
+                              to={`/trilha/${tech.slug}/aula/${lessonSlug}`}
+                              className="group/lesson flex flex-1 items-center justify-between gap-2 text-left"
+                            >
+                              <span
+                                className={`text-sm font-medium transition-colors group-hover/lesson:text-secondary ${
+                                  isDone
+                                    ? "line-through decoration-[#c4ff00]/55"
+                                    : ""
+                                }`}
+                              >
+                                {topic}
+                              </span>
+                              <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-secondary/70 transition-transform group-hover/lesson:translate-x-0.5 group-hover/lesson:text-secondary">
+                                AULA &gt;&gt;
+                              </span>
+                            </Link>
+                          )}
+                        </div>
                       </li>
                     );
                   })}

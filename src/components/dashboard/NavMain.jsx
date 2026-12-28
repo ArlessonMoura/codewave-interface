@@ -14,10 +14,10 @@ import { getTechnologyBySlug } from "@/data/technologies";
 export function NavMain({ items }) {
   const location = useLocation();
   const trackMatch = useMatch("/trilha/:slug");
+  const lessonMatch = useMatch("/trilha/:slug/aula/:lessonSlug");
   const [searchParams] = useSearchParams();
-  const activeTrack = trackMatch?.params?.slug
-    ? getTechnologyBySlug(trackMatch.params.slug)
-    : null;
+  const trackSlug = trackMatch?.params?.slug || lessonMatch?.params?.slug;
+  const activeTrack = trackSlug ? getTechnologyBySlug(trackSlug) : null;
   const activeCategory =
     activeTrack?.category || searchParams.get("categoria") || "all";
 

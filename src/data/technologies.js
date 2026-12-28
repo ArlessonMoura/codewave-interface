@@ -568,3 +568,7 @@ export function getTechnologyChecklistIds(tech) {
 export function countTechnologyTopics(tech) {
   return getTechnologyChecklistIds(tech).length;
 }
+
+export function buildTopicLessonSlug(modId, topicIdx) {
+  return `${modId}-topico-${topicIdx + 1}`;
+}

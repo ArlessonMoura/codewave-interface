@@ -19,21 +19,23 @@ export function SiteHeader() {
   const location = useLocation();
   const navigate = useNavigate();
   const trackMatch = useMatch("/trilha/:slug");
+  const lessonMatch = useMatch("/trilha/:slug/aula/:lessonSlug");
   const [searchParams] = useSearchParams();
   const { isDevPreview, isAdminMaster, role, setViewAsStudent } = useAuth();
   const activeCategoryId = searchParams.get("categoria") || "all";
 
   const categoryObj = TECH_CATEGORIES.find((c) => c.id === activeCategoryId);
-  const activeTrack = trackMatch?.params?.slug
-    ? getTechnologyBySlug(trackMatch.params.slug)
-    : null;
+  const trackSlug = trackMatch?.params?.slug || lessonMatch?.params?.slug;
+  const activeTrack = trackSlug ? getTechnologyBySlug(trackSlug) : null;
 
   let currentPageLabel = "Visão Geral";
   if (location.pathname === "/perfil") {
     currentPageLabel = "Editar Perfil";
+  } else if (lessonMatch && activeTrack) {
+    currentPageLabel = `${activeTrack.name} // Aula`;
   } else if (activeTrack) {
     currentPageLabel = activeTrack.name;
-  } else if (trackMatch) {
+  } else if (trackMatch || lessonMatch) {
     currentPageLabel = "Trilha";
   } else if (activeCategoryId !== "all" && categoryObj) {
     currentPageLabel = categoryObj.label;
