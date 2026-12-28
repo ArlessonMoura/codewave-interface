@@ -12,13 +12,21 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/context/AuthContext";
 import { authService } from "@/services/authService";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { enterDevPreview } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
+  function handleDevPreview() {
+    enterDevPreview();
+    toast.success("MODO_PREVIEW_DEV_ATIVADO");
+    navigate("/home", { replace: true });
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -120,6 +128,17 @@ export default function LoginPage() {
         >
           <Link to="/convite">CRIAR_NOVO_PERFIL</Link>
         </Button>
+
+        {import.meta.env.DEV && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={handleDevPreview}
+            className="h-9 w-full border border-dashed border-emerald-400/40 font-mono text-xs uppercase tracking-widest text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
+          >
+            PREVIEW_DEV
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );

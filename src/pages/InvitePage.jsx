@@ -21,6 +21,12 @@ export default function InvitePage() {
   const [inviteKey, setInviteKey] = useState("");
   const [loading, setLoading] = useState(false);
 
+  function handleDevInvite() {
+    setValidatedInviteKey("DEV0000000");
+    toast.success("TOKEN_DEV_SIMULADO // MODO_PREVIEW_DEV");
+    navigate("/cadastro");
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     const normalizedKey = inviteKey.trim().toUpperCase();
@@ -104,6 +110,17 @@ export default function InvitePage() {
         >
           <Link to="/login">VOLTAR_AO_LOGIN</Link>
         </Button>
+
+        {import.meta.env.DEV && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={handleDevInvite}
+            className="h-9 w-full border border-dashed border-emerald-400/40 font-mono text-xs uppercase tracking-widest text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
+          >
+            SIMULAR_CONVITE_VÁLIDO [DEV]
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );

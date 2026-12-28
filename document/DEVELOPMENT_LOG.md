@@ -8,6 +8,63 @@
 
 ---
 
+## 2026-12-27 — Simplificação da Sidebar e da HomePage (Remoção de Redundâncias)
+
+### Contexto
+Revisão visual do usuário identificou redundâncias na sidebar (`Catálogo Completo` e `Meu Perfil`, já acessível pelo dropdown do avatar) e na `HomePage` (`SectionCards` e `TechTable`), optando por manter apenas o container `CATÁLOGO_TRILHA_NEON`.
+
+### Alterações
+- Removidos `src/components/dashboard/NavSecondary.jsx`, `src/components/dashboard/SectionCards.jsx` e `src/components/dashboard/TechTable.jsx`.
+- Simplificados `src/components/dashboard/AppSidebar.jsx` e `src/pages/HomePage.jsx` para renderizar exclusivamente os filtros de categoria na sidebar e o container `TechCatalog` na `Home`.
+- Atualizados `PRODUCT_SPEC.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md` e `IMPLEMENTATION_STATUS.md`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados.
+
+---
+
+## 2026-12-27 — Correção de Crash no Dashboard em Desktop (`TooltipProvider` ausente)
+
+### Contexto
+Ao acessar `/home` em telas desktop (`>= 768px`), a página ficava em branco, enquanto em telas pequenas (`< 768px`) carregava normalmente ao atualizar.
+
+### Causa Raiz
+No shadcn/ui v4 (`radix-nova`), `SidebarProvider` não envolve automaticamente os filhos em `TooltipProvider`, mas `SidebarMenuButton` renderiza `<Tooltip>` sempre que recebe a prop `tooltip`. Em mobile o `Sheet` inicia fechado (não montando a sidebar), mas em desktop a sidebar monta imediatamente e o Radix `Tooltip` lançava erro de runtime por ausência de `TooltipProvider`.
+
+### Alterações
+- `src/main.jsx`: envolvimento da árvore raiz em `<TooltipProvider>` importado de `@/components/ui/tooltip`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; dashboard renderiza corretamente em desktop e mobile.
+
+### Documentos afetados
+- `document/DEVELOPMENT_LOG.md`
+
+---
+
+## 2026-12-27 — Adição do Modo Preview Local (`PREVIEW_DEV`, Exclusivo `DEV`)
+
+### Contexto
+Necessidade de navegar em todas as telas do projeto localmente durante o desenvolvimento (incluindo o dashboard protegido `/home`, `/perfil` e `/cadastro`) sem depender de credenciais de teste no Supabase.
+
+### Alterações
+- `src/context/AuthContext.jsx`: adicionado estado `devPreview` com `enterDevPreview()` e `isDevPreview`, persistido em `sessionStorage` apenas quando `import.meta.env.DEV === true` e limpo no `signOut()`.
+- `src/pages/LoginPage.jsx`: adicionado botão `PREVIEW_DEV` apenas em `DEV`.
+- `src/pages/InvitePage.jsx`: adicionado botão `SIMULAR_CONVITE_VÁLIDO [DEV]` apenas em `DEV` para acessar `/cadastro`.
+- `src/components/dashboard/SiteHeader.jsx` e `src/pages/ProfilePage.jsx`: exibição de badge `dev_preview` e bloqueio seguro de mutação no perfil em modo simulado (ambos condicionados a `import.meta.env.DEV`).
+
+### Decisões
+- Mantida a solução mais enxuta possível (apenas botões de preview condicionados a `import.meta.env.DEV`, sem listeners globais de teclado). Todo o código de preview é eliminado pelo bundler no build de produção (`npm run build`), preservando `BR-001` e `RNF-004`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; verificação no bundle `dist/` confirma remoção completa das rotinas de preview em produção.
+
+### Documentos afetados
+- `document/IMPLEMENTATION_STATUS.md`
+- `document/DEVELOPMENT_LOG.md`
+
+---
+
 ## 2026-12-27 — Atualização de Dependências e Reconstrução Completa (`AuthLayout` + `shadcn dashboard-01`)
 
 ### Contexto

@@ -46,7 +46,7 @@ Permanecem pendentes:
 | `TASK-011` | `AuthContext.jsx` e `LoginPage.jsx` (Sessão Real e Logout) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-006`/`TEST-007` |
 | `TASK-012` | Página de recuperação de chave (`ForgotPasswordPage.jsx`) | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-008` |
 | `TASK-013` | Página de edição de perfil (`ProfilePage.jsx`) e `NavUser.jsx` | `IMPLEMENTADA` | Aguardando Supabase remoto e `TEST-009`/`TEST-010` |
-| `TASK-014` | `HomePage.jsx` (`SectionCards` + `TechCatalog` + `TechTable`) | `IMPLEMENTADA` | 11 tecnologias com `/img/*.png`, filtro e busca; aguardando `TEST-011` |
+| `TASK-014` | `HomePage.jsx` (`TechCatalog`) | `IMPLEMENTADA` | Container único `CATÁLOGO_TRILHA_NEON` com 11 tecnologias e filtro por categoria; aguardando `TEST-011` |
 | `TASK-015` | Página `NotFoundPage.jsx` (404 Vaporwave) | `IMPLEMENTADA` | Aguardando `TEST-012` |
 | `TASK-016` | Detalhamento interativo das trilhas tecnológicas | `BLOQUEADA` | Aguardando definição humana das lacunas em `PRODUCT_SPEC.md` |
 | `TASK-017` | Configuração de Vitest + React Testing Library (`TEST-001`..`TEST-015`) | `PENDENTE` | Próxima tarefa técnica offline |
@@ -55,6 +55,11 @@ Permanecem pendentes:
 ---
 
 ## 4. Arquivos Criados, Modificados e Removidos nesta Entrega
+
+### Modo Preview DEV (exclusivo `import.meta.env.DEV`, removido automaticamente no build de produção)
+- Adicionado botão `PREVIEW_DEV` em `src/pages/LoginPage.jsx` para navegar livremente por `/home` e `/perfil` em desenvolvimento local sem depender de credenciais Supabase.
+- Adicionado botão `SIMULAR_CONVITE_VÁLIDO [DEV]` em `src/pages/InvitePage.jsx` para inspecionar a tela `/cadastro` localmente.
+- Badge `dev_preview` no `SiteHeader.jsx` e proteção contra escrita em `ProfilePage.jsx` quando em sessão simulada; persistência em `sessionStorage` limpa no logout.
 
 ### Criados
 - `.env.example`
@@ -66,7 +71,7 @@ Permanecem pendentes:
 - `src/context/AuthContext.jsx`
 - `src/layouts/AuthLayout.jsx`, `src/layouts/DashboardLayout.jsx`
 - `src/components/ProtectedRoute.jsx`, `src/components/PublicOnlyRoute.jsx`
-- `src/components/dashboard/{AppSidebar,NavMain,NavSecondary,NavUser,SiteHeader,SectionCards,TechCatalog,TechTable}.jsx`
+- `src/components/dashboard/{AppSidebar,NavMain,NavUser,SiteHeader,TechCatalog}.jsx`
 - `src/components/ui/{avatar,badge,breadcrumb,dropdown-menu,table}.jsx`
 - `src/pages/{LoginPage,InvitePage,RegisterPage,ForgotPasswordPage,HomePage,ProfilePage,NotFoundPage}.jsx`
 

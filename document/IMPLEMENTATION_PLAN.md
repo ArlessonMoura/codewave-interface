@@ -227,19 +227,19 @@
 
 ### Etapa 04.01 — Composição `dashboard-01` na `HomePage` e Página `404`
 
-#### TASK-014 — `HomePage.jsx` (`SectionCards` + `TechCatalog` + `TechTable`)
+#### TASK-014 — `HomePage.jsx` (`TechCatalog`)
 - **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-011`)*
-- **Objetivo:** Construir a página inicial replicando a hierarquia visual do `dashboard-01` para o catálogo das 11 tecnologias da Trilha Neon.
-- **Descrição do escopo:** Criar `SectionCards.jsx` (4 KPI cards), `TechCatalog.jsx` (grade visual com `/img/*.png`, `key` e `alt`), `TechTable.jsx` (tabela filtrável por busca e categoria) e compor tudo em `src/pages/HomePage.jsx` sincronizado com query param `?categoria=` acionado pela `AppSidebar`.
+- **Objetivo:** Exibir na página inicial apenas o container `CATÁLOGO_TRILHA_NEON` com as 11 tecnologias filtráveis pelas categorias da sidebar.
+- **Descrição do escopo:** Manter `TechCatalog.jsx` (grade visual com `/img/*.png`, `key` e `alt`) em `src/pages/HomePage.jsx` sincronizado com query param `?categoria=` acionado pela `AppSidebar`, removendo containers redundantes (`SectionCards` e `TechTable`).
 - **Requisitos relacionados:** `RF-011`, `RNF-005`, `RNF-007`, `RNF-008`
 - **Regras de negócio envolvidas:** `BR-001`, `BR-010`
 - **Dependências:** `TASK-003`, `TASK-005`.
-- **Arquivos e módulos envolvidos:** `src/pages/HomePage.jsx`, `src/components/dashboard/{SectionCards,TechCatalog,TechTable}.jsx`, `src/data/technologies.js`.
+- **Arquivos e módulos envolvidos:** `src/pages/HomePage.jsx`, `src/components/dashboard/TechCatalog.jsx`, `src/data/technologies.js`.
 - **Orientações técnicas:** Manter todas as imagens com `loading="lazy"` e caminho `/img/<slug>.png`.
 - **Restrições de implementação:** Manter apenas as 11 tecnologias confirmadas até decisão da lacuna 2 em `PRODUCT_SPEC.md`.
-- **Critérios de aceitação:** 11 imagens carregando sem 404, filtro por categoria e busca funcionando, layout responsivo fiel ao `dashboard-01`.
+- **Critérios de aceitação:** 11 imagens carregando sem 404, filtro por categoria funcionando, layout limpo e responsivo.
 - **Testes necessários:** `TEST-011`.
-- **Resultado esperado:** Dashboard inicial completo, responsivo e alinhado ao Vaporwave.
+- **Resultado esperado:** Dashboard inicial enxuto e focado no catálogo da Trilha Neon.
 
 #### TASK-015 — Página `NotFoundPage.jsx` (404 Vaporwave)
 - **Status:** `IMPLEMENTADA` *(Lint/build aprovados; aguardando `TEST-012`)*

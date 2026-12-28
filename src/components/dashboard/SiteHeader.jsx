@@ -10,11 +10,13 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useAuth } from "@/context/AuthContext";
 import { TECH_CATEGORIES } from "@/data/technologies";
 
 export function SiteHeader() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const { isDevPreview } = useAuth();
   const activeCategoryId = searchParams.get("categoria") || "all";
 
   const categoryObj = TECH_CATEGORIES.find((c) => c.id === activeCategoryId);
@@ -57,6 +59,14 @@ export function SiteHeader() {
         </Breadcrumb>
 
         <div className="ml-auto flex items-center gap-2">
+          {import.meta.env.DEV && isDevPreview && (
+            <Badge
+              variant="outline"
+              className="border-emerald-400/40 bg-emerald-500/10 font-mono text-xs uppercase tracking-widest text-emerald-300"
+            >
+              dev_preview
+            </Badge>
+          )}
           <Badge
             variant="outline"
             className="border-secondary/40 bg-secondary/10 font-mono text-xs uppercase tracking-widest text-secondary"

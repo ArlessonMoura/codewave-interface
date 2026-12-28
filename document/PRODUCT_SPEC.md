@@ -18,7 +18,7 @@ O **CodeWave Interface** — apresentado ao usuário sob a marca **Trilha Neon (
 
 A experiência divide-se claramente em dois ambientes coerentes:
 1. **Ambiente de Acesso (`AuthLayout`):** entrada imersiva sobre plano de fundo em vídeo Vaporwave dedicada a login, validação de token de convite, criação de conta e recuperação de chave de acesso.
-2. **Ambiente Autenticado (`DashboardLayout` — padrão `shadcn dashboard-01`):** dashboard estruturado com navegação lateral retrátil (`inset`), cabeçalho contextual, cartões de resumo, catálogo visual das tecnologias da Trilha Neon e tabela filtrável de módulos.
+2. **Ambiente Autenticado (`DashboardLayout` — padrão `shadcn dashboard-01`):** dashboard estruturado com navegação lateral retrátil (`inset`), cabeçalho contextual e área principal focada no catálogo visual das tecnologias da Trilha Neon.
 
 ---
 
@@ -58,12 +58,10 @@ A experiência divide-se claramente em dois ambientes coerentes:
 - **Recuperação de Chave (`/recuperar-chave`):** Solicitação de envio de link de redefinição de senha por e-mail.
 
 ### 5.2. Dashboard da Trilha Neon (`DashboardLayout` — `dashboard-01`)
-- **Navegação Lateral (`AppSidebar`):** Marca `Trilha Neon v1.0`, ação rápida de exploração, menu principal por categoria de trilha (`NavMain`), atalhos secundários (`NavSecondary`) e menu do usuário (`NavUser` com avatar, e-mail, acesso a `/perfil` e logout).
+- **Navegação Lateral (`AppSidebar`):** Marca `Trilha Neon v1.0`, ação rápida de exploração, menu principal por categoria de trilha (`NavMain`) e menu do usuário (`NavUser` com avatar, e-mail, acesso a `/perfil` e logout).
 - **Cabeçalho (`SiteHeader`):** Botão para recolher/expandir a sidebar, breadcrumb dinâmico da rota atual e indicador de sessão.
 - **Painel Inicial (`/home`):**
-  - **Cartões de Resumo (`SectionCards`):** 4 cartões com visão consolidada das tecnologias por área (Total, Frontend, Backend & Bancos, Desktop & DevOps).
-  - **Catálogo Visual (`TechCatalog`):** Grade responsiva com as 11 tecnologias da Trilha Neon (`HTML5`, `CSS3`, `JavaScript`, `React`, `Node.js`, `Express`, `PostgreSQL`, `MongoDB`, `Electron.js`, `GitHub`, `Linux`), filtrável por categoria.
-  - **Tabela de Módulos (`TechTable`):** Lista tabular pesquisável e filtrável espelhando o bloco `DataTable` do `dashboard-01`.
+  - **Catálogo Visual (`CATÁLOGO_TRILHA_NEON` / `TechCatalog`):** Único container principal da página inicial, exibindo a grade responsiva com as 11 tecnologias da Trilha Neon (`HTML5`, `CSS3`, `JavaScript`, `React`, `Node.js`, `Express`, `PostgreSQL`, `MongoDB`, `Electron.js`, `GitHub`, `Linux`), filtrável pelas categorias da `AppSidebar`.
   - *(Assets adicionais presentes em `src/assets/img/`: `bootstrap`, `redux`, `sequelize` — **[A DEFINIR]** inclusão oficial na trilha).*
 
 ### 5.3. Gestão de Perfil (`/perfil`)

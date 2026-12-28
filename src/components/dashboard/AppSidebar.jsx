@@ -1,12 +1,10 @@
 import { Link } from "react-router";
 import {
-  BookOpen,
   Code2,
   Database,
   LayoutDashboard,
   Server,
   Terminal,
-  UserCog,
   Wrench,
 } from "lucide-react";
 import {
@@ -19,7 +17,6 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { NavMain } from "@/components/dashboard/NavMain";
-import { NavSecondary } from "@/components/dashboard/NavSecondary";
 import { NavUser } from "@/components/dashboard/NavUser";
 
 const navMainItems = [
@@ -55,19 +52,6 @@ const navMainItems = [
   },
 ];
 
-const navSecondaryItems = [
-  {
-    title: "Meu Perfil",
-    to: "/perfil",
-    icon: UserCog,
-  },
-  {
-    title: "Catálogo Completo",
-    to: "/home#catalogo",
-    icon: BookOpen,
-  },
-];
-
 export function AppSidebar(props) {
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -99,7 +83,6 @@ export function AppSidebar(props) {
 
       <SidebarContent>
         <NavMain items={navMainItems} />
-        <NavSecondary items={navSecondaryItems} className="mt-auto" />
       </SidebarContent>
 
       <SidebarFooter>

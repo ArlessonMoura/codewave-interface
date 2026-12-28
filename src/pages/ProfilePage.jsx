@@ -16,13 +16,18 @@ import { useAuth } from "@/context/AuthContext";
 import { authService } from "@/services/authService";
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user, isDevPreview } = useAuth();
   const [email, setEmail] = useState(user?.email ?? "");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    if (import.meta.env.DEV && isDevPreview) {
+      toast.info("MODO_PREVIEW_DEV: alterações reais requerem sessão Supabase");
+      return;
+    }
 
     const normalizedEmail = email.trim().toLowerCase();
     const emailChanged = normalizedEmail && normalizedEmail !== user?.email;

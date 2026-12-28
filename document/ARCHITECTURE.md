@@ -51,7 +51,7 @@ flowchart TD
     ProtectedGuard --> DashboardLayout["layouts/DashboardLayout.jsx (shadcn dashboard-01)"]
     DashboardLayout --> AppSidebar["components/dashboard/AppSidebar (variant='inset')"]
     DashboardLayout --> SidebarInset["SidebarInset (SiteHeader + Outlet)"]
-    SidebarInset --> HomePage["/home -> HomePage (SectionCards + TechCatalog + TechTable)"]
+    SidebarInset --> HomePage["/home -> HomePage (TechCatalog)"]
     SidebarInset --> ProfilePage["/perfil -> ProfilePage"]
 
     AppJSX --> NotFoundPage["* -> NotFoundPage (404)"]
@@ -129,12 +129,9 @@ codewave-interface/
     │   ├── dashboard/               # Blocos modulares do layout dashboard-01
     │   │   ├── AppSidebar.jsx
     │   │   ├── NavMain.jsx
-    │   │   ├── NavSecondary.jsx
     │   │   ├── NavUser.jsx
     │   │   ├── SiteHeader.jsx
-    │   │   ├── SectionCards.jsx
-    │   │   ├── TechCatalog.jsx
-    │   │   └── TechTable.jsx
+    │   │   └── TechCatalog.jsx
     │   └── ui/                      # Primitivos shadcn/ui (avatar, badge, breadcrumb, button, card, dropdown-menu, input, label, separator, sheet, sidebar, skeleton, table, tooltip, etc.)
     └── pages/
         ├── LoginPage.jsx

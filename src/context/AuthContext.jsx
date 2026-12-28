@@ -4,10 +4,31 @@ import { isSupabaseConfigured } from "@/lib/supabase";
 import { authService } from "@/services/authService";
 
 const AuthContext = createContext(null);
+const DEV_PREVIEW_STORAGE_KEY = "codewave_dev_preview";
+
+const DEV_PREVIEW_SESSION = {
+  user: {
+    id: "dev-preview-user",
+    email: "dev@trilhaneon.local",
+  },
+  isDevPreview: true,
+};
+
+function readDevPreviewState() {
+  if (!import.meta.env.DEV) return false;
+  try {
+    return window.sessionStorage.getItem(DEV_PREVIEW_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function AuthProvider({ children }) {
+  const [devPreview, setDevPreview] = useState(readDevPreviewState);
   const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loading, setLoading] = useState(
+    () => isSupabaseConfigured && !readDevPreviewState()
+  );
   const [validatedInviteKey, setValidatedInviteKey] = useState("");
 
   useEffect(() => {
@@ -43,20 +64,47 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  function enterDevPreview() {
+    if (!import.meta.env.DEV) return;
+    try {
+      window.sessionStorage.setItem(DEV_PREVIEW_STORAGE_KEY, "1");
+    } catch {
+      // ignora indisponibilidade de sessionStorage
+    }
+    setDevPreview(true);
+    setLoading(false);
+  }
+
   async function signOut() {
+    if (devPreview) {
+      try {
+        window.sessionStorage.removeItem(DEV_PREVIEW_STORAGE_KEY);
+      } catch {
+        // ignora indisponibilidade de sessionStorage
+      }
+      setDevPreview(false);
+      setValidatedInviteKey("");
+      return;
+    }
+
     await authService.signOut();
     setSession(null);
     setValidatedInviteKey("");
   }
 
+  const activeSession = session ?? (devPreview ? DEV_PREVIEW_SESSION : null);
+  const isDevPreview = Boolean(!session && devPreview);
+
   const value = {
-    session,
-    user: session?.user ?? null,
-    isAuthenticated: Boolean(session?.user),
+    session: activeSession,
+    user: activeSession?.user ?? null,
+    isAuthenticated: Boolean(activeSession?.user),
+    isDevPreview,
     loading,
     isSupabaseConfigured,
     validatedInviteKey,
     setValidatedInviteKey,
+    enterDevPreview,
     signOut,
   };
 
