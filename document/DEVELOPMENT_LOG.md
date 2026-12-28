@@ -18,8 +18,9 @@ Revisão visual e pedagógica do usuário apontou: necessidade de incluir `Boots
   - `fundamentos.svg`: recebeu exatamente o ícone anterior do card `Linux`.
   - `linux.svg`: novo mascote pinguim Tux estilizado em estética dark OVA neon.
   - `css3.svg`: refeito com numeral geométrico `3` limpo sem linhas cruzadas.
-  - `postgre.svg`: refeito com silhueta reconhecível do elefante Slonik (orelhas, tromba curvada, presa e olho).
-  - Criados `bootstrap.svg`, `tailwind.svg`, `react-native.svg`, `sequelize.svg` e `aws.svg`; removido o legado `src/assets/img/bootstrap.png`.
+  - `postgre.svg`: substituído pela geometria vetorial oficial do elefante Slonik (PostgreSQL) estilizada no gradiente neon dark-OVA (`#00f5ff` → `#38bdf8` → `#818cf8`, `12 KB`).
+  - `nodejs.svg` e `express.svg`: atualizados com as geometrias vetoriais oficiais do hexágono JS (Node.js em gradiente `#c4ff00` → `#22c55e` → `#00f5ff`, `2,4 KB`) e da ligatura `ex` (Express.js em gradiente `#f4feff` → `#00f5ff` → `#ff14c8` dentro de anel cyber, `1,9 KB`).
+  - Criados `bootstrap.svg`, `tailwind.svg`, `react-native.svg`, `sequelize.svg` (geometria isométrica oficial Sequelize em 3 faces neon ciano/azul/violeta, `3,4 KB`) e `aws.svg`; removido o legado `src/assets/img/bootstrap.png`.
 - **Alinhamento pedagógico e de negócio (`src/data/technologies.js`, `AppSidebar.jsx`, `TechCatalog.jsx`, `TrackDetailPage.jsx`):**
   - Reestruturados os canais da `AppSidebar` para os **4 blocos oficiais** do Bootcamp (`Visão Geral`, `Fundamentos`, `Front-end`, `Back-end`, `Especial (Extra)`).
   - Centralizados em `Fundamentos` os módulos conceituais/transversais (*Como a Web funciona*, *System Design/SOLID/DDD/TDD/MSC*, *Modelagem de banco de dados* e *Desafio final: a startup da turma*).
