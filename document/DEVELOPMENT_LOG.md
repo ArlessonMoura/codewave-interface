@@ -8,6 +8,38 @@
 
 ---
 
+## 2026-12-28 — Expansão Documental v2.0: Dois Caminhos (Estudante + Adm Master) e Studio VS Code
+
+### Contexto
+O dono do produto definiu a arquitetura funcional completa da plataforma em dois caminhos pós-login (**Estudante** e **Adm Master**), incluindo perfil obrigatório com legalização para menores de 18 anos, regras de inadimplência (máx. 10 dias) e acesso pós-conclusão (+1 ano), trava de compra do Módulo Especial condicionada à conclusão 100% do primeiro curso, descontos por indicação aplicados **exclusivamente de forma manual pelo Adm Master**, painel executivo/BI com poder soberano de edição/exclusão e Studio de Conteúdo estilo VS Code gerando HTML/CSS padronizado sincronizado ao banco de dados. Após revisão e aprovação das melhorias propostas, foi solicitada exclusivamente a atualização da documentação de governança (sem alterações de código nesta etapa).
+
+### Alterações
+- `document/PRODUCT_SPEC.md` (v2.0): formalizados os 2 caminhos, novas entidades (`guardian_consents`, `payments`, `tracks`, `modules`, `lessons`, `lesson_form_responses`, `admin_audit_logs`), regras `BR-018` a `BR-025`, revisão de `BR-006` (senha 8–64 chars), `BR-015` (vitrine travada no Especial) e `BR-022` (desconto manual).
+- `document/REQUIREMENTS.md` (v2.0): adicionados `RF-015` a `RF-025`, `RNF-013` a `RNF-015` (sanitização `DOMPurify`/whitelist de iframes, code-splitting por papel e auditoria/soft+hard delete) e matriz completa de rastreabilidade (`BR-001..025 → RF/RNF → TASK-001..032 → TEST-001..030`).
+- `document/ARCHITECTURE.md` (v2.0): atualizado diagrama Mermaid para 3 shells (`AuthLayout`, `DashboardLayout`, `AdminLayout`/`Studio` lazy), separada estrutura real em disco vs. expansão planejada, detalhada modelagem Supabase v2.0 + Edge Function `admin-delete-user` + Storage `lesson-media` e adicionados `ADR-008` a `ADR-012`.
+- `document/IMPLEMENTATION_PLAN.md` (v2.0): adicionadas Fases 06 a 09 (`TASK-019` a `TASK-032`) preservando todos os IDs existentes (`TASK-001` a `TASK-018`).
+- `document/IMPLEMENTATION_STATUS.md` e `AGENTS.md`: sincronizados com o novo contrato operacional v2.0, alerta explícito sobre a revisão necessária em `002_bootcamp_core.sql` antes de aplicar no Supabase e `HANDOFF` apontando para `TASK-019`.
+- `document/codewave-trilha-neon.excalidraw`: redesenhado integralmente para a arquitetura v2.0 (Quadro 1: `AuthLayout` + bifurcação por papel; Quadro 2: Caminho 1 Estudante com guards de onboarding/menor `< 18`, régua de 10 dias, `DashboardLayout` e `LessonPage`; Quadro 3: Caminho 2 Adm Master lazy-loaded com BI, gestão soberana/desconto manual/auditoria e Studio VS Code em 3 painéis; Quadro 4: camadas, segurança LGPD/XSS e Supabase v2.0).
+
+### Decisões
+- Desconto por indicação **nunca** é calculado/aplicado automaticamente (`ADR-009` / `BR-022`): o banco oferece apenas view de alerta (`v_referral_eligibility`) para ganho ou perda de 2 indicados ativos, cabendo 100% ao Adm Master aplicar/remover o valor.
+- Studio VS Code adotará editor estruturado Tiptap/ProseMirror salvando `content_json` + `content_html` sanitizado com `DOMPurify`, whitelist de domínios para `iframe`, stylesheet canônico `.cw-lesson-prose` e presets interativos reais para `forms` (`ADR-010`).
+- Rotas `/admin/*` e `/admin/studio` serão obrigatoriamente lazy-loaded (`ADR-008`), e exclusões permanentes em `auth.users` rodarão em Edge Function validando JWT `admin_master` com trilha em `admin_audit_logs` (`ADR-011`).
+
+### Resultado
+Governança v2.0 100% sincronizada e rastreável; código-fonte preservado intacto conforme escopo solicitado.
+
+### Documentos afetados
+- `AGENTS.md`
+- `document/PRODUCT_SPEC.md`
+- `document/REQUIREMENTS.md`
+- `document/ARCHITECTURE.md`
+- `document/IMPLEMENTATION_PLAN.md`
+- `document/IMPLEMENTATION_STATUS.md`
+- `document/DEVELOPMENT_LOG.md`
+
+---
+
 ## 2026-12-28 — Expansão para 17 Trilhas em 4 Blocos Oficiais, Correção dos SVGs e Schema Core do Bootcamp
 
 ### Contexto
