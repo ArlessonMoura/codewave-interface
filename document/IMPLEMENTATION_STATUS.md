@@ -67,7 +67,7 @@ A plataforma completa está operacional nos dois caminhos pós-login (**Estudant
 | Verificação | Comando / Ferramenta | Resultado | Observação |
 | --- | --- | --- | --- |
 | **Lint** | `npm run lint` | **APROVADO** (exit code `0`) | 0 erros, 0 warnings (ESLint 10 + React Hooks 7) |
-| **Build de produção** | `npm run build` | **APROVADO** (exit code `0`) | Vite 8 gerou `dist/` com chunks lazy separados para `AdminLayout`, `AdminDashboardPage` (Recharts) e `AdminStudioPage` (Tiptap) |
+| **Build de produção** | `npm run build` | **APROVADO** (exit code `0`, `0` avisos de chunk `> 500 kB`) | `index.js` reduzido de `880 kB` para `119 kB` (`39 kB` gzip); vendors separados (`react-vendor`, `supabase-vendor`, `ui-vendor`), 4 fontes `.woff2` (`latin`/`latin-ext`), `technologies.js` fora do bundle de produção |
 | **Migrations Supabase** | MCP `apply_migration` (`001`..`007`) | **APROVADO** | 13 tabelas `public.*` com `rls_enabled: true`, `17` trilhas com ícones no banco (`0` `/img/` legados), `31` módulos, `127` aulas, `profiles.avatar_url` e 3 buckets (`lesson-media`, `track-icons`, `avatars`) |
 | **Edge Function** | MCP `deploy_edge_function` (`admin-delete-user`) | **APROVADO** | `status: ACTIVE`, `version: 1`, `verify_jwt: true` |
 | **Auditores Supabase** | MCP `get_advisors` (`security` e `performance`) | **APROVADO** | 0 avisos de performance (apenas `INFO` `unused_index` em banco novo); helpers internos movidos para schema `private`; apenas RPCs intencionais (`validate_invite_key` e `consume_invite_key`) + `rls_auto_enable` do Supabase permanecem em `public` |
@@ -80,8 +80,8 @@ A plataforma completa está operacional nos dois caminhos pós-login (**Estudant
 
 ## 5. Problemas Conhecidos e Dívidas Restantes
 
-1. **Chunk JS principal de ~`560 kB` no build atual:** `/admin/*` já está isolado em chunk lazy separado (`AdminEntryPlaceholder-*.js`), e o bundle base será auditado/otimizado em `TASK-018` (`RNF-014`).
-2. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** revisar em `TASK-018`.
+1. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** revisar em `TASK-018`.
+2. **Suíte Vitest (`TASK-017`) e reescrita do `README.md` (`TASK-018`):** pendentes na Fase 05. *(Chunk JS `> 500 kB` já foi 100% resolvido com `codeSplitting` + `React.lazy`.)*
 
 ---
 

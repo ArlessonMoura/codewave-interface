@@ -23,7 +23,7 @@ import {
   buildTopicLessonSlug,
   COURSE_META,
   getTechnologyChecklistIds,
-} from "@/data/technologies";
+} from "@/lib/catalogConstants";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,

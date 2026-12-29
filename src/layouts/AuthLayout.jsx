@@ -1,26 +1,51 @@
 import { Outlet } from "react-router";
 import { Terminal } from "lucide-react";
 import openingMechaMp4 from "@/assets/img/opening-mecha.mp4";
+import openingMechaPoster from "@/assets/img/opening-mecha-poster.webp";
 import openingMechaWebm from "@/assets/img/opening-mecha.webm";
 import { useAuth } from "@/context/AuthContext";
 
+function shouldSkipBackgroundVideo() {
+  if (typeof window === "undefined") return false;
+  const reducedMotion = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)"
+  )?.matches;
+  const conn = navigator.connection;
+  const lowBandwidth = Boolean(
+    conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g"
+  );
+  return Boolean(reducedMotion || lowBandwidth);
+}
+
 export default function AuthLayout() {
   const { isSupabaseConfigured } = useAuth();
+  const skipVideo = shouldSkipBackgroundVideo();
 
   return (
     <div className="ova-stage relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4 sm:p-6 lg:justify-end lg:pr-14 xl:pr-24">
-      {/* Abertura cinematográfica 6.5s @ 24fps (VP9 WebM ultraleve + fallback H.264 MP4) */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 h-full w-full object-cover object-[40%_center] opacity-85"
-      >
-        <source src={openingMechaWebm} type="video/webm" />
-        <source src={openingMechaMp4} type="video/mp4" />
-      </video>
+      {/* Abertura cinematográfica (poster WebP instantâneo; vídeo pula em saveData / reduced-motion) */}
+      {skipVideo ? (
+        <img
+          src={openingMechaPoster}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 h-full w-full object-cover object-[40%_center] opacity-85"
+        />
+      ) : (
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          poster={openingMechaPoster}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 h-full w-full object-cover object-[40%_center] opacity-85"
+        >
+          <source src={openingMechaWebm} type="video/webm" />
+          <source src={openingMechaMp4} type="video/mp4" />
+        </video>
+      )}
 
       {/* Vinheta atmosférica preservando a cena à esquerda e garantindo contraste ao card à direita */}
       <div

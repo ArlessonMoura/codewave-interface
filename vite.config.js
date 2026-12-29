@@ -19,4 +19,29 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react-vendor",
+              test: /node_modules\/(react|react-dom|react-router)/,
+              priority: 30,
+            },
+            {
+              name: "supabase-vendor",
+              test: /node_modules\/@supabase/,
+              priority: 25,
+            },
+            {
+              name: "ui-vendor",
+              test: /node_modules\/(radix-ui|@radix-ui|lucide-react|sonner|class-variance-authority|clsx|tailwind-merge)/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
 });

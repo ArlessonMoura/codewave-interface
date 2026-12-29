@@ -59,13 +59,13 @@ export default function AdminStudentsPage() {
   const [saving, setSaving] = useState(false);
 
   const reload = useCallback(async () => {
-    const data = await adminService.loadSnapshot({ isDevPreview });
+    const data = await adminService.loadStudents({ isDevPreview });
     setSnapshot(data);
   }, [isDevPreview]);
 
   useEffect(() => {
     let active = true;
-    adminService.loadSnapshot({ isDevPreview }).then((data) => {
+    adminService.loadStudents({ isDevPreview }).then((data) => {
       if (active) setSnapshot(data);
     });
     return () => {

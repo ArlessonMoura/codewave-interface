@@ -1,0 +1,30 @@
+# Keepalive anti-pausa para Supabase Free Tier (evita pausa automática após 7 dias sem tráfego).
+# Para ativar no GitHub: adicione os secrets SUPABASE_URL e SUPABASE_ANON_KEY em
+# Settings -> Secrets and variables -> Actions.
+name: Supabase Free Keepalive
+
+on:
+  schedule:
+    # A cada 4 dias às 09:00 UTC
+    - cron: '0 9 */4 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping mínimo na API Supabase (RPC booleana sem expor dados)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Secrets SUPABASE_URL / SUPABASE_ANON_KEY não configurados — pulando."
+            exit 0
+          fi
+          curl --fail --silent --show-error -o /dev/null \
+            -X POST "${SUPABASE_URL}/rest/v1/rpc/validate_invite_key" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{"p_key":"KEEPALIVE0"}'
+          echo "Keepalive concluído com sucesso."

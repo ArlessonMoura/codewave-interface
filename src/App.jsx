@@ -6,19 +6,21 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
 import RoleRoute from "@/components/RoleRoute";
 import { useAuth } from "@/context/AuthContext";
-import AuthLayout from "@/layouts/AuthLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
-import BlockedAccessPage from "@/pages/BlockedAccessPage";
-import CompleteProfilePage from "@/pages/CompleteProfilePage";
-import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import HomePage from "@/pages/HomePage";
-import InvitePage from "@/pages/InvitePage";
-import LessonPage from "@/pages/LessonPage";
-import LoginPage from "@/pages/LoginPage";
-import NotFoundPage from "@/pages/NotFoundPage";
-import ProfilePage from "@/pages/ProfilePage";
-import RegisterPage from "@/pages/RegisterPage";
-import TrackDetailPage from "@/pages/TrackDetailPage";
+
+// Fluxo público e páginas sob demanda (code-splitting P1 — reduz bundle inicial)
+const AuthLayout = lazy(() => import("@/layouts/AuthLayout"));
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const InvitePage = lazy(() => import("@/pages/InvitePage"));
+const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
+const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage"));
+const CompleteProfilePage = lazy(() => import("@/pages/CompleteProfilePage"));
+const BlockedAccessPage = lazy(() => import("@/pages/BlockedAccessPage"));
+const TrackDetailPage = lazy(() => import("@/pages/TrackDetailPage"));
+const LessonPage = lazy(() => import("@/pages/LessonPage"));
+const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 // Caminho 2 (Adm Master + Studio) obrigatoriamente lazy-loaded (ADR-008 / RNF-014)
 const AdminLayout = lazy(() => import("@/layouts/AdminLayout"));
@@ -51,72 +53,76 @@ function RootRedirect() {
   );
 }
 
-function LazyFallback() {
+function LazyFallback({ label = "CARREGANDO_MÓDULO..." }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background font-mono text-lg tracking-widest text-secondary">
-      CARREGANDO_PAINEL_ADM...
+      {label}
     </div>
   );
 }
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<RootRedirect />} />
+    <Suspense fallback={<LazyFallback />}>
+      <Routes>
+        <Route path="/" element={<RootRedirect />} />
 
-      {/* Rotas Públicas (AuthLayout) */}
-      <Route element={<PublicOnlyRoute />}>
-        <Route element={<AuthLayout />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/convite" element={<InvitePage />} />
-          <Route path="/cadastro" element={<RegisterPage />} />
-          <Route path="/recuperar-chave" element={<ForgotPasswordPage />} />
+        {/* Rotas Públicas (AuthLayout lazy) */}
+        <Route element={<PublicOnlyRoute />}>
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/convite" element={<InvitePage />} />
+            <Route path="/cadastro" element={<RegisterPage />} />
+            <Route path="/recuperar-chave" element={<ForgotPasswordPage />} />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Rotas Autenticadas */}
-      <Route element={<ProtectedRoute />}>
-        {/* Onboarding Obrigatório & Tela de Acesso Bloqueado */}
-        <Route path="/completar-perfil" element={<CompleteProfilePage />} />
-        <Route path="/acesso-bloqueado" element={<BlockedAccessPage />} />
+        {/* Rotas Autenticadas */}
+        <Route element={<ProtectedRoute />}>
+          {/* Onboarding Obrigatório & Tela de Acesso Bloqueado */}
+          <Route path="/completar-perfil" element={<CompleteProfilePage />} />
+          <Route path="/acesso-bloqueado" element={<BlockedAccessPage />} />
 
-        {/* Caminho 1 — Estudante (e Adm Master em modo "Ver como Estudante") */}
-        <Route element={<ProfileCompletionGuard />}>
-          <Route element={<AccessStatusGuard />}>
-            <Route element={<DashboardLayout />}>
-              <Route path="/home" element={<HomePage />} />
-              <Route path="/trilha/:slug" element={<TrackDetailPage />} />
-              <Route
-                path="/trilha/:slug/aula/:lessonSlug"
-                element={<LessonPage />}
-              />
-              <Route path="/perfil" element={<ProfilePage />} />
+          {/* Caminho 1 — Estudante (e Adm Master em modo "Ver como Estudante") */}
+          <Route element={<ProfileCompletionGuard />}>
+            <Route element={<AccessStatusGuard />}>
+              <Route element={<DashboardLayout />}>
+                <Route path="/home" element={<HomePage />} />
+                <Route path="/trilha/:slug" element={<TrackDetailPage />} />
+                <Route
+                  path="/trilha/:slug/aula/:lessonSlug"
+                  element={<LessonPage />}
+                />
+                <Route path="/perfil" element={<ProfilePage />} />
+              </Route>
+            </Route>
+          </Route>
+
+          {/* Caminho 2 — Adm Master (100% Lazy-loaded, bloqueado para estudantes) */}
+          <Route element={<RoleRoute allowedRoles={["admin_master"]} />}>
+            <Route
+              path="/admin"
+              element={
+                <Suspense
+                  fallback={<LazyFallback label="CARREGANDO_PAINEL_ADM..." />}
+                >
+                  <AdminLayout />
+                </Suspense>
+              }
+            >
+              <Route index element={<AdminDashboardPage />} />
+              <Route path="alunos" element={<AdminStudentsPage />} />
+              <Route path="turmas" element={<AdminCohortsPage />} />
+              <Route path="convites" element={<AdminInvitesPage />} />
+              <Route path="studio" element={<AdminStudioPage />} />
+              <Route path="perfil" element={<ProfilePage />} />
             </Route>
           </Route>
         </Route>
 
-        {/* Caminho 2 — Adm Master (100% Lazy-loaded, bloqueado para estudantes) */}
-        <Route element={<RoleRoute allowedRoles={["admin_master"]} />}>
-          <Route
-            path="/admin"
-            element={
-              <Suspense fallback={<LazyFallback />}>
-                <AdminLayout />
-              </Suspense>
-            }
-          >
-            <Route index element={<AdminDashboardPage />} />
-            <Route path="alunos" element={<AdminStudentsPage />} />
-            <Route path="turmas" element={<AdminCohortsPage />} />
-            <Route path="convites" element={<AdminInvitesPage />} />
-            <Route path="studio" element={<AdminStudioPage />} />
-            <Route path="perfil" element={<ProfilePage />} />
-          </Route>
-        </Route>
-      </Route>
-
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }
 

@@ -26,17 +26,17 @@ export default function AdminInvitesPage() {
   const [generating, setGenerating] = useState(false);
 
   const reload = useCallback(async () => {
-    const snap = await adminService.loadSnapshot({ isDevPreview });
-    setInvites(snap.invites);
-    setCohorts(snap.cohorts.filter((c) => !c.deleted_at));
+    const data = await adminService.loadInvites({ isDevPreview });
+    setInvites(data.invites);
+    setCohorts(data.cohorts.filter((c) => !c.deleted_at));
   }, [isDevPreview]);
 
   useEffect(() => {
     let active = true;
-    adminService.loadSnapshot({ isDevPreview }).then((snap) => {
+    adminService.loadInvites({ isDevPreview }).then((data) => {
       if (!active) return;
-      setInvites(snap.invites);
-      setCohorts(snap.cohorts.filter((c) => !c.deleted_at));
+      setInvites(data.invites);
+      setCohorts(data.cohorts.filter((c) => !c.deleted_at));
     });
     return () => {
       active = false;

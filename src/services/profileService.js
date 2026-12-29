@@ -1,3 +1,4 @@
+import { optimizeImageToWebp } from "@/lib/imageOptimizer";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -276,23 +277,33 @@ export const profileService = {
       throw new Error("AVATAR_MUITO_GRANDE");
     }
 
+    const optimized = await optimizeImageToWebp(file, {
+      maxWidth: 256,
+      maxHeight: 256,
+      quality: 0.82,
+    });
+
     if (!isSupabaseConfigured || !supabase || !userId) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
         reader.onerror = () => reject(new Error("ERRO_LEITURA_AVATAR"));
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(optimized);
       });
     }
 
-    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+    const ext =
+      optimized.type === "image/webp"
+        ? "webp"
+        : optimized.name.split(".").pop()?.toLowerCase() || "png";
     const filePath = `${userId}/avatar.${ext}`;
 
     const { error: uploadError } = await supabase.storage
       .from("avatars")
-      .upload(filePath, file, {
+      .upload(filePath, optimized, {
         upsert: true,
-        contentType: file.type,
+        contentType: optimized.type,
+        cacheControl: "31536000",
       });
 
     if (uploadError) throw uploadError;

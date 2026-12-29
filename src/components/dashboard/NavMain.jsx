@@ -9,7 +9,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { getTechnologyBySlug } from "@/data/technologies";
+import { contentService } from "@/services/contentService";
 
 export function NavMain({ items }) {
   const location = useLocation();
@@ -17,7 +17,9 @@ export function NavMain({ items }) {
   const lessonMatch = useMatch("/trilha/:slug/aula/:lessonSlug");
   const [searchParams] = useSearchParams();
   const trackSlug = trackMatch?.params?.slug || lessonMatch?.params?.slug;
-  const activeTrack = trackSlug ? getTechnologyBySlug(trackSlug) : null;
+  const activeTrack = trackSlug
+    ? contentService.getCachedTrackMeta(trackSlug)
+    : null;
   const activeCategory =
     activeTrack?.category || searchParams.get("categoria") || "all";
 

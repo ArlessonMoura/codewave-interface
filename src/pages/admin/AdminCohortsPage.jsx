@@ -37,14 +37,14 @@ export default function AdminCohortsPage() {
   const [saving, setSaving] = useState(false);
 
   const reload = useCallback(async () => {
-    const snap = await adminService.loadSnapshot({ isDevPreview });
-    setCohorts(snap.cohorts.filter((c) => !c.deleted_at));
+    const list = await adminService.loadCohorts({ isDevPreview });
+    setCohorts(list.filter((c) => !c.deleted_at));
   }, [isDevPreview]);
 
   useEffect(() => {
     let active = true;
-    adminService.loadSnapshot({ isDevPreview }).then((snap) => {
-      if (active) setCohorts(snap.cohorts.filter((c) => !c.deleted_at));
+    adminService.loadCohorts({ isDevPreview }).then((list) => {
+      if (active) setCohorts(list.filter((c) => !c.deleted_at));
     });
     return () => {
       active = false;

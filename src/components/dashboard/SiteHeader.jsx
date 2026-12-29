@@ -13,7 +13,8 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/context/AuthContext";
-import { getTechnologyBySlug, TECH_CATEGORIES } from "@/data/technologies";
+import { TECH_CATEGORIES } from "@/lib/catalogConstants";
+import { contentService } from "@/services/contentService";
 
 export function SiteHeader() {
   const location = useLocation();
@@ -26,7 +27,12 @@ export function SiteHeader() {
 
   const categoryObj = TECH_CATEGORIES.find((c) => c.id === activeCategoryId);
   const trackSlug = trackMatch?.params?.slug || lessonMatch?.params?.slug;
-  const activeTrack = trackSlug ? getTechnologyBySlug(trackSlug) : null;
+  const activeTrack = trackSlug
+    ? contentService.getCachedTrackMeta(trackSlug)
+    : null;
+  const fallbackTrackTitle = trackSlug
+    ? trackSlug.replace(/-/g, " ")
+    : "Trilha";
 
   let currentPageLabel = "Visão Geral";
   if (location.pathname === "/perfil") {
@@ -35,8 +41,10 @@ export function SiteHeader() {
     currentPageLabel = `${activeTrack.name} // Aula`;
   } else if (activeTrack) {
     currentPageLabel = activeTrack.name;
-  } else if (trackMatch || lessonMatch) {
-    currentPageLabel = "Trilha";
+  } else if (lessonMatch) {
+    currentPageLabel = `${fallbackTrackTitle} // Aula`;
+  } else if (trackMatch) {
+    currentPageLabel = fallbackTrackTitle;
   } else if (activeCategoryId !== "all" && categoryObj) {
     currentPageLabel = categoryObj.label;
   }

@@ -25,11 +25,57 @@ export default function AdminStudioPage() {
   const [lessonTitle, setLessonTitle] = useState("");
   const [lessonJson, setLessonJson] = useState(null);
   const [lessonHtml, setLessonHtml] = useState("");
+  const [loadingLesson, setLoadingLesson] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [showExplorer, setShowExplorer] = useState(true);
   const [showPreview, setShowPreview] = useState(true);
+
+  const openLessonContent = useCallback(
+    async ({ track, module: mod, lesson }) => {
+      setSelected({ track, module: mod, lesson });
+      setLessonTitle(lesson.title);
+      setIsDirty(false);
+
+      if (
+        isDevPreview ||
+        lesson.content_html !== undefined
+      ) {
+        setLessonJson(lesson.content_json ?? null);
+        setLessonHtml(lesson.content_html ?? "");
+        return;
+      }
+
+      setLoadingLesson(true);
+      try {
+        const fetched = await studioService.loadLessonContent(lesson.id, {
+          isDevPreview,
+        });
+        const loadedHtml = fetched?.content_html ?? "";
+        const loadedJson = fetched?.content_json ?? null;
+        setLessonJson(loadedJson);
+        setLessonHtml(loadedHtml);
+        setSelected((prev) =>
+          prev && prev.lesson.id === lesson.id
+            ? {
+                ...prev,
+                lesson: {
+                  ...prev.lesson,
+                  content_json: loadedJson,
+                  content_html: loadedHtml,
+                },
+              }
+            : prev
+        );
+      } catch {
+        toast.error("ERRO_AO_CARREGAR_CONTEÚDO_DA_AULA");
+      } finally {
+        setLoadingLesson(false);
+      }
+    },
+    [isDevPreview]
+  );
 
   useEffect(() => {
     let active = true;
@@ -42,27 +88,20 @@ export default function AdminStudioPage() {
       const firstMod = firstTrack?.modules?.[0];
       const firstLesson = firstMod?.lessons?.[0];
       if (firstTrack && firstMod && firstLesson) {
-        setSelected({
+        openLessonContent({
           track: firstTrack,
           module: firstMod,
           lesson: firstLesson,
         });
-        setLessonTitle(firstLesson.title);
-        setLessonJson(firstLesson.content_json ?? null);
-        setLessonHtml(firstLesson.content_html ?? "");
       }
     });
     return () => {
       active = false;
     };
-  }, [isDevPreview]);
+  }, [isDevPreview, openLessonContent]);
 
-  function handleSelectLesson({ track, module: mod, lesson }) {
-    setSelected({ track, module: mod, lesson });
-    setLessonTitle(lesson.title);
-    setLessonJson(lesson.content_json ?? null);
-    setLessonHtml(lesson.content_html ?? "");
-    setIsDirty(false);
+  function handleSelectLesson(payload) {
+    openLessonContent(payload);
   }
 
   const handlePersist = useCallback(
@@ -341,18 +380,24 @@ export default function AdminStudioPage() {
               </div>
 
               <div className="flex-1">
-                <RichLessonEditor
-                  lessonKey={selected.lesson.id}
-                  initialHtml={selected.lesson.content_html}
-                  onChange={({ json, html }) => {
-                    setLessonJson(json);
-                    setLessonHtml(html);
-                    setIsDirty(true);
-                  }}
-                  onUploadImage={(file) =>
-                    studioService.uploadLessonMedia(file, { isDevPreview })
-                  }
-                />
+                {loadingLesson ? (
+                  <div className="flex h-64 items-center justify-center font-mono text-sm uppercase tracking-[0.2em] text-secondary">
+                    CARREGANDO_CONTEÚDO_DA_AULA...
+                  </div>
+                ) : (
+                  <RichLessonEditor
+                    lessonKey={`${selected.lesson.id}-${lessonHtml.length > 0 ? "loaded" : "empty"}`}
+                    initialHtml={lessonHtml}
+                    onChange={({ json, html }) => {
+                      setLessonJson(json);
+                      setLessonHtml(html);
+                      setIsDirty(true);
+                    }}
+                    onUploadImage={(file) =>
+                      studioService.uploadLessonMedia(file, { isDevPreview })
+                    }
+                  />
+                )}
               </div>
             </>
           ) : (

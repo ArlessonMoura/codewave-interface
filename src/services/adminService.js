@@ -494,7 +494,184 @@ export function buildDashboardMetrics({ students, cohorts }) {
   };
 }
 
+const PROFILE_COLS =
+  "id, email, role, full_name, avatar_url, phone, has_whatsapp, birth_date, is_minor, profile_completed, address_city, address_state, was_referred, referred_by_name, deleted_at, created_at";
+const ENROLLMENT_COLS =
+  "id, user_id, cohort_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, platform_access_until, has_extra_module, applied_discount_cents, discount_notes, deleted_at";
+const COHORT_COLS =
+  "id, code, name, ideal_students, max_students, weekly_hours, min_duration_months, base_monthly_fee_cents, startup_challenge_enabled, status, starts_at, deleted_at";
+const GUARDIAN_COLS =
+  "student_id, guardian_name, relationship, guardian_whatsapp, verification_status";
+const REFERRAL_COLS =
+  "user_id, active_referred_count, inactive_referred_count";
+const INVITE_COLS =
+  "id, key, cohort_id, target_role, is_used, expires_at, created_at";
+const AUDIT_COLS =
+  "id, target_table, target_id, action, reason, created_at";
+
+function trimAuditPayload(data) {
+  if (!data || typeof data !== "object") return data ?? null;
+  const slim = {};
+  Object.entries(data).forEach(([k, v]) => {
+    if (typeof v === "string" && v.length > 300) {
+      slim[k] = `${v.slice(0, 300)}...`;
+    } else if (k !== "content_html" && k !== "content_json") {
+      slim[k] = v;
+    }
+  });
+  return slim;
+}
+
+function mergeStudentRecords({ profiles, enrollments, cohorts, guardians, referrals }) {
+  const cohortMap = new Map((cohorts ?? []).map((c) => [c.id, c]));
+  const guardianMap = new Map((guardians ?? []).map((g) => [g.student_id, g]));
+  const referralMap = new Map((referrals ?? []).map((r) => [r.user_id, r]));
+  const enrollmentByUser = new Map();
+  (enrollments ?? []).forEach((e) => {
+    if (!enrollmentByUser.has(e.user_id)) {
+      enrollmentByUser.set(e.user_id, e);
+    }
+  });
+
+  const merged = (profiles ?? [])
+    .filter((prof) => prof.role !== "admin_master")
+    .map((prof) => {
+      const enr = enrollmentByUser.get(prof.id);
+      const cohort = enr?.cohort_id ? cohortMap.get(enr.cohort_id) : null;
+      const ref = referralMap.get(prof.id);
+      const hasEnrollment = Boolean(enr);
+
+      return {
+        ...prof,
+        enrollment_id: enr?.id ?? null,
+        cohort_id: enr?.cohort_id ?? null,
+        cohort_name: cohort?.name ?? "Sem turma",
+        base_monthly_fee_cents: hasEnrollment
+          ? (cohort?.base_monthly_fee_cents ?? 17000)
+          : 0,
+        enrollment_status: hasEnrollment ? (enr.status ?? "active") : "unassigned",
+        access_status: enr?.access_status ?? "active",
+        manual_access_override: Boolean(enr?.manual_access_override),
+        next_due_date: enr?.next_due_date ?? null,
+        completed_main_bootcamp: Boolean(enr?.completed_main_bootcamp),
+        platform_access_until: enr?.platform_access_until ?? null,
+        has_extra_module: Boolean(enr?.has_extra_module),
+        applied_discount_cents: Number(enr?.applied_discount_cents ?? 0),
+        discount_notes: enr?.discount_notes ?? "",
+        active_referred_count: Number(ref?.active_referred_count ?? 0),
+        inactive_referred_count: Number(ref?.inactive_referred_count ?? 0),
+        progress_pct: 0,
+        days_since_activity: 0,
+        paid_current_month: hasEnrollment
+          ? enr.access_status === "active" || enr.access_status === "alumni_active"
+          : true,
+        guardian: guardianMap.get(prof.id) ?? null,
+      };
+    });
+
+  return enrichStudents(merged);
+}
+
 export const adminService = {
+  /** Consulta focada apenas em Turmas (evita 6 queries desnecessárias) */
+  async loadCohorts({ isDevPreview = false } = {}) {
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      return [...devStore.cohorts];
+    }
+    const { data, error } = await supabase
+      .from("cohorts")
+      .select(COHORT_COLS)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    return data ?? [];
+  },
+
+  /** Consulta focada apenas em Convites + códigos de Turmas (com paginação limite 100) */
+  async loadInvites({ isDevPreview = false } = {}) {
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      return {
+        invites: [...devStore.invites],
+        cohorts: [...devStore.cohorts],
+      };
+    }
+    const [{ data: invites }, { data: cohorts }] = await Promise.all([
+      supabase
+        .from("invite_keys")
+        .select(INVITE_COLS)
+        .order("created_at", { ascending: false })
+        .limit(100),
+      supabase
+        .from("cohorts")
+        .select("id, code, name, deleted_at")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false })
+        .limit(100),
+    ]);
+    const cohortMap = new Map((cohorts ?? []).map((c) => [c.id, c]));
+    return {
+      invites: (invites ?? []).map((inv) => ({
+        ...inv,
+        cohort_code: inv.cohort_id
+          ? (cohortMap.get(inv.cohort_id)?.code ?? "—")
+          : "Geral",
+      })),
+      cohorts: cohorts ?? [],
+    };
+  },
+
+  /** Consulta focada na página Alunos & Financeiro (sem buscar invite_keys) */
+  async loadStudents({ isDevPreview = false } = {}) {
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      return {
+        source: "dev_preview",
+        students: enrichStudents(devStore.students),
+        auditLogs: [...devStore.auditLogs],
+      };
+    }
+
+    const [
+      { data: profiles },
+      { data: enrollments },
+      { data: cohorts },
+      { data: guardians },
+      { data: referrals },
+      { data: auditLogs },
+    ] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select(PROFILE_COLS)
+        .eq("role", "student")
+        .order("created_at", { ascending: false })
+        .limit(200),
+      supabase.from("enrollments").select(ENROLLMENT_COLS).limit(250),
+      supabase
+        .from("cohorts")
+        .select("id, code, name, base_monthly_fee_cents, deleted_at")
+        .limit(100),
+      supabase.from("guardian_consents").select(GUARDIAN_COLS).limit(200),
+      supabase.from("v_referral_eligibility").select(REFERRAL_COLS).limit(200),
+      supabase
+        .from("admin_audit_logs")
+        .select(AUDIT_COLS)
+        .order("created_at", { ascending: false })
+        .limit(50),
+    ]);
+
+    return {
+      source: "supabase",
+      students: mergeStudentRecords({
+        profiles,
+        enrollments,
+        cohorts,
+        guardians,
+        referrals,
+      }),
+      auditLogs: auditLogs ?? [],
+    };
+  },
+
+  /** Snapshot executivo de BI (/admin — sem carregar invite_keys nem audit_logs) */
   async loadSnapshot({ isDevPreview = false } = {}) {
     if (isDevPreview || !isSupabaseConfigured || !supabase) {
       const enriched = enrichStudents(devStore.students);
@@ -518,90 +695,37 @@ export const adminService = {
         { data: cohorts },
         { data: guardians },
         { data: referrals },
-        { data: invites },
-        { data: auditLogs },
       ] = await Promise.all([
         supabase
           .from("profiles")
-          .select("*")
+          .select(PROFILE_COLS)
           .eq("role", "student")
-          .order("created_at", { ascending: false }),
-        supabase.from("enrollments").select("*"),
-        supabase.from("cohorts").select("*").order("created_at", { ascending: false }),
-        supabase.from("guardian_consents").select("*"),
-        supabase.from("v_referral_eligibility").select("*"),
-        supabase.from("invite_keys").select("*").order("created_at", { ascending: false }),
-        supabase
-          .from("admin_audit_logs")
-          .select("*")
           .order("created_at", { ascending: false })
-          .limit(50),
+          .limit(200),
+        supabase.from("enrollments").select(ENROLLMENT_COLS).limit(250),
+        supabase
+          .from("cohorts")
+          .select(COHORT_COLS)
+          .order("created_at", { ascending: false })
+          .limit(100),
+        supabase.from("guardian_consents").select(GUARDIAN_COLS).limit(200),
+        supabase.from("v_referral_eligibility").select(REFERRAL_COLS).limit(200),
       ]);
 
-      const cohortMap = new Map((cohorts ?? []).map((c) => [c.id, c]));
-      const guardianMap = new Map(
-        (guardians ?? []).map((g) => [g.student_id, g])
-      );
-      const referralMap = new Map(
-        (referrals ?? []).map((r) => [r.user_id, r])
-      );
-      const enrollmentByUser = new Map();
-      (enrollments ?? []).forEach((e) => {
-        if (!enrollmentByUser.has(e.user_id)) {
-          enrollmentByUser.set(e.user_id, e);
-        }
+      const enriched = mergeStudentRecords({
+        profiles,
+        enrollments,
+        cohorts,
+        guardians,
+        referrals,
       });
-
-      const mergedStudents = (profiles ?? [])
-        .filter((prof) => prof.role !== "admin_master")
-        .map((prof) => {
-          const enr = enrollmentByUser.get(prof.id);
-          const cohort = enr?.cohort_id ? cohortMap.get(enr.cohort_id) : null;
-          const ref = referralMap.get(prof.id);
-          const hasEnrollment = Boolean(enr);
-
-          return {
-            ...prof,
-            enrollment_id: enr?.id ?? null,
-            cohort_id: enr?.cohort_id ?? null,
-            cohort_name: cohort?.name ?? "Sem turma",
-            base_monthly_fee_cents: hasEnrollment
-              ? (cohort?.base_monthly_fee_cents ?? 17000)
-              : 0,
-            enrollment_status: hasEnrollment ? (enr.status ?? "active") : "unassigned",
-            access_status: enr?.access_status ?? "active",
-            manual_access_override: Boolean(enr?.manual_access_override),
-            next_due_date: enr?.next_due_date ?? null,
-            completed_main_bootcamp: Boolean(enr?.completed_main_bootcamp),
-            platform_access_until: enr?.platform_access_until ?? null,
-            has_extra_module: Boolean(enr?.has_extra_module),
-            applied_discount_cents: Number(enr?.applied_discount_cents ?? 0),
-            discount_notes: enr?.discount_notes ?? "",
-            active_referred_count: Number(ref?.active_referred_count ?? 0),
-            inactive_referred_count: Number(ref?.inactive_referred_count ?? 0),
-            progress_pct: 0,
-            days_since_activity: 0,
-            paid_current_month: hasEnrollment
-              ? enr.access_status === "active" || enr.access_status === "alumni_active"
-              : true,
-            guardian: guardianMap.get(prof.id) ?? null,
-          };
-        });
-
-      const enriched = enrichStudents(mergedStudents);
-      const normalizedInvites = (invites ?? []).map((inv) => ({
-        ...inv,
-        cohort_code: inv.cohort_id
-          ? cohortMap.get(inv.cohort_id)?.code ?? "—"
-          : "Geral",
-      }));
 
       return {
         source: "supabase",
         students: enriched,
         cohorts: cohorts ?? [],
-        invites: normalizedInvites,
-        auditLogs: auditLogs ?? [],
+        invites: [],
+        auditLogs: [],
         metrics: buildDashboardMetrics({
           students: enriched,
           cohorts: cohorts ?? [],
@@ -726,11 +850,11 @@ export const adminService = {
           : patch.applied_discount_cents !== undefined
             ? "discount"
             : "override",
-      before_data: {
+      before_data: trimAuditPayload({
         access_status: student.access_status,
         applied_discount_cents: student.applied_discount_cents,
-      },
-      after_data: patch,
+      }),
+      after_data: trimAuditPayload(patch),
       reason,
     });
 

@@ -13,8 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   COURSE_META,
   getTechnologyChecklistIds,
-} from "@/data/technologies";
-import { getCompletedTopicIds } from "@/services/progressService";
+} from "@/lib/catalogConstants";
 
 export function TechCatalog({
   technologies,
@@ -22,9 +21,9 @@ export function TechCatalog({
   activeCategoryLabel,
   canAccessExtra = false,
   canRequestExtra = false,
+  completedSet,
   loading = false,
 }) {
-  const completedIds = getCompletedTopicIds();
   const isEspecialFilter = activeCategoryId === "especial";
 
   return (
@@ -88,9 +87,9 @@ export function TechCatalog({
             {technologies.map((tech, index) => {
               const checklistIds = getTechnologyChecklistIds(tech);
               const totalCount = checklistIds.length;
-              const doneCount = checklistIds.filter((id) =>
-                completedIds.includes(id)
-              ).length;
+              const doneCount = completedSet
+                ? checklistIds.filter((id) => completedSet.has(id)).length
+                : 0;
               const isLockedExtra = Boolean(tech.extra && !canAccessExtra);
 
               return (
@@ -220,5 +219,6 @@ TechCatalog.propTypes = {
   activeCategoryLabel: PropTypes.string.isRequired,
   canAccessExtra: PropTypes.bool,
   canRequestExtra: PropTypes.bool,
+  completedSet: PropTypes.instanceOf(Set),
   loading: PropTypes.bool,
 };

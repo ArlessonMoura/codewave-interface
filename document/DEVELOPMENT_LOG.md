@@ -8,6 +8,31 @@
 
 ---
 
+## 2026-12-29 — Otimização Completa de Performance e Supabase Free Tier (P0 + P1 + P2.12/13)
+
+### Contexto
+Execução do pacote aprovado de otimizações de performance em toda a aplicação visando carregamento rápido, baixo Egress/Storage no Supabase Free Tier e eliminação de alertas de chunk `> 500 kB` (preservando intactos os efeitos visuais `.ova-orb` / Glassmorphism).
+
+### Alterações
+- **P0 — Supabase Free Tier (Egress, Banco e Storage):**
+  - `src/services/contentService.js`, `src/services/studioService.js`, `src/pages/LessonPage.jsx`, `src/pages/admin/AdminStudioPage.jsx`: removido `content_html`/`content_json` das listagens; carregamento sob demanda apenas da aula aberta (`fetchLessonContent` / `loadLessonContent`) e cache SWR em memória (TTL 5 min) com invalidação automática ao editar no Studio.
+  - Criado `src/lib/imageOptimizer.js`: compressão/redimensionamento client-side via `<canvas>` para **WebP** antes do upload (Avatares `256px` em `{uid}/avatar.webp` com `upsert: true`, ícones PNG/JPG `256px` ou SVG minificado, mídias de aula máx. `1280px`) com `cacheControl: "31536000"`.
+  - `src/services/adminService.js`, `AdminCohortsPage.jsx`, `AdminInvitesPage.jsx`, `AdminStudentsPage.jsx`: consultas separadas por página (`loadCohorts`, `loadInvites`, `loadStudents`, `loadSnapshot`) sem `SELECT *`, com projeções explícitas, limites de paginação e `trimAuditPayload` para manter `admin_audit_logs` enxuto.
+- **P1 — Bundle JS, Fontes e Mídia:**
+  - `vite.config.js` e `src/App.jsx`: configurado `build.rolldownOptions.output.codeSplitting` (`react-vendor`, `supabase-vendor`, `ui-vendor`) e `React.lazy` em todas as rotas secundárias e `AuthLayout`.
+  - Removidos `@fontsource/monoton` e `@fontsource/press-start-2p`; criado `src/styles/fonts-latin.css` e restrito `vt323` a `latin`/`latin-ext` (de 16 para 4 arquivos `.woff2`).
+  - Criado `src/lib/catalogConstants.js` desacoplando `src/data/technologies.js` (agora carregado dinamicamente apenas em `PREVIEW_DEV`).
+  - Gerado `src/assets/img/opening-mecha-poster.webp` (`56 KB`) e adicionado respeito a `prefers-reduced-motion` / `saveData` em `AuthLayout.jsx`; adicionado `preconnect`/`dns-prefetch` ao Supabase em `index.html`.
+- **P2 (itens 12 e 13):**
+  - `src/pages/HomePage.jsx` e `src/components/dashboard/TechCatalog.jsx`: progresso carregado uma vez e consultado em `O(1)` via `Set`.
+  - Criado `.github/workflows/supabase-keepalive.yml` (opcional, a cada 4 dias via RPC booleana) para evitar auto-pausa após 7 dias no Supabase Free.
+
+### Resultado
+- `npm run lint`: **0 erros, 0 warnings**.
+- `npm run build`: **0 avisos de chunk `> 500 kB`** (`2.93s`); `index.js` caiu de `880 kB` (`262 kB` gzip) para `119 kB` (`39 kB` gzip); CSS gzip caiu de `27,4 kB` para `21,4 kB`; fontes caíram de `16` para `4` arquivos `.woff2`.
+
+---
+
 ## 2026-12-29 — Gerador de Prompt IA para Artes SVG dos Novos Cards no Studio
 
 ### Contexto

@@ -1,10 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
-@import '@fontsource/vt323';
-@import '@fontsource/monoton';
-@import '@fontsource/press-start-2p';
+@import './styles/fonts-latin.css';
+@import '@fontsource/vt323/latin.css';
+@import '@fontsource/vt323/latin-ext.css';
 
 @custom-variant dark (&:where([data-theme="vaporwave"], [data-theme="vaporwave"] *));
 
@@ -105,8 +104,6 @@
 }
 
 @theme inline {
-  --font-monoton: 'Monoton', cursive;
-  --font-arcade: 'Press Start 2P', cursive;
   --font-terminal: 'VT323', monospace;
   --font-sans: 'Geist Variable', system-ui, sans-serif;
   --font-mono: 'VT323', monospace;

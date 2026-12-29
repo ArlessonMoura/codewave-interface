@@ -20,7 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
-import { buildTopicLessonSlug } from "@/data/technologies";
+import { buildTopicLessonSlug } from "@/lib/catalogConstants";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
@@ -100,6 +100,8 @@ export default function LessonPage() {
   const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
   const [tech, setTech] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lessonContentHtml, setLessonContentHtml] = useState(null);
+  const [loadingContent, setLoadingContent] = useState(false);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
 
   useEffect(() => {
@@ -138,6 +140,41 @@ export default function LessonPage() {
     currentIndex >= 0 && currentIndex < lessons.length - 1
       ? lessons[currentIndex + 1]
       : null;
+
+  const activeLessonId = currentLesson?.lessonId ?? null;
+
+  useEffect(() => {
+    if (!activeLessonId || isDevPreview) {
+      return;
+    }
+
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        setLessonContentHtml(null);
+        setLoadingContent(true);
+      }
+    });
+
+    contentService
+      .fetchLessonContent(activeLessonId, { isDevPreview })
+      .then((html) => {
+        if (active) {
+          setLessonContentHtml(html ?? "");
+          setLoadingContent(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setLessonContentHtml("");
+          setLoadingContent(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeLessonId, isDevPreview]);
 
   if (loading) {
     return (
@@ -211,9 +248,12 @@ export default function LessonPage() {
   }
 
   const isCompleted = completedIds.includes(currentLesson.itemKey);
-  const renderedHtml =
-    currentLesson.contentHtml?.trim() ||
-    buildDefaultLessonHtml(tech, currentLesson);
+  const effectiveHtml = isDevPreview
+    ? currentLesson.contentHtml
+    : (lessonContentHtml ?? currentLesson.contentHtml);
+  const renderedHtml = loadingContent
+    ? "<p>Carregando conteúdo da aula...</p>"
+    : effectiveHtml?.trim() || buildDefaultLessonHtml(tech, currentLesson);
 
   async function handleToggleComplete() {
     const nextIds = await syncToggleCompletedTopic({

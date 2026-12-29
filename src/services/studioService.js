@@ -1,9 +1,8 @@
-import {
-  buildTopicLessonSlug,
-  TECHNOLOGIES,
-} from "@/data/technologies";
+import { buildTopicLessonSlug } from "@/lib/catalogConstants";
+import { minifySvgFile, optimizeImageToWebp } from "@/lib/imageOptimizer";
 import { sanitizeLessonHtml } from "@/lib/sanitizeHtml";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { invalidateContentCache } from "@/services/contentService";
 
 export const STUDIO_LOCAL_STORAGE_KEY = "codewave_studio_cms_v1";
 
@@ -15,15 +14,18 @@ const BLOCK_MAP = {
 };
 
 export function slugify(text = "") {
-  return String(text)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || `item-${Date.now()}`;
+  return (
+    String(text)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || `item-${Date.now()}`
+  );
 }
 
-function buildInitialTreeFromSeed() {
+async function buildInitialTreeFromSeed() {
+  const { TECHNOLOGIES } = await import("@/data/technologies");
   return TECHNOLOGIES.map((tech, trackIdx) => ({
     id: `trk-${tech.slug}`,
     slug: tech.slug,
@@ -91,12 +93,16 @@ function writeLocalStudioTree(tree) {
 }
 
 export const studioService = {
+  /**
+   * Carrega a árvore leve do Explorador (SEM `content_json`/`content_html`).
+   * O conteúdo de cada aula é carregado sob demanda em `loadLessonContent()`.
+   */
   async loadTree({ isDevPreview = false } = {}) {
     if (!isDevPreview && isSupabaseConfigured && supabase) {
       const { data, error } = await supabase
         .from("tracks")
         .select(
-          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_json, content_html, order_index, status, deleted_at))"
+          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
         )
         .is("deleted_at", null)
         .order("order_index", { ascending: true });
@@ -138,9 +144,24 @@ export const studioService = {
     const cached = readLocalStudioTree();
     if (cached) return { tree: cached, source: "local" };
 
-    const initial = buildInitialTreeFromSeed();
+    const initial = await buildInitialTreeFromSeed();
     writeLocalStudioTree(initial);
     return { tree: initial, source: "local" };
+  },
+
+  async loadLessonContent(lessonId, { isDevPreview = false } = {}) {
+    if (!lessonId || isDevPreview || !isSupabaseConfigured || !supabase) {
+      return null;
+    }
+
+    const { data, error } = await supabase
+      .from("lessons")
+      .select("id, content_json, content_html")
+      .eq("id", lessonId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data ?? { id: lessonId, content_json: null, content_html: "" };
   },
 
   async uploadTrackIcon(file, { isDevPreview = false } = {}) {
@@ -158,17 +179,32 @@ export const studioService = {
       throw new Error("IMAGEM_MUITO_GRANDE");
     }
 
+    const optimized =
+      file.type === "image/svg+xml"
+        ? await minifySvgFile(file)
+        : await optimizeImageToWebp(file, {
+            maxWidth: 256,
+            maxHeight: 256,
+            quality: 0.85,
+          });
+
     if (!isDevPreview && isSupabaseConfigured && supabase) {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+      const ext =
+        optimized.type === "image/svg+xml"
+          ? "svg"
+          : optimized.type === "image/webp"
+            ? "webp"
+            : optimized.name.split(".").pop()?.toLowerCase() || "png";
       const filePath = `cards/${Date.now()}-${Math.random()
         .toString(36)
         .slice(2, 8)}.${ext}`;
 
       const { error } = await supabase.storage
         .from("track-icons")
-        .upload(filePath, file, {
+        .upload(filePath, optimized, {
           upsert: false,
-          contentType: file.type,
+          contentType: optimized.type,
+          cacheControl: "31536000",
         });
 
       if (error) throw error;
@@ -184,7 +220,7 @@ export const studioService = {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
       reader.onerror = () => reject(new Error("ERRO_LEITURA_IMAGEM"));
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(optimized);
     });
   },
 
@@ -219,10 +255,11 @@ export const studioService = {
           order_index: newTrack.order_index,
           status: "published",
         })
-        .select("*")
+        .select("id")
         .single();
       if (error) throw error;
       newTrack.id = data.id;
+      invalidateContentCache();
     }
 
     const nextTree = [...tree, newTrack];
@@ -249,6 +286,7 @@ export const studioService = {
         })
         .eq("id", trackId);
       if (error) throw error;
+      invalidateContentCache();
     }
 
     const nextTree = tree.map((t) =>
@@ -295,16 +333,17 @@ export const studioService = {
           order_index: orderIndex,
           status: "published",
         })
-        .select("*")
+        .select("id")
         .single();
       if (error) throw error;
       newModule.id = data.id;
+      invalidateContentCache();
     }
 
     const nextTree = tree.map((t) =>
       t.id === trackId ? { ...t, modules: [...t.modules, newModule] } : t
     );
-    writeLocalStudioTree(nextTree);
+    if (isDevPreview) writeLocalStudioTree(nextTree);
     return { tree: nextTree, created: newModule };
   },
 
@@ -336,10 +375,11 @@ export const studioService = {
           order_index: orderIndex,
           status: "draft",
         })
-        .select("*")
+        .select("id")
         .single();
       if (error) throw error;
       newLesson.id = data.id;
+      invalidateContentCache();
     }
 
     const nextTree = tree.map((t) =>
@@ -354,7 +394,7 @@ export const studioService = {
           }
         : t
     );
-    writeLocalStudioTree(nextTree);
+    if (isDevPreview) writeLocalStudioTree(nextTree);
     return { tree: nextTree, created: newLesson };
   },
 
@@ -379,6 +419,7 @@ export const studioService = {
         })
         .eq("id", lessonId);
       if (error) throw error;
+      invalidateContentCache();
     }
 
     const nextTree = tree.map((t) =>
@@ -408,7 +449,7 @@ export const studioService = {
         : t
     );
 
-    writeLocalStudioTree(nextTree);
+    if (isDevPreview) writeLocalStudioTree(nextTree);
     return { tree: nextTree, cleanHtml };
   },
 
@@ -418,6 +459,7 @@ export const studioService = {
         .from("lessons")
         .update({ deleted_at: new Date().toISOString() })
         .eq("id", lessonId);
+      invalidateContentCache();
     }
 
     const nextTree = tree.map((t) =>
@@ -432,7 +474,7 @@ export const studioService = {
           }
         : t
     );
-    writeLocalStudioTree(nextTree);
+    if (isDevPreview) writeLocalStudioTree(nextTree);
     return nextTree;
   },
 
@@ -442,24 +484,38 @@ export const studioService = {
         .from("tracks")
         .update({ deleted_at: new Date().toISOString() })
         .eq("id", trackId);
+      invalidateContentCache();
     }
     const nextTree = tree.filter((t) => t.id !== trackId);
-    writeLocalStudioTree(nextTree);
+    if (isDevPreview) writeLocalStudioTree(nextTree);
     return nextTree;
   },
 
   async uploadLessonMedia(file, { isDevPreview }) {
     if (!file) return null;
 
+    const optimized = await optimizeImageToWebp(file, {
+      maxWidth: 1280,
+      maxHeight: 1280,
+      quality: 0.82,
+    });
+
     if (!isDevPreview && isSupabaseConfigured && supabase) {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+      const ext =
+        optimized.type === "image/webp"
+          ? "webp"
+          : optimized.name.split(".").pop()?.toLowerCase() || "png";
       const filePath = `aulas/${Date.now()}-${Math.random()
         .toString(36)
         .slice(2, 8)}.${ext}`;
 
       const { error } = await supabase.storage
         .from("lesson-media")
-        .upload(filePath, file, { upsert: false });
+        .upload(filePath, optimized, {
+          upsert: false,
+          contentType: optimized.type,
+          cacheControl: "31536000",
+        });
 
       if (error) throw error;
 
@@ -470,12 +526,11 @@ export const studioService = {
       return data?.signedUrl ?? null;
     }
 
-    // Fallback seguro para prévia local em DEV (Data URL)
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
       reader.onerror = () => reject(new Error("ERRO_LEITURA_IMAGEM"));
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(optimized);
     });
   },
 };
