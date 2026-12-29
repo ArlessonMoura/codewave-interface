@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
+import { getCohortStatusLabel } from "@/lib/domainLabels";
 import { adminService, formatCurrencyBrl } from "@/services/adminService";
 
 const EMPTY_FORM = {
@@ -289,34 +290,33 @@ export default function AdminCohortsPage() {
               </div>
               <Badge
                 variant="outline"
-                className="border-[#c4ff00]/50 bg-[#c4ff00]/12 font-mono text-[10px] uppercase text-[#c4ff00]"
+                className="border-[#c4ff00]/55 bg-[#c4ff00]/12 px-2.5 py-1 font-mono text-xs uppercase text-[#c4ff00]"
               >
-                {cohort.status}
+                {getCohortStatusLabel(cohort.status)}
               </Badge>
             </CardHeader>
-            <CardContent className="space-y-3 px-5 pb-5 text-xs text-muted-foreground">
-              <div className="grid grid-cols-2 gap-2 font-mono">
+            <CardContent className="space-y-3.5 px-5 pb-5 text-sm text-foreground/85">
+              <div className="grid grid-cols-2 gap-2.5 font-mono text-sm">
                 <span>
                   Vagas: {cohort.ideal_students}–{cohort.max_students}
                 </span>
                 <span>Carga: {cohort.weekly_hours}h/sem</span>
                 <span>Duração: &gt;= {cohort.min_duration_months}m</span>
-                <span className="text-[#c4ff00]">
+                <span className="font-bold text-[#c4ff00]">
                   Base: {formatCurrencyBrl(cohort.base_monthly_fee_cents)}
                 </span>
               </div>
 
               {cohort.startup_challenge_enabled && (
-                <div className="inline-flex items-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] uppercase text-primary">
-                  <Rocket className="size-3" />
+                <div className="inline-flex items-center gap-1.5 rounded border border-primary/45 bg-primary/12 px-2.5 py-1 font-mono text-xs uppercase text-primary">
+                  <Rocket className="size-3.5" />
                   Startup da turma habilitada
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex items-center justify-end gap-2.5 pt-2">
                 <Button
                   type="button"
-                  size="sm"
                   variant="outline"
                   onClick={() =>
                     setForm({
@@ -328,18 +328,17 @@ export default function AdminCohortsPage() {
                       ),
                     })
                   }
-                  className="border-secondary/40 bg-secondary/10 font-mono text-[11px] uppercase text-secondary"
+                  className="min-h-11 border-secondary/45 bg-secondary/12 px-4 font-mono text-xs font-bold uppercase text-secondary"
                 >
                   EDITAR
                 </Button>
                 <Button
                   type="button"
-                  size="sm"
                   variant="ghost"
                   onClick={() => handleDelete(cohort)}
-                  className="font-mono text-[11px] uppercase text-destructive hover:bg-destructive/15"
+                  className="min-h-11 px-4 font-mono text-xs font-bold uppercase text-red-300 hover:bg-destructive/15"
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-4" />
                   ARQUIVAR
                 </Button>
               </div>

@@ -34,6 +34,49 @@ export function isAllowedIframeUrl(rawUrl) {
   }
 }
 
+/**
+ * Converte links comuns de vídeo (YouTube, youtu.be, Vimeo, Loom) em URLs seguras de embed
+ * e valida o resultado contra a whitelist oficial. Retorna null se não for confiável.
+ */
+export function normalizeEmbedUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+
+    if (host === "youtu.be") {
+      const id = parsed.pathname.replace("/", "").trim();
+      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+
+    if (
+      (host === "youtube.com" || host === "www.youtube.com") &&
+      parsed.pathname === "/watch"
+    ) {
+      const id = parsed.searchParams.get("v");
+      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+
+    if (host === "vimeo.com" || host === "www.vimeo.com") {
+      const id = parsed.pathname.replace("/", "").trim();
+      return /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+    }
+
+    if (
+      (host === "loom.com" || host === "www.loom.com") &&
+      parsed.pathname.startsWith("/share/")
+    ) {
+      const id = parsed.pathname.replace("/share/", "").split("/")[0];
+      return id ? `https://www.loom.com/embed/${id}` : null;
+    }
+
+    return isAllowedIframeUrl(trimmed) ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
 let hooksRegistered = false;
 
 function ensureHooksRegistered() {
@@ -129,6 +172,7 @@ const ALLOWED_ATTR = [
   "data-cw-block",
   "data-cw-form-id",
   "data-cw-form-type",
+  "data-cw-form-payload",
   "data-cw-callout",
   "data-language",
 ];

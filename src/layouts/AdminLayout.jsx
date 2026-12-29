@@ -171,11 +171,11 @@ export default function AdminLayout() {
           <div className="ova-laser-line mb-2 opacity-55" aria-hidden="true" />
           <div className="flex items-center justify-between gap-2 px-2 py-1 group-data-[collapsible=icon]:justify-center">
             <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-              <p className="truncate font-mono text-xs text-foreground">
+              <p className="truncate font-mono text-sm text-foreground">
                 {user?.email}
               </p>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-amber-300">
-                admin_master
+              <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
+                Adm Master
               </p>
             </div>
             <Button

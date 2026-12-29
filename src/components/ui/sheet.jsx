@@ -65,9 +65,14 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
-            <Button variant="ghost" className="absolute top-3 right-3" size="icon-sm">
-              <XIcon />
-              <span className="sr-only">Close</span>
+            <Button
+              variant="outline"
+              className="absolute top-4 right-4 size-10 border-secondary/45 bg-black/50 text-foreground hover:border-secondary hover:bg-secondary/20"
+              size="icon"
+              aria-label="Fechar painel"
+            >
+              <XIcon className="size-5" />
+              <span className="sr-only">Fechar</span>
             </Button>
           </SheetPrimitive.Close>
         )}

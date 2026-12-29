@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
+import { getAccessStatusLabel } from "@/lib/domainLabels";
 import { authService } from "@/services/authService";
 
 export default function ProfilePage() {
@@ -87,11 +88,11 @@ export default function ProfilePage() {
               </span>
             </div>
             <div>
-              <span className="block font-mono uppercase tracking-widest text-muted-foreground">
-                Status de Acesso
+              <span className="block font-mono text-xs uppercase tracking-widest text-foreground/75">
+                Situação do Acesso
               </span>
-              <span className="font-mono text-sm uppercase text-[#c4ff00]">
-                {accessState?.status || "active"}
+              <span className="font-mono text-base font-bold text-[#c4ff00]">
+                {getAccessStatusLabel(accessState?.status)}
               </span>
             </div>
             <div>

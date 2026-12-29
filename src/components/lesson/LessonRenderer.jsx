@@ -1,15 +1,74 @@
 import { useEffect, useMemo, useRef } from "react";
 import PropTypes from "prop-types";
+import { InteractiveFormBlock } from "@/components/lesson/InteractiveFormBlock";
 import { sanitizeLessonHtml } from "@/lib/sanitizeHtml";
+
+function splitHtmlAndFormBlocks(safeHtml) {
+  if (!safeHtml || typeof window === "undefined") {
+    return [{ type: "html", content: safeHtml }];
+  }
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(safeHtml, "text/html");
+  const segments = [];
+  let htmlBuffer = "";
+
+  Array.from(doc.body.childNodes).forEach((node, idx) => {
+    if (
+      node.nodeType === Node.ELEMENT_NODE &&
+      node.getAttribute("data-cw-block") === "form"
+    ) {
+      if (htmlBuffer.trim()) {
+        segments.push({ type: "html", content: htmlBuffer, key: `h-${idx}` });
+        htmlBuffer = "";
+      }
+
+      const formType = node.getAttribute("data-cw-form-type") || "quiz";
+      const formId = node.getAttribute("data-cw-form-id") || `form-${idx}`;
+      const rawPayload = node.getAttribute("data-cw-form-payload") || "{}";
+      let payload = {};
+      try {
+        payload = JSON.parse(decodeURIComponent(rawPayload));
+      } catch {
+        payload = {};
+      }
+      segments.push({
+        type: "form",
+        key: `f-${formId}-${idx}`,
+        formId,
+        formType,
+        payload,
+      });
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      htmlBuffer += node.outerHTML;
+    } else if (node.textContent?.trim()) {
+      htmlBuffer += node.textContent;
+    }
+  });
+
+  if (htmlBuffer.trim()) {
+    segments.push({ type: "html", content: htmlBuffer, key: "h-end" });
+  }
+
+  return segments;
+}
 
 /**
  * Renderizador canônico de aulas padronizadas (.cw-lesson-prose).
- * Passa obrigatoriamente por DOMPurify + whitelist de iframes (RNF-013)
- * e injeta botões de cópia rápida nos blocos de código (<pre>).
+ * Passa obrigatoriamente por DOMPurify + whitelist de iframes (RNF-013),
+ * injeta botões de cópia rápida em blocos <pre> e monta blocos interativos de formulário.
  */
-export function LessonRenderer({ html, className = "" }) {
+export function LessonRenderer({
+  html,
+  className = "",
+  trackSlug,
+  moduleId,
+  lessonId,
+  previewOnly = false,
+}) {
   const containerRef = useRef(null);
   const safeHtml = useMemo(() => sanitizeLessonHtml(html), [html]);
+  const segments = useMemo(() => splitHtmlAndFormBlocks(safeHtml), [safeHtml]);
 
   useEffect(() => {
     const root = containerRef.current;
@@ -28,7 +87,8 @@ export function LessonRenderer({ html, className = "" }) {
       btn.setAttribute("aria-label", "Copiar bloco de código");
 
       const handleClick = async () => {
-        const codeText = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+        const codeText =
+          pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
         try {
           await navigator.clipboard.writeText(codeText.trim());
           btn.textContent = "COPIADO!";
@@ -54,16 +114,36 @@ export function LessonRenderer({ html, className = "" }) {
   }, [safeHtml]);
 
   return (
-    <div
-      ref={containerRef}
-      className={`cw-lesson-prose ${className}`.trim()}
-      // HTML sanitizado estritamente por DOMPurify + whitelist de iframes (RNF-013)
-      dangerouslySetInnerHTML={{ __html: safeHtml }}
-    />
+    <div ref={containerRef} className={`cw-lesson-prose ${className}`.trim()}>
+      {segments.map((seg) =>
+        seg.type === "form" ? (
+          <InteractiveFormBlock
+            key={seg.key}
+            formId={seg.formId}
+            formType={seg.formType}
+            payload={seg.payload}
+            trackSlug={trackSlug}
+            moduleId={moduleId}
+            lessonId={lessonId}
+            previewOnly={previewOnly}
+          />
+        ) : (
+          <div
+            key={seg.key}
+            // HTML sanitizado estritamente por DOMPurify + whitelist de iframes (RNF-013)
+            dangerouslySetInnerHTML={{ __html: seg.content }}
+          />
+        )
+      )}
+    </div>
   );
 }
 
 LessonRenderer.propTypes = {
   html: PropTypes.string.isRequired,
   className: PropTypes.string,
+  trackSlug: PropTypes.string,
+  moduleId: PropTypes.string,
+  lessonId: PropTypes.string,
+  previewOnly: PropTypes.bool,
 };

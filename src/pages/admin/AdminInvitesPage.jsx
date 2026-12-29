@@ -143,16 +143,16 @@ export default function AdminInvitesPage() {
             </div>
 
             <div className="grid gap-1.5">
-              <Label className="font-mono text-xs uppercase text-secondary">
-                papel_destino
+              <Label className="font-mono text-sm uppercase text-secondary">
+                perfil_destino
               </Label>
               <select
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
-                className="ova-input-hud h-10 rounded-md px-3 font-mono text-xs text-foreground"
+                className="ova-input-hud h-11 rounded-md px-3 text-sm text-foreground"
               >
-                <option value="student">Estudante (student)</option>
-                <option value="admin_master">Adm Master (admin_master)</option>
+                <option value="student">Estudante</option>
+                <option value="admin_master">Adm Master</option>
               </select>
             </div>
 
@@ -243,27 +243,25 @@ export default function AdminInvitesPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 {!inv.is_used && (
                   <Button
                     type="button"
-                    size="sm"
                     variant="outline"
                     onClick={() => handleCopy(inv.key)}
-                    className="border-secondary/40 bg-secondary/10 font-mono text-[11px] uppercase text-secondary"
+                    className="min-h-11 border-secondary/45 bg-secondary/12 px-4 font-mono text-xs font-bold uppercase text-secondary"
                   >
-                    <Copy className="size-3.5" />
+                    <Copy className="size-4" />
                     COPIAR
                   </Button>
                 )}
                 <Button
                   type="button"
-                  size="sm"
                   variant="ghost"
                   onClick={() => handleRevoke(inv.id)}
-                  className="font-mono text-[11px] uppercase text-destructive hover:bg-destructive/15"
+                  className="min-h-11 px-4 font-mono text-xs font-bold uppercase text-red-300 hover:bg-destructive/15"
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-4" />
                   REVOGAR
                 </Button>
               </div>

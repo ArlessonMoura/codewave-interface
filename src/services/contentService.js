@@ -3,16 +3,53 @@ import {
   TECHNOLOGIES,
 } from "@/data/technologies";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { readLocalStudioTree } from "@/services/studioService";
 
-function normalizeRemoteTrack(row) {
+function normalizeStudioLocalTrack(trk, includeDrafts) {
+  return {
+    dbId: trk.id,
+    slug: trk.slug,
+    name: trk.name,
+    block: trk.block,
+    extra: Boolean(trk.extra),
+    category: trk.category,
+    categoryLabel: trk.categoryLabel,
+    img: trk.img,
+    status: trk.status,
+    modules: (trk.modules ?? [])
+      .filter((m) => includeDrafts || m.status !== "draft")
+      .map((m) => {
+        const lessons = (m.lessons ?? []).filter(
+          (l) => includeDrafts || l.status !== "draft"
+        );
+        return {
+          id: m.slug || m.id,
+          dbId: m.id,
+          title: m.title,
+          meta: m.meta || undefined,
+          tag: m.tag || undefined,
+          desc: m.desc || undefined,
+          project: m.project || null,
+          topics: lessons.map((l) => l.title),
+          lessons,
+        };
+      }),
+  };
+}
+
+function normalizeRemoteTrack(row, includeDrafts) {
   const modules = Array.isArray(row.modules)
     ? [...row.modules]
-        .filter((mod) => !mod.deleted_at)
+        .filter((mod) => !mod.deleted_at && (includeDrafts || mod.status === "published"))
         .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
         .map((mod) => {
           const lessons = Array.isArray(mod.lessons)
             ? [...mod.lessons]
-                .filter((lesson) => !lesson.deleted_at)
+                .filter(
+                  (lesson) =>
+                    !lesson.deleted_at &&
+                    (includeDrafts || lesson.status === "published")
+                )
                 .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
             : [];
 
@@ -44,23 +81,32 @@ function normalizeRemoteTrack(row) {
   };
 }
 
+function getLocalFallbackTracks(includeDrafts) {
+  const studioTree = readLocalStudioTree();
+  if (studioTree) {
+    return studioTree
+      .filter((t) => includeDrafts || t.status !== "draft")
+      .map((t) => normalizeStudioLocalTrack(t, includeDrafts));
+  }
+  return TECHNOLOGIES;
+}
+
 /**
  * Serviço de catálogo e conteúdo (BR-024):
  * - Consulta `tracks`, `modules` e `lessons` no Supabase quando configurado e populado.
- * - Faz fallback transparente para o seed oficial (`src/data/technologies.js`)
- *   em PREVIEW_DEV ou quando as migrations 003 ainda não tiverem sido aplicadas.
+ * - Em modo local / PREVIEW_DEV, sincroniza instantaneamente com edições feitas no Studio VS Code!
  */
 export const contentService = {
   async fetchTracks({ includeDrafts = false } = {}) {
     if (!isSupabaseConfigured || !supabase) {
-      return { tracks: TECHNOLOGIES, source: "seed" };
+      return { tracks: getLocalFallbackTracks(includeDrafts), source: "local" };
     }
 
     try {
       let query = supabase
         .from("tracks")
         .select(
-          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
+          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_html, order_index, status, deleted_at))"
         )
         .is("deleted_at", null)
         .order("order_index", { ascending: true });
@@ -71,11 +117,15 @@ export const contentService = {
 
       const { data, error } = await query;
       if (error || !Array.isArray(data) || data.length === 0) {
-        return { tracks: TECHNOLOGIES, source: "seed" };
+        return {
+          tracks: getLocalFallbackTracks(includeDrafts),
+          source: "local",
+        };
       }
 
-      const normalized = data.map(normalizeRemoteTrack);
-      // Caso a tabela tracks já tenha seed sem modules populados ainda, mescla os módulos locais como fallback
+      const normalized = data.map((row) =>
+        normalizeRemoteTrack(row, includeDrafts)
+      );
       const enriched = normalized.map((track) => {
         if (track.modules.length > 0) return track;
         const localSeed = getTechnologyBySlug(track.slug);
@@ -84,21 +134,24 @@ export const contentService = {
 
       return { tracks: enriched, source: "supabase" };
     } catch {
-      return { tracks: TECHNOLOGIES, source: "seed" };
+      return { tracks: getLocalFallbackTracks(includeDrafts), source: "local" };
     }
   },
 
   async fetchTrackBySlug(slug, { includeDrafts = false } = {}) {
-    const localFallback = getTechnologyBySlug(slug);
+    const localTracks = getLocalFallbackTracks(includeDrafts);
+    const localFallback =
+      localTracks.find((t) => t.slug === slug) ?? getTechnologyBySlug(slug);
+
     if (!isSupabaseConfigured || !supabase) {
-      return { track: localFallback, source: "seed" };
+      return { track: localFallback, source: "local" };
     }
 
     try {
       let query = supabase
         .from("tracks")
         .select(
-          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
+          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_html, order_index, status, deleted_at))"
         )
         .eq("slug", slug)
         .is("deleted_at", null);
@@ -109,10 +162,10 @@ export const contentService = {
 
       const { data, error } = await query.maybeSingle();
       if (error || !data) {
-        return { track: localFallback, source: "seed" };
+        return { track: localFallback, source: "local" };
       }
 
-      const normalized = normalizeRemoteTrack(data);
+      const normalized = normalizeRemoteTrack(data, includeDrafts);
       if (normalized.modules.length === 0 && localFallback) {
         return {
           track: { ...normalized, modules: localFallback.modules },
@@ -121,7 +174,7 @@ export const contentService = {
       }
       return { track: normalized, source: "supabase" };
     } catch {
-      return { track: localFallback, source: "seed" };
+      return { track: localFallback, source: "local" };
     }
   },
 };

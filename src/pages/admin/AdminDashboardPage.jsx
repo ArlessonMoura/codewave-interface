@@ -70,9 +70,9 @@ export default function AdminDashboardPage() {
 
   const kpis = [
     {
-      label: "ALUNOS_ATIVOS",
+      label: "ALUNOS_CADASTRADOS",
       value: String(metrics.totalStudents).padStart(2, "0"),
-      sub: `${metrics.activeCount} regulares • ${metrics.graceCount} atraso • ${metrics.blockedCount} bloq. • ${metrics.alumniCount} alumni`,
+      sub: `${metrics.activeCount} ativos • ${metrics.graceCount} em atraso • ${metrics.blockedCount} bloqueados • ${metrics.alumniCount} concluintes`,
       icon: Users,
       tone: "text-secondary",
     },
@@ -86,9 +86,9 @@ export default function AdminDashboardPage() {
       tone: "text-primary",
     },
     {
-      label: "MRR_REALIZADO / PREVISTO",
+      label: "RECEITA_MENSAL",
       value: formatCurrencyBrl(metrics.realizedMrrCents),
-      sub: `Previsto: ${formatCurrencyBrl(metrics.expectedMrrCents)}`,
+      sub: `Previsão mensal: ${formatCurrencyBrl(metrics.expectedMrrCents)}`,
       icon: Banknote,
       tone: "text-[#c4ff00]",
     },
@@ -102,14 +102,14 @@ export default function AdminDashboardPage() {
     {
       label: "INADIMPLÊNCIA_ATUAL",
       value: formatCurrencyBrl(metrics.overdueAmountCents),
-      sub: `${metrics.graceCount + metrics.blockedCount} aluno(s) pendentes`,
+      sub: `${metrics.graceCount + metrics.blockedCount} aluno(s) com pendência`,
       icon: AlertTriangle,
       tone: "text-destructive",
     },
     {
-      label: "FUNIL_MÓDULO_ESPECIAL",
+      label: "INTERESSADOS_MÓDULO_EXTRA",
       value: String(metrics.specialFunnel.length).padStart(2, "0"),
-      sub: "Elegíveis (100%) ou >= 80% do curso principal",
+      sub: "Concluintes ou com 80%+ do curso principal",
       icon: Sparkles,
       tone: "text-amber-300",
     },
@@ -162,17 +162,17 @@ export default function AdminDashboardPage() {
               key={kpi.label}
               className="ova-glass-panel ova-hud-frame overflow-hidden rounded-xl p-0"
             >
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pt-4 pb-2">
-                <CardDescription className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pt-5 pb-2">
+                <CardDescription className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-foreground/80">
                   {kpi.label}
                 </CardDescription>
-                <Icon className={`size-4 ${kpi.tone}`} />
+                <Icon className={`size-5 ${kpi.tone}`} />
               </CardHeader>
-              <CardContent className="px-5 pb-4">
-                <div className={`font-mono text-2xl font-bold ${kpi.tone}`}>
+              <CardContent className="px-5 pb-5">
+                <div className={`font-mono text-3xl font-bold ${kpi.tone}`}>
                   {kpi.value}
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">{kpi.sub}</p>
+                <p className="mt-1.5 text-sm text-foreground/80">{kpi.sub}</p>
               </CardContent>
             </Card>
           );
@@ -185,11 +185,11 @@ export default function AdminDashboardPage() {
         <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0 xl:col-span-7">
           <div className="ova-hazard-strip" aria-hidden="true" />
           <CardHeader className="px-6 pt-5 pb-3">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-secondary">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-secondary">
               <TrendingUp className="size-4" />
-              MRR_PREVISTO_VS_REALIZADO (R$)
+              RECEITA_PREVISTA_VS_RECEBIDA (R$)
             </div>
-            <CardTitle className="font-mono text-xl tracking-wider">
+            <CardTitle className="font-mono text-2xl tracking-wider">
               RENDIMENTO_POR_TURMA
             </CardTitle>
           </CardHeader>
@@ -237,10 +237,10 @@ export default function AdminDashboardPage() {
           <div className="ova-hazard-strip" aria-hidden="true" />
           <CardHeader className="flex flex-row items-center justify-between px-6 pt-5 pb-3">
             <div>
-              <div className="font-mono text-xs uppercase tracking-[0.2em] text-amber-300">
-                ACTION_QUEUE // PRIORIDADES
+              <div className="font-mono text-xs uppercase tracking-[0.18em] text-amber-300">
+                FILA_DE_ATENÇÃO // PRIORIDADES
               </div>
-              <CardTitle className="font-mono text-xl tracking-wider">
+              <CardTitle className="font-mono text-2xl tracking-wider">
                 CENTRAL_DE_PENDÊNCIAS
               </CardTitle>
             </div>
@@ -272,17 +272,17 @@ export default function AdminDashboardPage() {
                     to={`/admin/alunos?aluno=${item.studentId}`}
                     className="group flex items-start justify-between gap-3 rounded-xl border border-secondary/25 bg-black/30 p-3.5 transition-all hover:border-secondary/65 hover:bg-secondary/10"
                   >
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <Badge
                         variant="outline"
-                        className={`font-mono text-[10px] uppercase tracking-[0.16em] ${badgeClass}`}
+                        className={`font-mono text-xs uppercase tracking-[0.12em] ${badgeClass}`}
                       >
                         {item.category}
                       </Badge>
-                      <p className="text-sm font-medium text-foreground">
+                      <p className="text-base font-semibold text-foreground">
                         {item.title}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-foreground/80">
                         {item.detail}
                       </p>
                     </div>

@@ -8,6 +8,22 @@
 
 ---
 
+## 2026-12-28 — Acessibilidade para Baixa Visão, Console Lateral >=50%/100% e Limpeza de Estrangeirismos
+
+### Contexto
+Ajuste de UX e acessibilidade solicitado pelo usuário: remover estrangeirismos técnicos desnecessários na interface (`Override`, `blocked_overdue`, `grace_period`, `Action Queue`, `Soft/Hard Delete`, `alumni`, `MRR` isolado), preservando apenas o estilismo cyberpunk/katakana e termos consagrados; ampliar a largura da barra lateral direita de gerenciamento em `/admin/alunos` para `100%` no celular retrato e `>= 50%` em telas amplas/PC; e aumentar tamanhos de fonte, contraste e alvos de clique para acessibilidade de pessoas com pouca visão.
+
+### Alterações
+- Criado `src/lib/domainLabels.js` centralizando todos os rótulos humanos em `pt-BR` para situações de acesso, responsáveis legais, turmas e ações de auditoria.
+- `src/components/ui/sheet.jsx`: botão de fechar ampliado (`size-10`) com `aria-label="Fechar painel"` e alto contraste.
+- `src/pages/admin/AdminStudentsPage.jsx`: painel lateral ajustado para `data-[side=right]:w-full` (`100%` no celular) e `data-[side=right]:md:w-[70vw] lg:w-[55vw] xl:w-[50vw]` (`>= 50%` em PC/telas amplas, sobrescrevendo `sm:max-w-sm`), além de tipografia ampliada (`text-base`/`text-lg`), botões/inputs `min-h-12`–`h-13` e contraste elevado em toda a lista e nas 4 abas do console.
+- Aplicada a mesma limpeza de termos em `pt-BR` e ampliação de legibilidade em `AdminDashboardPage.jsx`, `AdminCohortsPage.jsx`, `AdminInvitesPage.jsx`, `AdminLayout.jsx` e `ProfilePage.jsx`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados sem erros ou warnings.
+
+---
+
 ## 2026-12-28 — Conclusão da Fase 08 (`TASK-025` a `TASK-028`): Painel Executivo e Governança Soberana do Adm Master
 
 ### Contexto
