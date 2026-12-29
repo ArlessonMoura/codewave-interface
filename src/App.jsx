@@ -30,9 +30,7 @@ const AdminStudentsPage = lazy(
 );
 const AdminCohortsPage = lazy(() => import("@/pages/admin/AdminCohortsPage"));
 const AdminInvitesPage = lazy(() => import("@/pages/admin/AdminInvitesPage"));
-const AdminStudioPlaceholder = lazy(
-  () => import("@/pages/admin/AdminStudioPlaceholder")
-);
+const AdminStudioPage = lazy(() => import("@/pages/admin/AdminStudioPage"));
 
 function RootRedirect() {
   const { isAuthenticated, loading, defaultAuthenticatedPath } = useAuth();
@@ -111,7 +109,7 @@ function App() {
             <Route path="alunos" element={<AdminStudentsPage />} />
             <Route path="turmas" element={<AdminCohortsPage />} />
             <Route path="convites" element={<AdminInvitesPage />} />
-            <Route path="studio" element={<AdminStudioPlaceholder />} />
+            <Route path="studio" element={<AdminStudioPage />} />
           </Route>
         </Route>
       </Route>

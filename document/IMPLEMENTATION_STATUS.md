@@ -8,18 +8,18 @@
 
 ## 1. Estado Geral
 
-**Fase 08 (Caminho 2 — Painel Executivo e Governança Soberana do Adm Master: `TASK-025`, `TASK-026`, `TASK-027`, `TASK-028`) concluída em código — `lint`, `build` e code-splitting lazy 100% aprovados.**
+**Todas as Fases funcionais da v2.0 (Fases 01 a 04 e Fases 06 a 09 — `TASK-001` a `TASK-016` e `TASK-019` a `TASK-032`) estão concluídas em código — `lint`, `build` e chunks lazy 100% aprovados!**
 
-Todo o painel do Adm Master está operacional (em Supabase real e em `PREVIEW_ADM_MASTER [DEV]`): `AdminLayout` lazy com alternância *"Ver como Estudante"*, BI Executivo (`/admin` com `recharts`, MRR previsto vs. realizado, descontos manuais, desempenho por turma, risco de evasão, funil Especial e Central de Pendências), gestão soberana (`/admin/alunos` com alteração de qualquer estado, validação de responsável de menores, desconto 100% manual com alertas de indicação, soft/hard delete com confirmação digitada e auditoria), turmas (`/admin/turmas`) e emissor de convites em lote (`/admin/convites`).
+A plataforma completa está operacional nos dois caminhos pós-login (**Estudante** e **Adm Master**) incluindo o **Studio de Conteúdo estilo VS Code (`/admin/studio`)** em 3 painéis (Explorer CRUD, Editor Rich-Text Tiptap com todos os presets + imagens Storage + whitelist de iframes + Forms interativos e Live Preview PC/Celular/HTML sincronizado com a visão do estudante). Restam apenas a **Fase 05** (`TASK-017` suíte Vitest + RTL e `TASK-018` auditoria final/code-splitting do chunk base/`README.md`) e a aplicação remota das migrations `001`..`003` + Edge Function no projeto Supabase.
 
 ---
 
 ## 2. Progresso
 
-- **Fase atual:** `09 / 09 — Studio de Conteúdo estilo VS Code (/admin/studio)` *(Pronta para iniciar)*
-- **Etapa atual:** `09.01 — IDE 3 Painéis (Explorer + Editor Rich-Text + Live Preview)`
-- **Últimas entregas concluídas em código (Fase 08):** `TASK-025`, `TASK-026`, `TASK-027`, `TASK-028` (lint + build + chunks lazy verificados)
-- **Próxima tarefa prioritária:** **`TASK-029` a `TASK-032`** — Studio estilo VS Code (`/admin/studio` lazy-loaded): Explorer hierárquico CRUD (`Bloco → Tecnologia → Módulo → Aula`), Editor intuitivo Tiptap com todos os presets + Storage + whitelist de iframes, presets interativos de Forms (Quiz, Checklist, Entrega de Projeto) e Live Preview Desktop/Mobile + publicação atômica
+- **Fase atual:** `05 / 09 — Qualidade, Testes Automatizados e Preparação para Deploy Final` *(Pronta para iniciar)*
+- **Etapa atual:** `05.01 — Suíte Vitest + React Testing Library (TEST-001..TEST-030) e Auditoria Final`
+- **Últimas entregas concluídas em código (Fase 09):** `TASK-029`, `TASK-030`, `TASK-031`, `TASK-032` (Studio VS Code 100% lazy-loaded, lint + build verificados)
+- **Próxima tarefa prioritária:** **`TASK-017`** (Vitest + React Testing Library cobrindo ambos os caminhos, guards, menor `< 18`, régua 10 dias, desconto manual, `DOMPurify`/whitelist e Studio) seguida de **`TASK-018`** (otimização de chunks `< 500 kB`, `npm audit`, `README.md` e validação E2E com Supabase remoto)
 
 ---
 
@@ -53,11 +53,11 @@ Todo o painel do Adm Master está operacional (em Supabase real e em `PREVIEW_AD
 | `TASK-026` | Dashboard Executivo & BI do Adm Master (`/admin`) | `IMPLEMENTADA` | `recharts` em chunk lazy, KPIs completos, MRR, desempenho por turma, risco de evasão, funil Especial e Central de Pendências |
 | `TASK-027` | Gestão soberana `/admin/alunos` (overrides, descontos manuais, responsáveis, soft/hard delete + auditoria) | `IMPLEMENTADA` | Drawer 4 abas (Estados, Desconto Manual, Cadastro/Menor, Auditoria + Soft/Hard Delete com confirmação digitada) |
 | `TASK-028` | Gestão de Turmas (`/admin/turmas`) e Convites em lote (`/admin/convites`) | `IMPLEMENTADA` | CRUD turmas (`cohorts`) + gerador seguro em lote (1–30 chaves de 10 chars UPPER) com cópia rápida |
-| `TASK-029` | Studio VS Code (`/admin/studio` — lazy) + Explorer hierárquico CRUD | `PENDENTE` | **Próxima tarefa prioritária** |
-| `TASK-030` | Editor Rich-Text Intuitivo (Tiptap + presets + Storage + whitelist iframes) | `PENDENTE` | Depende de `TASK-024`, `TASK-029` |
-| `TASK-031` | Presets de Forms/Blocos Interativos (Quiz, Checklist, Entrega de projeto) | `PENDENTE` | Depende de `TASK-024`, `TASK-030` |
-| `TASK-032` | Live Preview Desktop/Mobile + inspeção HTML + publicação atômica | `PENDENTE` | Depende de `TASK-030`, `TASK-031` |
-| `TASK-017` | Suíte Vitest + React Testing Library (`TEST-001`..`TEST-030`) | `PENDENTE` | Pode rodar incrementalmente após Fase 06 |
+| `TASK-029` | Studio VS Code (`/admin/studio` — lazy) + Explorer hierárquico CRUD | `IMPLEMENTADA` | `studioService.js`, `AdminStudioPage.jsx` e `StudioExplorer.jsx` em chunk lazy exclusivo |
+| `TASK-030` | Editor Rich-Text Intuitivo (Tiptap + presets + Storage + whitelist iframes) | `IMPLEMENTADA` | `RichLessonEditor.jsx` com todos os presets em pt-BR, upload `lesson-media` e conversão/whitelist YouTube/Vimeo/Loom/CodePen/StackBlitz/Figma |
+| `TASK-031` | Presets de Forms/Blocos Interativos (Quiz, Checklist, Entrega de projeto) | `IMPLEMENTADA` | `InteractiveFormBlock.jsx` integrado ao `LessonRenderer.jsx` com persistência em `lesson_form_responses` e `project_submissions` |
+| `TASK-032` | Live Preview Desktop/Mobile + inspeção HTML + publicação atômica | `IMPLEMENTADA` | `LessonLivePreview.jsx` (PC, Celular 390px, HTML sanitizado), `Ctrl+S`, rascunho/publicação refletindo imediatamente na visão do estudante |
+| `TASK-017` | Suíte Vitest + React Testing Library (`TEST-001`..`TEST-030`) | `PENDENTE` | **Próxima tarefa prioritária** |
 | `TASK-018` | Auditoria final (chunks `< 500 kB`, acessibilidade, `npm audit`, `README.md`, deploy) | `PENDENTE` | Depende de `TASK-017` e Fases 06–09 |
 
 ---
@@ -94,11 +94,8 @@ Todo o painel do Adm Master está operacional (em Supabase real e em `PREVIEW_AD
 ## 7. HANDOFF — Ponto de Retomada
 
 ### Próxima ação recomendada
-Iniciar a **Fase 09 (Studio de Conteúdo estilo VS Code em `/admin/studio`, 100% lazy-loaded)**:
-1. **`TASK-029`:** criar `src/services/studioService.js`, `AdminStudioPage.jsx` (substituindo `AdminStudioPlaceholder.jsx`) e `StudioExplorer.jsx` (árvore CRUD `Bloco → Tecnologia → Módulo → Aula` com ordenação e `draft`/`published`).
-2. **`TASK-030`:** instalar Tiptap (`@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-underline`, `@tiptap/extension-link`, `@tiptap/extension-image`) e construir `RichLessonEditor.jsx` + `StudioToolbar.jsx` com todos os presets solicitados (Título, Subtítulo, Parágrafo, Negrito, Sublinhado, Listas, Links, Botões CTA, Imagens via Storage, Vídeos/Iframes whitelisted, Bloco de Código e Callouts).
-3. **`TASK-031`:** blocos interativos/forms padronizados (Quiz de fixação, Checklist prático, Entrega de projeto `project_submissions`) no editor e no `LessonRenderer`.
-4. **`TASK-032`:** painel `LessonLivePreview.jsx` (split-view Desktop/Mobile em tempo real + aba HTML compilado + publicação atômica).
+1. **`TASK-017` (Suíte de Testes Offline):** instalar `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event` e `jsdom`; implementar os testes `TEST-001` a `TEST-030` validando ambos os caminhos, guards, menor `< 18`, régua 10 dias, desconto manual, `DOMPurify` + whitelist de iframes e Studio.
+2. **`TASK-018` (Auditoria Final e Produção):** quebrar o chunk base (`> 500 kB`) via `codeSplitting` no Vite 8, revisar `npm audit`, reescrever `README.md` com instruções reais da v2.0 e aplicar as migrations `001`..`003` + Edge Function `admin-delete-user` no projeto Supabase remoto.
 
 ### Antes de continuar
 1. Ler [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md), [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) (v2.0) e [ARCHITECTURE.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/ARCHITECTURE.md) (v2.0).

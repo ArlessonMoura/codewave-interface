@@ -8,6 +8,23 @@
 
 ---
 
+## 2026-12-28 — Conclusão da Fase 09 (`TASK-029` a `TASK-032`): Studio de Conteúdo estilo VS Code (`/admin/studio`)
+
+### Contexto
+Implementação completa da IDE visual estilo VS Code para autoria padronizada de tecnologias, módulos, tópicos e aulas sincronizadas com o banco de dados (e refletidas em tempo real na visão do estudante mesmo em `PREVIEW_DEV`).
+
+### Alterações
+- Instalado ecossistema Tiptap (`@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `underline`, `link`, `image`, `task-list`, `task-item`), isolado 100% no chunk lazy de `/admin/studio`.
+- **`TASK-029`:** criados `src/services/studioService.js` (CRUD completo de trilhas, módulos, aulas e upload no bucket `lesson-media`, com fallback sincronizado com `contentService.js`) e `src/components/studio/StudioExplorer.jsx` (árvore `Bloco → Tecnologia → Módulo → Aula` com criação inline e badges de status).
+- **`TASK-030`:** criado `src/components/studio/RichLessonEditor.jsx` com toolbar intuitiva em `pt-BR` (Título, Seção, Subtítulo, Texto, Negrito, Sublinhado, Itálico, Listas, Checklist, Código, Citação, Caixas Dica/Atenção/Projeto, Links, Botões CTA, Imagens via Storage/URL e Vídeos/Iframes com conversão automática YouTube/Vimeo/Loom + validação `normalizeEmbedUrl` na whitelist `RNF-013`).
+- **`TASK-031`:** criado `src/components/lesson/InteractiveFormBlock.jsx` e integrado ao `LessonRenderer.jsx` (Quiz de fixação, Checklist prático e Entrega de Projeto salvos em `lesson_form_responses` / `project_submissions`).
+- **`TASK-032`:** criados `src/components/studio/LessonLivePreview.jsx` (prévia ao vivo PC, Celular 390px e HTML sanitizado) e `src/pages/admin/AdminStudioPage.jsx` com atalho `Ctrl+S`, rascunho/publicação atômica e barra de status VS Code; removido `AdminStudioPlaceholder.jsx`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados; `AdminStudioPage` gerado em chunk lazy independente (estudantes não baixam o editor Tiptap).
+
+---
+
 ## 2026-12-28 — Acessibilidade para Baixa Visão, Console Lateral >=50%/100% e Limpeza de Estrangeirismos
 
 ### Contexto

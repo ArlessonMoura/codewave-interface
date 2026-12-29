@@ -330,7 +330,7 @@
 ### Etapa 09.01 — IDE 3 Painéis e Explorer Hierárquico
 
 #### TASK-029 — Shell estilo VS Code (Lazy-Loaded) e Explorer CRUD (`Bloco → Tecnologia → Módulo → Aula`)
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados em chunk lazy exclusivo; aguardando `TEST-027` em `TASK-017`)*
 - **Objetivo:** Construir a estrutura visual e funcional da IDE de autoria em 3 painéis (Explorer, Editor, Preview) permitindo manipular toda a árvore curricular sincronizada com o banco.
 - **Descrição do escopo:** Criar `src/services/studioService.js`, `src/pages/admin/AdminStudioPage.jsx` (lazy-loaded) e `src/components/studio/StudioExplorer.jsx` com Activity Bar, árvore colapsável `Bloco → Tecnologia → Módulo → Aula`, ações rápidas (`+ Nova Tecnologia`, `+ Novo Módulo`, `+ Nova Aula`, upload/seleção de ícone SVG, reordenação, duplicação, toggle `draft`/`published` e exclusão com confirmação).
 - **Requisitos relacionados:** `RF-024`, `RNF-008`, `RNF-014`, `RNF-015`.
@@ -346,7 +346,7 @@
 ### Etapa 09.02 — Editor Intuitivo, Presets Interativos e Live Preview
 
 #### TASK-030 — Editor Rich-Text Intuitivo (Tiptap) com Presets de Marcação, Mídia Storage e Whitelist de Iframes
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados com todos os presets + Storage + whitelist iframes; aguardando `TEST-027`/`TEST-028` em `TASK-017`)*
 - **Objetivo:** Permitir que um usuário comum digite, cole e componha aulas ricas visualmente enquanto o sistema gera HTML semântico padronizado e seguro por baixo dos panos.
 - **Descrição do escopo:** Instalar dependências Tiptap + `lowlight`; criar `src/components/studio/RichLessonEditor.jsx` e `StudioToolbar.jsx` com botões intuitivos para: **Título (H1/H2)**, **Subtítulo (H3)**, **Parágrafo**, **Negrito**, **Sublinhado**, **Listas (ordenada, marcadores, checklist)**, **Links**, **Botões CTA estilizados**, **Imagens** (upload direto para bucket `lesson-media` no Supabase Storage ou URL), **Vídeos / Iframes** (modal guiado que aceita URL YouTube/Vimeo/Loom/CodePen/StackBlitz e valida contra whitelist), **Blocos de Código com syntax highlight** e **Callouts** (*Dica*, *Atenção*, *Desafio*).
 - **Requisitos relacionados:** `RF-024`, `RNF-007`, `RNF-013`, `RNF-014`.
@@ -360,7 +360,7 @@
 - **Resultado esperado:** Experiência de edição simples como editor visual moderno, com saída HTML/CSS 100% padronizada.
 
 #### TASK-031 — Presets de Forms e Blocos Interativos Padronizados nas Aulas
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados com Quiz, Checklist e Entrega de Projeto integrados ao LessonRenderer; aguardando `TEST-023`/`TEST-028` em `TASK-017`)*
 - **Objetivo:** Transformar o preset de `forms` do Studio em blocos interativos funcionais conectados ao banco de dados (em vez de `<form>` HTML estático sem destino).
 - **Descrição do escopo:** Criar extensão customizada no editor Tiptap + renderizador em `src/components/lesson/InteractiveFormBlock.jsx` oferecendo 3 presets configuráveis: (1) **Quiz de fixação** (múltipla escolha com correção imediata), (2) **Checklist prático de etapa** e (3) **Formulário de Entrega de Projeto** (URL do repositório GitHub + URL de deploy salvos em `project_submissions`); respostas de quiz/checklist salvas em `lesson_form_responses`.
 - **Requisitos relacionados:** `RF-020`, `RF-024`, `RNF-013`.
@@ -374,7 +374,7 @@
 - **Resultado esperado:** Formulários padronizados realmente úteis para fixação e entrega de projetos.
 
 #### TASK-032 — Painel Live Preview (Desktop/Mobile), Inspeção HTML e Publicação Atômica
-- **Status:** `PENDENTE`
+- **Status:** `IMPLEMENTADA` *(Lint/build aprovados com prévia PC/Celular/HTML e atalho Ctrl+S; aguardando `TEST-027`/`TEST-028` em `TASK-017`)*
 - **Objetivo:** Completar o 3º painel do Studio VS Code exibindo em tempo real exatamente o material que o estudante verá, com inspeção opcional de HTML e fluxo seguro de rascunho vs. publicação.
 - **Descrição do escopo:** Criar `src/components/studio/LessonLivePreview.jsx` reutilizando `LessonRenderer` (`.cw-lesson-prose`), alternância de viewport `Desktop / Mobile`, aba opcional `HTML Compilado` (somente leitura para conferência técnica), indicador de autosave/dirty state e botões `SALVAR_RASCUNHO` e `PUBLICAR_AULA`.
 - **Requisitos relacionados:** `RF-024`, `RNF-008`, `RNF-013`.

@@ -26,7 +26,7 @@ function splitHtmlAndFormBlocks(safeHtml) {
       const formType = node.getAttribute("data-cw-form-type") || "quiz";
       const formId = node.getAttribute("data-cw-form-id") || `form-${idx}`;
       const rawPayload = node.getAttribute("data-cw-form-payload") || "{}";
-      let payload = {};
+      let payload;
       try {
         payload = JSON.parse(decodeURIComponent(rawPayload));
       } catch {

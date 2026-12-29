@@ -14,7 +14,7 @@ function saveLocalResponse(key, value) {
   try {
     const raw = window.localStorage.getItem(FORM_RESPONSE_STORAGE);
     const current = raw ? JSON.parse(raw) : {};
-    current[key] = value;
+    current[key] = { ...value, updatedAt: new Date().toISOString() };
     window.localStorage.setItem(FORM_RESPONSE_STORAGE, JSON.stringify(current));
   } catch {
     // ignora indisponibilidade de localStorage
@@ -51,7 +51,7 @@ export function InteractiveFormBlock({
       return;
     }
 
-    saveLocalResponse(formId, { answersJson, score, updatedAt: Date.now() });
+    saveLocalResponse(formId, { answersJson, score });
 
     if (
       !isDevPreview &&

@@ -266,7 +266,12 @@ export default function LessonPage() {
       <div className="ova-laser-line opacity-80" aria-hidden="true" />
 
       <CardContent className="space-y-8 p-6">
-        <LessonRenderer html={renderedHtml} />
+        <LessonRenderer
+          html={renderedHtml}
+          trackSlug={tech.slug}
+          moduleId={currentLesson.moduleCode}
+          lessonId={currentLesson.lessonId}
+        />
 
         {/* Rodapé de Conclusão e Navegação entre Aulas */}
         <div className="flex flex-col gap-3 border-t border-secondary/25 pt-6 sm:flex-row sm:items-center sm:justify-between">
