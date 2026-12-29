@@ -1,16 +1,27 @@
+import { DEFAULT_TRACK_BLOCKS } from "@/lib/blockIcons";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
-import { readLocalStudioTree } from "@/services/studioService";
+import {
+  readLocalStudioBlocks,
+  readLocalStudioTree,
+} from "@/services/studioService";
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos (SWR leve protegendo Egress Free)
 
 const tracksCache = new Map();
 const trackDetailCache = new Map();
 const lessonHtmlCache = new Map();
+const blocksCache = new Map();
+
+export const CATALOG_UPDATED_EVENT = "codewave:catalog-updated";
 
 export function invalidateContentCache() {
   tracksCache.clear();
   trackDetailCache.clear();
   lessonHtmlCache.clear();
+  blocksCache.clear();
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(CATALOG_UPDATED_EVENT));
+  }
 }
 
 function getFresh(cache, key) {
@@ -27,11 +38,25 @@ function setFresh(cache, key, value) {
   cache.set(key, { value, ts: Date.now() });
 }
 
+function normalizeBlock(row) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    label: row.label || row.name,
+    icon_name: row.icon_name || "layers",
+    icon_url: row.icon_url || "",
+    is_extra: Boolean(row.is_extra),
+    order_index: row.order_index ?? 0,
+  };
+}
+
 function normalizeStudioLocalTrack(trk, includeDrafts) {
   return {
     dbId: trk.id,
     slug: trk.slug,
     name: trk.name,
+    blockId: trk.blockId || null,
     block: trk.block,
     extra: Boolean(trk.extra),
     category: trk.category,
@@ -96,6 +121,7 @@ function normalizeRemoteTrack(row, includeDrafts) {
     dbId: row.id,
     slug: row.slug,
     name: row.name,
+    blockId: row.block_id || null,
     block: row.block,
     extra: Boolean(row.is_extra),
     category: row.category,
@@ -120,11 +146,48 @@ async function getLocalFallbackTracks(includeDrafts) {
 
 /**
  * Serviço de catálogo e conteúdo (BR-024 / P0 Egress Optimization):
- * - Em produção/Supabase real, lê 100% do banco sem baixar `content_html` na listagem.
+ * - Em produção/Supabase real, lê 100% do banco (blocos + trilhas) sem baixar `content_html` na listagem.
  * - `content_html` é carregado sob demanda apenas na aula aberta (`fetchLessonContent`).
  * - Cache em memória (TTL 5 min) invalidado automaticamente ao salvar no Studio.
  */
 export const contentService = {
+  getCachedBlocks() {
+    const remote = getFresh(blocksCache, "blocks");
+    if (remote) return remote;
+    return readLocalStudioBlocks() ?? DEFAULT_TRACK_BLOCKS;
+  },
+
+  async fetchBlocks({ isDevPreview = false, force = false } = {}) {
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const localBlocks = (readLocalStudioBlocks() ?? DEFAULT_TRACK_BLOCKS)
+        .map(normalizeBlock)
+        .sort((a, b) => a.order_index - b.order_index);
+      setFresh(blocksCache, "blocks", localBlocks);
+      return { blocks: localBlocks, source: "local" };
+    }
+
+    if (!force) {
+      const cached = getFresh(blocksCache, "blocks");
+      if (cached) return { blocks: cached, source: "supabase" };
+    }
+
+    const { data, error } = await supabase
+      .from("track_blocks")
+      .select(
+        "id, slug, name, label, icon_name, icon_url, is_extra, order_index"
+      )
+      .is("deleted_at", null)
+      .order("order_index", { ascending: true });
+
+    if (error) {
+      throw error;
+    }
+
+    const normalized = (data ?? []).map(normalizeBlock);
+    setFresh(blocksCache, "blocks", normalized);
+    return { blocks: normalized, source: "supabase" };
+  },
+
   getCachedTrackMeta(slug) {
     if (!slug) return null;
     for (const entry of tracksCache.values()) {
@@ -158,7 +221,7 @@ export const contentService = {
     let query = supabase
       .from("tracks")
       .select(
-        "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
+        "id, slug, name, block_id, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
       )
       .is("deleted_at", null)
       .order("order_index", { ascending: true });
@@ -199,7 +262,7 @@ export const contentService = {
     let query = supabase
       .from("tracks")
       .select(
-        "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
+        "id, slug, name, block_id, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
       )
       .eq("slug", slug)
       .is("deleted_at", null);

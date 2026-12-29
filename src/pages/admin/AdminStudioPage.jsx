@@ -19,6 +19,7 @@ import { studioService } from "@/services/studioService";
 export default function AdminStudioPage() {
   const { isDevPreview } = useAuth();
   const [tree, setTree] = useState([]);
+  const [blocks, setBlocks] = useState([]);
   const [source, setSource] = useState("local");
   const [selected, setSelected] = useState(null);
 
@@ -79,22 +80,25 @@ export default function AdminStudioPage() {
 
   useEffect(() => {
     let active = true;
-    studioService.loadTree({ isDevPreview }).then(({ tree: loaded, source: src }) => {
-      if (!active) return;
-      setTree(loaded);
-      setSource(src);
+    studioService
+      .loadTree({ isDevPreview })
+      .then(({ tree: loaded, blocks: loadedBlocks, source: src }) => {
+        if (!active) return;
+        setTree(loaded);
+        setBlocks(Array.isArray(loadedBlocks) ? loadedBlocks : []);
+        setSource(src);
 
-      const firstTrack = loaded[0];
-      const firstMod = firstTrack?.modules?.[0];
-      const firstLesson = firstMod?.lessons?.[0];
-      if (firstTrack && firstMod && firstLesson) {
-        openLessonContent({
-          track: firstTrack,
-          module: firstMod,
-          lesson: firstLesson,
-        });
-      }
-    });
+        const firstTrack = loaded[0];
+        const firstMod = firstTrack?.modules?.[0];
+        const firstLesson = firstMod?.lessons?.[0];
+        if (firstTrack && firstMod && firstLesson) {
+          openLessonContent({
+            track: firstTrack,
+            module: firstMod,
+            lesson: firstLesson,
+          });
+        }
+      });
     return () => {
       active = false;
     };
@@ -168,10 +172,74 @@ export default function AdminStudioPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handlePersist, selected]);
 
+  async function handleCreateBlock(payload) {
+    try {
+      const { blocks: nextBlocks, created } = await studioService.createBlock(
+        blocks,
+        payload,
+        { isDevPreview }
+      );
+      setBlocks(nextBlocks);
+      toast.success(`BLOCO_${created.name.toUpperCase()}_CRIADO`);
+      return created;
+    } catch {
+      toast.error("ERRO_AO_CRIAR_BLOCO");
+      return null;
+    }
+  }
+
+  async function handleUpdateBlock(blockId, payload) {
+    try {
+      const { blocks: nextBlocks, tree: nextTree } =
+        await studioService.updateBlock(blocks, tree, blockId, payload, {
+          isDevPreview,
+        });
+      setBlocks(nextBlocks);
+      setTree(nextTree);
+      toast.success("BLOCO_ATUALIZADO");
+    } catch {
+      toast.error("ERRO_AO_ATUALIZAR_BLOCO");
+    }
+  }
+
+  async function handleReorderBlock(blockId, direction) {
+    try {
+      const nextBlocks = await studioService.reorderBlock(
+        blocks,
+        blockId,
+        direction,
+        { isDevPreview }
+      );
+      setBlocks(nextBlocks);
+      toast.success("ORDEM_DOS_BLOCOS_ATUALIZADA");
+    } catch {
+      toast.error("ERRO_AO_REORDENAR_BLOCOS");
+    }
+  }
+
+  async function handleDeleteBlock(blockId) {
+    try {
+      const nextBlocks = await studioService.deleteBlock(
+        blocks,
+        tree,
+        blockId,
+        { isDevPreview }
+      );
+      setBlocks(nextBlocks);
+      toast.success("BLOCO_ARQUIVADO");
+    } catch (err) {
+      toast.error(
+        err?.message === "BLOCO_COM_TRILHAS"
+          ? "MOVA_OU_ARQUIVE_AS_TRILHAS_DO_BLOCO_ANTES"
+          : "ERRO_AO_ARQUIVAR_BLOCO"
+      );
+    }
+  }
+
   async function handleCreateTrack(payload) {
     const { tree: nextTree, created } = await studioService.createTrack(
       tree,
-      payload,
+      { ...payload, blocks },
       { isDevPreview }
     );
     setTree(nextTree);
@@ -180,9 +248,14 @@ export default function AdminStudioPage() {
   }
 
   async function handleUpdateTrack(trackId, payload) {
-    const nextTree = await studioService.updateTrack(tree, trackId, payload, {
-      isDevPreview,
-    });
+    const nextTree = await studioService.updateTrack(
+      tree,
+      trackId,
+      { ...payload, blocks },
+      {
+        isDevPreview,
+      }
+    );
     setTree(nextTree);
     toast.success("CARD_DA_TRILHA_ATUALIZADO");
   }
@@ -340,13 +413,27 @@ export default function AdminStudioPage() {
           <div className="max-h-[70vh] overflow-hidden lg:col-span-3 lg:max-h-none">
             <StudioExplorer
               tree={tree}
+              blocks={blocks}
               selectedLessonId={selected?.lesson?.id}
               onSelectLesson={handleSelectLesson}
+              onCreateBlock={handleCreateBlock}
+              onUpdateBlock={handleUpdateBlock}
+              onReorderBlock={handleReorderBlock}
+              onDeleteBlock={handleDeleteBlock}
               onCreateTrack={handleCreateTrack}
               onUpdateTrack={handleUpdateTrack}
               onDeleteTrack={handleDeleteTrack}
               onUploadTrackIcon={(file) =>
-                studioService.uploadTrackIcon(file, { isDevPreview })
+                studioService.uploadTrackIcon(file, {
+                  isDevPreview,
+                  folder: "cards",
+                })
+              }
+              onUploadBlockIcon={(file) =>
+                studioService.uploadTrackIcon(file, {
+                  isDevPreview,
+                  folder: "blocks",
+                })
               }
               onCreateModule={handleCreateModule}
               onCreateLesson={handleCreateLesson}

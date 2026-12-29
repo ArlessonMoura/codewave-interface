@@ -13,7 +13,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/context/AuthContext";
-import { TECH_CATEGORIES } from "@/lib/catalogConstants";
+import { useTrackBlocks } from "@/hooks/useTrackBlocks";
 import { contentService } from "@/services/contentService";
 
 export function SiteHeader() {
@@ -23,9 +23,10 @@ export function SiteHeader() {
   const lessonMatch = useMatch("/trilha/:slug/aula/:lessonSlug");
   const [searchParams] = useSearchParams();
   const { isDevPreview, isAdminMaster, role, setViewAsStudent } = useAuth();
+  const blocks = useTrackBlocks();
   const activeCategoryId = searchParams.get("categoria") || "all";
 
-  const categoryObj = TECH_CATEGORIES.find((c) => c.id === activeCategoryId);
+  const matchedBlock = blocks.find((b) => b.slug === activeCategoryId);
   const trackSlug = trackMatch?.params?.slug || lessonMatch?.params?.slug;
   const activeTrack = trackSlug
     ? contentService.getCachedTrackMeta(trackSlug)
@@ -45,8 +46,8 @@ export function SiteHeader() {
     currentPageLabel = `${fallbackTrackTitle} // Aula`;
   } else if (trackMatch) {
     currentPageLabel = fallbackTrackTitle;
-  } else if (activeCategoryId !== "all" && categoryObj) {
-    currentPageLabel = categoryObj.label;
+  } else if (activeCategoryId !== "all" && matchedBlock) {
+    currentPageLabel = matchedBlock.label || matchedBlock.name;
   }
 
   function handleReturnToAdmin() {

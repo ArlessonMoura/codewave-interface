@@ -19,12 +19,13 @@ export function TechCatalog({
   technologies,
   activeCategoryId,
   activeCategoryLabel,
+  isExtraCategory = false,
   canAccessExtra = false,
   canRequestExtra = false,
   completedSet,
   loading = false,
 }) {
-  const isEspecialFilter = activeCategoryId === "especial";
+  const isEspecialFilter = isExtraCategory || activeCategoryId === "especial";
 
   return (
     <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
@@ -217,6 +218,7 @@ TechCatalog.propTypes = {
   ).isRequired,
   activeCategoryId: PropTypes.string.isRequired,
   activeCategoryLabel: PropTypes.string.isRequired,
+  isExtraCategory: PropTypes.bool,
   canAccessExtra: PropTypes.bool,
   canRequestExtra: PropTypes.bool,
   completedSet: PropTypes.instanceOf(Set),

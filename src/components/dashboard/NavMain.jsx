@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import { Link, useLocation, useMatch, useSearchParams } from "react-router";
 import { Compass } from "lucide-react";
+import { BlockIcon } from "@/components/BlockIcon";
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -43,18 +44,23 @@ export function NavMain({ items }) {
 
         <SidebarGroupLabel className="mt-2 flex items-center justify-between font-mono text-xs uppercase tracking-[0.24em] text-secondary/75">
           <span>CANAL // TRILHAS</span>
-          <span className="text-[10px] text-primary/80">CH.05</span>
+          <span className="text-[10px] text-primary/80">
+            CH.{String(items.length).padStart(2, "0")}
+          </span>
         </SidebarGroupLabel>
 
         <SidebarMenu className="gap-1">
           {items.map((item) => {
-            const Icon = item.icon;
+            const StaticIcon = item.icon;
             const isActive =
               (location.pathname === "/home" || Boolean(activeTrack)) &&
               activeCategory === item.category;
+            const iconClass = isActive
+              ? "size-4 text-secondary drop-shadow-[0_0_8px_rgba(0,245,255,0.9)]"
+              : "size-4 text-muted-foreground";
 
             return (
-              <SidebarMenuItem key={item.title}>
+              <SidebarMenuItem key={item.id || item.category}>
                 <SidebarMenuButton
                   asChild
                   tooltip={item.title}
@@ -62,13 +68,15 @@ export function NavMain({ items }) {
                   className="h-9 rounded-lg border border-transparent transition-all duration-200 hover:border-secondary/35 hover:bg-secondary/10 hover:text-secondary"
                 >
                   <Link to={item.to}>
-                    <Icon
-                      className={
-                        isActive
-                          ? "text-secondary drop-shadow-[0_0_8px_rgba(0,245,255,0.9)]"
-                          : "text-muted-foreground"
-                      }
-                    />
+                    {StaticIcon ? (
+                      <StaticIcon className={iconClass} />
+                    ) : (
+                      <BlockIcon
+                        iconName={item.iconName}
+                        iconUrl={item.iconUrl}
+                        className={iconClass}
+                      />
+                    )}
                     <span className="flex-1 truncate">{item.title}</span>
                     <span className="font-mono text-xs tracking-widest text-muted-foreground/70 group-data-[collapsible=icon]:hidden">
                       {item.code}
@@ -87,11 +95,14 @@ export function NavMain({ items }) {
 NavMain.propTypes = {
   items: PropTypes.arrayOf(
     PropTypes.shape({
+      id: PropTypes.string,
       title: PropTypes.string.isRequired,
       code: PropTypes.string.isRequired,
       to: PropTypes.string.isRequired,
       category: PropTypes.string.isRequired,
-      icon: PropTypes.elementType.isRequired,
+      icon: PropTypes.elementType,
+      iconName: PropTypes.string,
+      iconUrl: PropTypes.string,
     })
   ).isRequired,
 };

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { TechCatalog } from "@/components/dashboard/TechCatalog";
 import { useAuth } from "@/context/AuthContext";
-import { TECH_CATEGORIES } from "@/lib/catalogConstants";
+import { useTrackBlocks } from "@/hooks/useTrackBlocks";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
@@ -12,6 +12,7 @@ import {
 export default function HomePage() {
   const [searchParams] = useSearchParams();
   const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
+  const blocks = useTrackBlocks();
   const [tracks, setTracks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
@@ -49,19 +50,27 @@ export default function HomePage() {
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
 
   const activeCategory = searchParams.get("categoria") || "all";
-  const categoryObj =
-    TECH_CATEGORIES.find((c) => c.id === activeCategory) ?? TECH_CATEGORIES[0];
+  const matchedBlock = blocks.find((b) => b.slug === activeCategory);
+  const activeCategoryId = matchedBlock ? matchedBlock.slug : "all";
+  const activeCategoryLabel = matchedBlock
+    ? matchedBlock.label || matchedBlock.name
+    : "Visão Geral";
 
   const categoryFiltered =
-    activeCategory === "all"
+    activeCategoryId === "all"
       ? tracks
-      : tracks.filter((tech) => tech.category === activeCategory);
+      : tracks.filter(
+          (tech) =>
+            tech.category === activeCategoryId ||
+            (matchedBlock?.id && tech.blockId === matchedBlock.id)
+        );
 
   return (
     <TechCatalog
       technologies={categoryFiltered}
-      activeCategoryId={categoryObj.id}
-      activeCategoryLabel={categoryObj.label}
+      activeCategoryId={activeCategoryId}
+      activeCategoryLabel={activeCategoryLabel}
+      isExtraCategory={Boolean(matchedBlock?.is_extra)}
       canAccessExtra={Boolean(accessState?.canAccessExtra)}
       canRequestExtra={Boolean(accessState?.canRequestExtra)}
       completedSet={completedSet}

@@ -1,12 +1,6 @@
+import { useMemo } from "react";
 import { Link } from "react-router";
-import {
-  BookOpen,
-  Code2,
-  LayoutDashboard,
-  Server,
-  Sparkles,
-  Terminal,
-} from "lucide-react";
+import { LayoutDashboard, Terminal } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -18,46 +12,34 @@ import {
 } from "@/components/ui/sidebar";
 import { NavMain } from "@/components/dashboard/NavMain";
 import { NavUser } from "@/components/dashboard/NavUser";
-
-const navMainItems = [
-  {
-    title: "Visão Geral",
-    code: "00",
-    to: "/home",
-    category: "all",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "Fundamentos",
-    code: "01",
-    to: "/home?categoria=fundamentos",
-    category: "fundamentos",
-    icon: BookOpen,
-  },
-  {
-    title: "Front-end",
-    code: "02",
-    to: "/home?categoria=frontend",
-    category: "frontend",
-    icon: Code2,
-  },
-  {
-    title: "Back-end",
-    code: "03",
-    to: "/home?categoria=backend",
-    category: "backend",
-    icon: Server,
-  },
-  {
-    title: "Especial (Extra)",
-    code: "04",
-    to: "/home?categoria=especial",
-    category: "especial",
-    icon: Sparkles,
-  },
-];
+import { useTrackBlocks } from "@/hooks/useTrackBlocks";
 
 export function AppSidebar(props) {
+  const blocks = useTrackBlocks();
+
+  const navMainItems = useMemo(() => {
+    const overview = {
+      id: "all",
+      title: "Visão Geral",
+      code: "00",
+      to: "/home",
+      category: "all",
+      icon: LayoutDashboard,
+    };
+
+    const dynamicBlocks = blocks.map((block, idx) => ({
+      id: block.id || block.slug,
+      title: block.label || block.name,
+      code: String(idx + 1).padStart(2, "0"),
+      to: `/home?categoria=${block.slug}`,
+      category: block.slug,
+      iconName: block.icon_name,
+      iconUrl: block.icon_url,
+    }));
+
+    return [overview, ...dynamicBlocks];
+  }, [blocks]);
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="pb-2">

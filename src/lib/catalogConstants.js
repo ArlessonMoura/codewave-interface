@@ -12,14 +12,6 @@ export const COURSE_META = {
     "Módulo extra: pode ser adquirido separadamente por alunos que concluíram o bootcamp principal. Não faz parte do bootcamp principal nem da duração mínima de 10 meses.",
 };
 
-export const TECH_CATEGORIES = [
-  { id: "all", label: "Visão Geral" },
-  { id: "fundamentos", label: "Fundamentos" },
-  { id: "frontend", label: "Front-end" },
-  { id: "backend", label: "Back-end" },
-  { id: "especial", label: "Especial (Extra)" },
-];
-
 export function getTechnologyChecklistIds(tech) {
   if (!tech?.modules) return [];
   return tech.modules.flatMap((mod) =>

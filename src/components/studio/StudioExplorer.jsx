@@ -1,12 +1,15 @@
 import { useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
+  ArrowDown,
+  ArrowUp,
   ChevronDown,
   ChevronRight,
   FileCode2,
   Folder,
   FolderPlus,
   ImagePlus,
+  Layers,
   Pencil,
   Plus,
   Sparkles,
@@ -14,24 +17,34 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BlockIcon } from "@/components/BlockIcon";
+import { BlockEditorForm } from "@/components/studio/BlockEditorForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DEFAULT_TRACK_BLOCKS } from "@/lib/blockIcons";
 import { buildTrackSvgPrompt } from "@/lib/trackIconPrompt";
-
-const BLOCKS = ["Fundamentos", "Front-end", "Back-end", "Especial"];
 
 export function StudioExplorer({
   tree,
+  blocks = DEFAULT_TRACK_BLOCKS,
   selectedLessonId,
   onSelectLesson,
+  onCreateBlock,
+  onUpdateBlock,
+  onReorderBlock,
+  onDeleteBlock,
   onCreateTrack,
   onUpdateTrack,
   onDeleteTrack,
   onUploadTrackIcon,
+  onUploadBlockIcon,
   onCreateModule,
   onCreateLesson,
   onDeleteLesson,
 }) {
+  const safeBlocks =
+    Array.isArray(blocks) && blocks.length > 0 ? blocks : DEFAULT_TRACK_BLOCKS;
+
   const [expandedTracks, setExpandedTracks] = useState(() =>
     tree[0] ? [tree[0].id] : []
   );
@@ -39,10 +52,16 @@ export function StudioExplorer({
     tree[0]?.modules?.[0] ? [tree[0].modules[0].id] : []
   );
 
+  // Formulários de bloco (criar / editar)
+  const [showNewBlock, setShowNewBlock] = useState(false);
+  const [editingBlockId, setEditingBlockId] = useState(null);
+
   // Formulário de criação de nova trilha (card) com imagem
   const [showNewTrack, setShowNewTrack] = useState(false);
   const [newTrackName, setNewTrackName] = useState("");
-  const [newTrackBlock, setNewTrackBlock] = useState("Fundamentos");
+  const [newTrackBlockId, setNewTrackBlockId] = useState(
+    () => safeBlocks[0]?.id ?? ""
+  );
   const [newTrackImg, setNewTrackImg] = useState("");
   const [uploadingNewIcon, setUploadingNewIcon] = useState(false);
   const newIconInputRef = useRef(null);
@@ -50,7 +69,7 @@ export function StudioExplorer({
   // Formulário inline de edição de trilha (card: nome, bloco, imagem)
   const [editingTrackId, setEditingTrackId] = useState(null);
   const [editTrackName, setEditTrackName] = useState("");
-  const [editTrackBlock, setEditTrackBlock] = useState("Fundamentos");
+  const [editTrackBlockId, setEditTrackBlockId] = useState("");
   const [editTrackImg, setEditTrackImg] = useState("");
   const [uploadingEditIcon, setUploadingEditIcon] = useState(false);
   const editIconInputRef = useRef(null);
@@ -74,6 +93,17 @@ export function StudioExplorer({
       prev.includes(moduleId)
         ? prev.filter((id) => id !== moduleId)
         : [...prev, moduleId]
+    );
+  }
+
+  function findBlockForTrack(track) {
+    return (
+      safeBlocks.find(
+        (b) =>
+          (track.blockId && b.id === track.blockId) ||
+          b.slug === track.category ||
+          b.name === track.block
+      ) ?? safeBlocks[0]
     );
   }
 
@@ -108,8 +138,8 @@ export function StudioExplorer({
     }
   }
 
-  async function handleCopyAiPrompt({ name, block }) {
-    const prompt = buildTrackSvgPrompt({ name, block });
+  async function handleCopyAiPrompt({ name }) {
+    const prompt = buildTrackSvgPrompt({ name });
     try {
       await navigator.clipboard.writeText(prompt);
       toast.success(
@@ -125,9 +155,12 @@ export function StudioExplorer({
   async function submitNewTrack(e) {
     e.preventDefault();
     if (!newTrackName.trim()) return;
+    const chosenBlock =
+      safeBlocks.find((b) => b.id === newTrackBlockId) ?? safeBlocks[0];
     const created = await onCreateTrack({
       name: newTrackName.trim(),
-      block: newTrackBlock,
+      blockId: chosenBlock?.id,
+      block: chosenBlock?.name,
       img: newTrackImg,
     });
     if (created?.id) {
@@ -139,9 +172,10 @@ export function StudioExplorer({
   }
 
   function openEditTrack(track) {
+    const matchedBlock = findBlockForTrack(track);
     setEditingTrackId(track.id);
     setEditTrackName(track.name);
-    setEditTrackBlock(track.block);
+    setEditTrackBlockId(matchedBlock?.id ?? "");
     setEditTrackImg(track.img || "");
     setExpandedTracks((prev) => [...new Set([...prev, track.id])]);
   }
@@ -149,9 +183,12 @@ export function StudioExplorer({
   async function submitEditTrack(e, trackId) {
     e.preventDefault();
     if (!editTrackName.trim() || !onUpdateTrack) return;
+    const chosenBlock =
+      safeBlocks.find((b) => b.id === editTrackBlockId) ?? safeBlocks[0];
     await onUpdateTrack(trackId, {
       name: editTrackName.trim(),
-      block: editTrackBlock,
+      blockId: chosenBlock?.id,
+      block: chosenBlock?.name,
       img: editTrackImg,
     });
     setEditingTrackId(null);
@@ -180,21 +217,61 @@ export function StudioExplorer({
 
   return (
     <aside className="flex h-full flex-col border-r border-secondary/25 bg-[#090318]/90">
-      <div className="flex items-center justify-between gap-2 border-b border-secondary/20 px-3.5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-secondary/20 px-3.5 py-3">
         <span className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-secondary">
           EXPLORADOR_DE_AULAS
         </span>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setShowNewTrack((v) => !v)}
-          className="h-8 border-secondary/45 bg-secondary/10 px-2.5 font-mono text-xs uppercase text-secondary hover:bg-secondary/20"
-        >
-          <Plus className="size-3.5" />
-          Trilha
-        </Button>
+        <div className="flex items-center gap-1.5">
+          {onCreateBlock && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setShowNewBlock((v) => !v);
+                setShowNewTrack(false);
+              }}
+              className="h-8 border-amber-400/45 bg-amber-500/10 px-2 font-mono text-[11px] uppercase text-amber-300 hover:bg-amber-500/20"
+            >
+              <Layers className="size-3.5" />
+              + Bloco
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setShowNewTrack((v) => !v);
+              setShowNewBlock(false);
+              if (!newTrackBlockId && safeBlocks[0]?.id) {
+                setNewTrackBlockId(safeBlocks[0].id);
+              }
+            }}
+            className="h-8 border-secondary/45 bg-secondary/10 px-2 font-mono text-[11px] uppercase text-secondary hover:bg-secondary/20"
+          >
+            <Plus className="size-3.5" />
+            Trilha
+          </Button>
+        </div>
       </div>
+
+      {showNewBlock && onCreateBlock && (
+        <div className="border-b border-secondary/25 bg-black/45 p-3">
+          <BlockEditorForm
+            mode="create"
+            onUploadIcon={onUploadBlockIcon || onUploadTrackIcon}
+            onCancel={() => setShowNewBlock(false)}
+            onSubmit={async (payload) => {
+              const created = await onCreateBlock(payload);
+              if (created?.id) {
+                setNewTrackBlockId(created.id);
+              }
+              setShowNewBlock(false);
+            }}
+          />
+        </div>
+      )}
 
       {showNewTrack && (
         <form
@@ -212,13 +289,13 @@ export function StudioExplorer({
             required
           />
           <select
-            value={newTrackBlock}
-            onChange={(e) => setNewTrackBlock(e.target.value)}
+            value={newTrackBlockId || safeBlocks[0]?.id || ""}
+            onChange={(e) => setNewTrackBlockId(e.target.value)}
             className="ova-input-hud h-9 w-full rounded-lg px-2.5 text-sm text-foreground"
           >
-            {BLOCKS.map((b) => (
-              <option key={b} value={b}>
-                Bloco: {b}
+            {safeBlocks.map((b) => (
+              <option key={b.id} value={b.id}>
+                Bloco: {b.label}
               </option>
             ))}
           </select>
@@ -276,12 +353,7 @@ export function StudioExplorer({
               type="button"
               size="sm"
               variant="outline"
-              onClick={() =>
-                handleCopyAiPrompt({
-                  name: newTrackName,
-                  block: newTrackBlock,
-                })
-              }
+              onClick={() => handleCopyAiPrompt({ name: newTrackName })}
               className="h-8 w-full border-primary/45 bg-primary/10 px-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-primary hover:bg-primary/20"
             >
               <Sparkles className="size-3.5" />
@@ -315,15 +387,100 @@ export function StudioExplorer({
       )}
 
       <div className="flex-1 space-y-3 overflow-y-auto p-2.5">
-        {BLOCKS.map((blockName) => {
-          const blockTracks = tree.filter((t) => t.block === blockName);
-          if (blockTracks.length === 0) return null;
+        {safeBlocks.map((blockObj, blockIdx) => {
+          const blockTracks = tree.filter(
+            (t) =>
+              (t.blockId && t.blockId === blockObj.id) ||
+              t.category === blockObj.slug ||
+              t.block === blockObj.name
+          );
+          const isEditingBlock = editingBlockId === blockObj.id;
 
           return (
-            <div key={blockName} className="space-y-1">
-              <div className="px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300/90">
-                {blockName} ({blockTracks.length})
+            <div key={blockObj.id} className="space-y-1">
+              <div className="group flex items-center justify-between gap-1 rounded-md px-2 py-1 hover:bg-amber-500/8">
+                <div className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300/95">
+                  <BlockIcon
+                    iconName={blockObj.icon_name}
+                    iconUrl={blockObj.icon_url}
+                    className="size-3.5 shrink-0 text-amber-300"
+                  />
+                  <span className="truncate">{blockObj.label}</span>
+                  <span className="text-amber-300/70">
+                    ({blockTracks.length})
+                  </span>
+                </div>
+
+                {(onUpdateBlock || onReorderBlock) && (
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    {onReorderBlock && blockIdx > 0 && (
+                      <button
+                        type="button"
+                        title={`Subir bloco ${blockObj.name}`}
+                        aria-label={`Subir bloco ${blockObj.name}`}
+                        onClick={() => onReorderBlock(blockObj.id, "up")}
+                        className="rounded p-1 text-muted-foreground hover:bg-amber-500/20 hover:text-amber-200"
+                      >
+                        <ArrowUp className="size-3" />
+                      </button>
+                    )}
+                    {onReorderBlock && blockIdx < safeBlocks.length - 1 && (
+                      <button
+                        type="button"
+                        title={`Descer bloco ${blockObj.name}`}
+                        aria-label={`Descer bloco ${blockObj.name}`}
+                        onClick={() => onReorderBlock(blockObj.id, "down")}
+                        className="rounded p-1 text-muted-foreground hover:bg-amber-500/20 hover:text-amber-200"
+                      >
+                        <ArrowDown className="size-3" />
+                      </button>
+                    )}
+                    {onUpdateBlock && (
+                      <button
+                        type="button"
+                        title={`Editar bloco ${blockObj.name} e ícone`}
+                        aria-label={`Editar bloco ${blockObj.name}`}
+                        onClick={() =>
+                          setEditingBlockId(isEditingBlock ? null : blockObj.id)
+                        }
+                        className="rounded p-1 text-muted-foreground hover:bg-amber-500/20 hover:text-amber-200"
+                      >
+                        <Pencil className="size-3" />
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
+
+              {isEditingBlock && onUpdateBlock && (
+                <div className="px-1 pb-1">
+                  <BlockEditorForm
+                    mode="edit"
+                    initialBlock={blockObj}
+                    trackCount={blockTracks.length}
+                    onUploadIcon={onUploadBlockIcon || onUploadTrackIcon}
+                    onCancel={() => setEditingBlockId(null)}
+                    onDelete={
+                      onDeleteBlock
+                        ? async (id) => {
+                            await onDeleteBlock(id);
+                            setEditingBlockId(null);
+                          }
+                        : undefined
+                    }
+                    onSubmit={async (payload) => {
+                      await onUpdateBlock(blockObj.id, payload);
+                      setEditingBlockId(null);
+                    }}
+                  />
+                </div>
+              )}
+
+              {blockTracks.length === 0 && !isEditingBlock && (
+                <p className="px-3 py-1 text-[11px] italic text-muted-foreground/75">
+                  Nenhuma trilha neste bloco ainda.
+                </p>
+              )}
 
               {blockTracks.map((track) => {
                 const isTrackOpen = expandedTracks.includes(track.id);
@@ -394,13 +551,13 @@ export function StudioExplorer({
                           required
                         />
                         <select
-                          value={editTrackBlock}
-                          onChange={(e) => setEditTrackBlock(e.target.value)}
+                          value={editTrackBlockId}
+                          onChange={(e) => setEditTrackBlockId(e.target.value)}
                           className="ova-input-hud h-8 w-full rounded-md px-2 text-xs text-foreground"
                         >
-                          {BLOCKS.map((b) => (
-                            <option key={b} value={b}>
-                              Bloco: {b}
+                          {safeBlocks.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              Bloco: {b.label}
                             </option>
                           ))}
                         </select>
@@ -445,10 +602,7 @@ export function StudioExplorer({
                           size="sm"
                           variant="outline"
                           onClick={() =>
-                            handleCopyAiPrompt({
-                              name: editTrackName,
-                              block: editTrackBlock,
-                            })
+                            handleCopyAiPrompt({ name: editTrackName })
                           }
                           className="h-7 w-full border-primary/45 bg-primary/10 px-2 font-mono text-[11px] uppercase tracking-[0.1em] text-primary hover:bg-primary/20"
                         >
@@ -693,12 +847,18 @@ export function StudioExplorer({
 
 StudioExplorer.propTypes = {
   tree: PropTypes.array.isRequired,
+  blocks: PropTypes.array,
   selectedLessonId: PropTypes.string,
   onSelectLesson: PropTypes.func.isRequired,
+  onCreateBlock: PropTypes.func,
+  onUpdateBlock: PropTypes.func,
+  onReorderBlock: PropTypes.func,
+  onDeleteBlock: PropTypes.func,
   onCreateTrack: PropTypes.func.isRequired,
   onUpdateTrack: PropTypes.func,
   onDeleteTrack: PropTypes.func,
   onUploadTrackIcon: PropTypes.func,
+  onUploadBlockIcon: PropTypes.func,
   onCreateModule: PropTypes.func.isRequired,
   onCreateLesson: PropTypes.func.isRequired,
   onDeleteLesson: PropTypes.func.isRequired,

@@ -8,6 +8,23 @@
 
 ---
 
+## 2026-12-29 — Blocos de Trilhas 100% Dinâmicos no Banco com Editor de Ícones no Studio
+
+### Contexto
+Migração dos blocos de trilhas (`Fundamentos`, `Front-end`, `Back-end`, `Especial`) de listas fixas (`CHECK` + constantes hardcoded) para tabela dinâmica no Postgres (`public.track_blocks`), permitindo criar, renomear, reordenar, marcar como Extra, arquivar e editar facilmente o ícone de cada bloco (seletor visual de 20 ícones Lucide ou upload de SVG/PNG/WebP próprio) direto no Studio (`/admin/studio`), refletindo automaticamente na barra lateral, cabeçalho e catálogo do estudante.
+
+### Alterações
+- `supabase/migrations/009_track_blocks.sql` (aplicada remotamente): criada tabela `public.track_blocks` com RLS estrito, populados os 4 blocos iniciais com ícones, removidas as constraints `tracks_block_check`/`tracks_category_check`, adicionada FK `tracks.block_id` com índice `idx_tracks_block_id` e backfill das 17 trilhas.
+- Criados `src/lib/blockIcons.js` (20 ícones vetoriais curados + seed local DEV), `src/components/BlockIcon.jsx` (renderizador estático compatível com React Compiler) e `src/hooks/useTrackBlocks.js` (cache SWR 5 min + sincronização instantânea via evento `CATALOG_UPDATED_EVENT`).
+- Atualizados `src/services/contentService.js` e `src/services/studioService.js`: removido `BLOCK_MAP` fixo; adicionados `fetchBlocks`, `createBlock`, `updateBlock` (sincronizando trilhas vinculadas), `reorderBlock` e `deleteBlock` (bloqueia exclusão de bloco com trilhas).
+- Criado `src/components/studio/BlockEditorForm.jsx` e atualizados `StudioExplorer.jsx`, `AdminStudioPage.jsx`, `AppSidebar.jsx`, `NavMain.jsx`, `SiteHeader.jsx`, `HomePage.jsx`, `TechCatalog.jsx` e `catalogConstants.js`.
+- Adicionados testes unitários e de UI em `src/test/domainAndSecurity.test.js` e `src/test/studentAndAdminUi.test.jsx` (`36/36` testes).
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`36/36` aprovados em `2.84s`), `npm run build` (`0` avisos) e `get_advisors` (`security` e `performance` limpos para `track_blocks`) aprovados.
+
+---
+
 ## 2026-12-29 — Prompt de Alta Precisão para Artes SVG no Studio (v2)
 
 ### Contexto

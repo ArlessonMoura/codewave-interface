@@ -200,8 +200,45 @@ describe("UI Studio VS Code: Explorer CRUD, Upload e Prompt IA (RF-024)", () => 
     await waitFor(() => {
       expect(onCreateTrack).toHaveBeenCalledWith({
         name: "Docker",
+        blockId: "blk-fundamentos",
         block: "Fundamentos",
         img: "",
+      });
+    });
+  });
+
+  it("StudioExplorer permite criar novo bloco escolhendo ícone vetorial", async () => {
+    const user = userEvent.setup();
+    const onCreateBlock = vi.fn().mockResolvedValue({ id: "blk-cloud" });
+
+    render(
+      <StudioExplorer
+        tree={[]}
+        selectedLessonId={null}
+        onSelectLesson={vi.fn()}
+        onCreateBlock={onCreateBlock}
+        onCreateTrack={vi.fn()}
+        onCreateModule={vi.fn()}
+        onCreateLesson={vi.fn()}
+        onDeleteLesson={vi.fn()}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: /\+ Bloco/i }));
+    await user.type(
+      screen.getByPlaceholderText(/Nome do bloco/i),
+      "DevOps & Cloud"
+    );
+    await user.click(screen.getByRole("button", { name: /Ícone Nuvem/i }));
+    await user.click(screen.getByRole("button", { name: /^Criar$/i }));
+
+    await waitFor(() => {
+      expect(onCreateBlock).toHaveBeenCalledWith({
+        name: "DevOps & Cloud",
+        label: "DevOps & Cloud",
+        iconName: "cloud",
+        iconUrl: "",
+        isExtra: false,
       });
     });
   });

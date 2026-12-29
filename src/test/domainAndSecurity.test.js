@@ -23,6 +23,7 @@ import {
   sanitizeLessonHtml,
 } from "@/lib/sanitizeHtml";
 import { buildTrackSvgPrompt } from "@/lib/trackIconPrompt";
+import { studioService } from "@/services/studioService";
 import {
   adminService,
   buildDashboardMetrics,
@@ -374,5 +375,77 @@ describe("Grade Flexível de Turmas, Cálculo Automático de Horas e Google Cale
     });
     const afterHardDelete = await adminService.loadCohorts({ isDevPreview: true });
     expect(afterHardDelete.find((c) => c.id === target.id)).toBeUndefined();
+  });
+
+  it("executa ciclo completo de blocos dinâmicos (criar, renomear sincronizando trilhas, reordenar e arquivar vazio)", async () => {
+    const { blocks: initialBlocks, tree: initialTree } =
+      await studioService.loadTree({ isDevPreview: true });
+
+    const { blocks: withCloud, created } = await studioService.createBlock(
+      initialBlocks,
+      {
+        name: "DevOps & Cloud",
+        label: "DevOps & Cloud",
+        iconName: "cloud",
+        isExtra: false,
+      },
+      { isDevPreview: true }
+    );
+    expect(created.slug).toBe("devops-cloud");
+    expect(created.icon_name).toBe("cloud");
+
+    // Cria trilha no novo bloco e renomeia o bloco (sincroniza a trilha)
+    const { tree: withDocker } = await studioService.createTrack(
+      initialTree,
+      { name: "Docker", blockId: created.id, blocks: withCloud },
+      { isDevPreview: true }
+    );
+    const { blocks: renamedBlocks, tree: syncedTree } =
+      await studioService.updateBlock(
+        withCloud,
+        withDocker,
+        created.id,
+        {
+          name: "Infra & Cloud",
+          label: "Infra & Cloud",
+          iconName: "rocket",
+          isExtra: true,
+        },
+        { isDevPreview: true }
+      );
+    const dockerTrack = syncedTree.find((t) => t.name === "Docker");
+    expect(dockerTrack?.block).toBe("Infra & Cloud");
+    expect(dockerTrack?.categoryLabel).toBe("Infra & Cloud");
+    expect(dockerTrack?.extra).toBe(true);
+
+    // Não permite arquivar bloco que ainda possui trilha
+    await expect(
+      studioService.deleteBlock(renamedBlocks, syncedTree, created.id, {
+        isDevPreview: true,
+      })
+    ).rejects.toThrow("BLOCO_COM_TRILHAS");
+
+    // Reordena bloco para cima
+    const reordered = await studioService.reorderBlock(
+      renamedBlocks,
+      created.id,
+      "up",
+      { isDevPreview: true }
+    );
+    expect(reordered[reordered.length - 2].id).toBe(created.id);
+
+    // Após arquivar a trilha, permite arquivar o bloco vazio
+    const treeWithoutDocker = await studioService.deleteTrack(
+      syncedTree,
+      dockerTrack.id,
+      { isDevPreview: true }
+    );
+    const afterDelete = await studioService.deleteBlock(
+      reordered,
+      treeWithoutDocker,
+      created.id,
+      { isDevPreview: true }
+    );
+    expect(afterDelete.find((b) => b.id === created.id)).toBeUndefined();
   });
 });
