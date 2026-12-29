@@ -288,12 +288,13 @@ describe("Rótulos pt-BR e Gerador de Prompt SVG", () => {
     expect(getAuditActionLabel("hard_delete")).toBe("Exclusão definitiva");
   });
 
-  it("gera prompt técnico completo de SVG interpolando tecnologia e bloco", () => {
+  it("gera prompt técnico de alta precisão interpolando a tecnologia sem forçar cor pelo bloco", () => {
     const prompt = buildTrackSvgPrompt({ name: "Docker", block: "Back-end" });
     expect(prompt).toContain("Docker");
-    expect(prompt).toContain("Back-end");
     expect(prompt).toContain('viewBox="0 0 128 128"');
-    expect(prompt).toContain("#c4ff00");
+    expect(prompt).toContain("simpleicons.org/?q=Docker");
+    expect(prompt).toContain("NUNCA tente desenhar de memória/olhômetro");
+    expect(prompt).not.toContain('bloco "Back-end"');
   });
 });
 

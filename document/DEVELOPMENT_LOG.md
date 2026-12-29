@@ -8,6 +8,20 @@
 
 ---
 
+## 2026-12-29 — Prompt de Alta Precisão para Artes SVG no Studio (v2)
+
+### Contexto
+Refatoração do gerador de prompt IA em `/admin/studio` (`src/lib/trackIconPrompt.js`) para reproduzir na 1ª tentativa o nível de acerto obtido nos 17 ícones aprovados da plataforma.
+
+### Alterações
+- `src/lib/trackIconPrompt.js`: removida a interferência do `bloco` na paleta de cores (que conflita com a cor icônica real da marca); adicionada regra anti-distorção baseada na reestilização de `<path>` oficiais (`simpleicons.org` / `devicon.dev`), mapa cromático por identidade real da marca com `gradientUnits="objectBoundingBox"`, exemplo real aprovado (*few-shot*) e bloco pronto para colar o SVG base oficial.
+- `src/test/domainAndSecurity.test.js`: atualizado o teste do gerador de prompt SVG.
+
+### Resultado
+`npm run lint`, `npm run test:run` (`34/34` aprovados) e `npm run build` aprovados.
+
+---
+
 ## 2026-12-29 — Filtro Ativas / Arquivadas, Restauração e Exclusão Definitiva de Turmas (`/admin/turmas`)
 
 ### Contexto
