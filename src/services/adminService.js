@@ -48,20 +48,32 @@ function createInitialDevStore() {
         startup_challenge_enabled: true,
         status: "active",
         starts_at: "2026-02-01",
+        class_schedule: [
+          { day: "TUE", start: "19:00", end: "21:00" },
+          { day: "THU", start: "19:00", end: "21:00" },
+        ],
+        timezone: "America/Sao_Paulo",
+        meeting_url: "https://meet.google.com/abc-defg-hij",
         deleted_at: null,
       },
       {
         id: "cohort-t02",
         code: "T02-CYBER-2026",
-        name: "Turma 02 — Sábados Intensivo",
+        name: "Turma 02 — Terça + Sábado",
         ideal_students: 20,
         max_students: 25,
-        weekly_hours: 6,
+        weekly_hours: 5,
         min_duration_months: 10,
         base_monthly_fee_cents: 21000,
         startup_challenge_enabled: false,
         status: "active",
         starts_at: "2026-06-01",
+        class_schedule: [
+          { day: "TUE", start: "19:00", end: "21:00" },
+          { day: "SAT", start: "09:00", end: "12:00" },
+        ],
+        timezone: "America/Sao_Paulo",
+        meeting_url: "",
         deleted_at: null,
       },
     ],
@@ -499,7 +511,7 @@ const PROFILE_COLS =
 const ENROLLMENT_COLS =
   "id, user_id, cohort_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, platform_access_until, has_extra_module, applied_discount_cents, discount_notes, deleted_at";
 const COHORT_COLS =
-  "id, code, name, ideal_students, max_students, weekly_hours, min_duration_months, base_monthly_fee_cents, startup_challenge_enabled, status, starts_at, deleted_at";
+  "id, code, name, ideal_students, max_students, weekly_hours, min_duration_months, base_monthly_fee_cents, startup_challenge_enabled, status, starts_at, ends_at, class_schedule, timezone, meeting_url, deleted_at";
 const GUARDIAN_COLS =
   "student_id, guardian_name, relationship, guardian_whatsapp, verification_status";
 const REFERRAL_COLS =
@@ -944,6 +956,11 @@ export const adminService = {
       startup_challenge_enabled: Boolean(cohort.startup_challenge_enabled),
       status: cohort.status || "active",
       starts_at: cohort.starts_at || null,
+      class_schedule: Array.isArray(cohort.class_schedule)
+        ? cohort.class_schedule
+        : [],
+      timezone: cohort.timezone || "America/Sao_Paulo",
+      meeting_url: cohort.meeting_url?.trim() || null,
     };
 
     if (cohort.id) {
@@ -970,18 +987,23 @@ export const adminService = {
   },
 
   async deleteCohort({ isDevPreview, adminId, cohort }) {
+    const nowIso = new Date().toISOString();
     if (isDevPreview || !isSupabaseConfigured || !supabase) {
       devStore = {
         ...devStore,
-        cohorts: devStore.cohorts.filter((c) => c.id !== cohort.id),
+        cohorts: devStore.cohorts.map((c) =>
+          c.id === cohort.id
+            ? { ...c, deleted_at: nowIso, status: "archived" }
+            : c
+        ),
         auditLogs: [
           {
             id: `aud-${Date.now()}`,
             target_table: "cohorts",
             target_id: cohort.code,
             action: "soft_delete",
-            reason: `Turma ${cohort.code} removida`,
-            created_at: new Date().toISOString(),
+            reason: `Turma ${cohort.code} arquivada`,
+            created_at: nowIso,
           },
           ...devStore.auditLogs,
         ],
@@ -991,7 +1013,7 @@ export const adminService = {
 
     const { error } = await supabase
       .from("cohorts")
-      .update({ deleted_at: new Date().toISOString(), status: "archived" })
+      .update({ deleted_at: nowIso, status: "archived" })
       .eq("id", cohort.id);
     if (error) throw error;
 
@@ -1000,9 +1022,104 @@ export const adminService = {
       target_table: "cohorts",
       target_id: cohort.id,
       action: "soft_delete",
-      before_data: { code: cohort.code },
+      before_data: { code: cohort.code, status: cohort.status },
+      after_data: { status: "archived", deleted_at: nowIso },
       reason: `Turma ${cohort.code} arquivada`,
     });
+
+    return true;
+  },
+
+  async restoreCohort({ isDevPreview, adminId, cohort }) {
+    const nowIso = new Date().toISOString();
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      devStore = {
+        ...devStore,
+        cohorts: devStore.cohorts.map((c) =>
+          c.id === cohort.id
+            ? { ...c, deleted_at: null, status: "active" }
+            : c
+        ),
+        auditLogs: [
+          {
+            id: `aud-${Date.now()}`,
+            target_table: "cohorts",
+            target_id: cohort.code,
+            action: "update",
+            reason: `Turma ${cohort.code} restaurada`,
+            created_at: nowIso,
+          },
+          ...devStore.auditLogs,
+        ],
+      };
+      return true;
+    }
+
+    const { error } = await supabase
+      .from("cohorts")
+      .update({ deleted_at: null, status: "active", updated_at: nowIso })
+      .eq("id", cohort.id);
+    if (error) throw error;
+
+    await supabase.from("admin_audit_logs").insert({
+      admin_id: adminId,
+      target_table: "cohorts",
+      target_id: cohort.id,
+      action: "update",
+      before_data: { code: cohort.code, status: "archived" },
+      after_data: { status: "active", deleted_at: null },
+      reason: `Turma ${cohort.code} restaurada pelo Adm Master`,
+    });
+
+    return true;
+  },
+
+  async hardDeleteCohort({ isDevPreview, adminId, cohort, confirmationText }) {
+    const normalized = String(confirmationText ?? "").trim().toUpperCase();
+    const expectedCode = String(cohort?.code ?? "").trim().toUpperCase();
+    const valid =
+      normalized === "DELETAR" ||
+      (Boolean(expectedCode) && normalized === expectedCode);
+
+    if (!valid) {
+      throw new Error("CONFIRMAÇÃO_INVÁLIDA");
+    }
+
+    const nowIso = new Date().toISOString();
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      devStore = {
+        ...devStore,
+        cohorts: devStore.cohorts.filter((c) => c.id !== cohort.id),
+        auditLogs: [
+          {
+            id: `aud-${Date.now()}`,
+            target_table: "cohorts",
+            target_id: cohort.code,
+            action: "hard_delete",
+            reason: `Turma ${cohort.code} excluída definitivamente`,
+            created_at: nowIso,
+          },
+          ...devStore.auditLogs,
+        ],
+      };
+      return true;
+    }
+
+    await supabase.from("admin_audit_logs").insert({
+      admin_id: adminId,
+      target_table: "cohorts",
+      target_id: cohort.id,
+      action: "hard_delete",
+      before_data: { code: cohort.code, name: cohort.name },
+      after_data: null,
+      reason: `Exclusão definitiva da turma ${cohort.code} pelo Adm Master`,
+    });
+
+    const { error } = await supabase
+      .from("cohorts")
+      .delete()
+      .eq("id", cohort.id);
+    if (error) throw error;
 
     return true;
   },

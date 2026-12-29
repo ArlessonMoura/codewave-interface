@@ -6,6 +6,12 @@ import {
   isValidCpf,
 } from "@/lib/cepLookup";
 import {
+  buildCohortIcs,
+  buildGoogleCalendarLinks,
+  calculateWeeklyHours,
+  formatScheduleSummary,
+} from "@/lib/cohortSchedule";
+import {
   getAccessStatusLabel,
   getAuditActionLabel,
   getCohortStatusLabel,
@@ -288,5 +294,84 @@ describe("Rótulos pt-BR e Gerador de Prompt SVG", () => {
     expect(prompt).toContain("Back-end");
     expect(prompt).toContain('viewBox="0 0 128 128"');
     expect(prompt).toContain("#c4ff00");
+  });
+});
+
+describe("Grade Flexível de Turmas, Cálculo Automático de Horas e Google Calendar", () => {
+  it("calcula automaticamente horas/semana inclusive com horários diferentes por dia", () => {
+    const sameHours = [
+      { day: "TUE", start: "19:00", end: "21:00" },
+      { day: "THU", start: "19:00", end: "21:00" },
+    ];
+    expect(calculateWeeklyHours(sameHours)).toBe(4);
+    expect(formatScheduleSummary(sameHours)).toBe("Ter e Qui (19:00–21:00)");
+
+    const mixedHours = [
+      { day: "TUE", start: "19:00", end: "21:00" },
+      { day: "SAT", start: "09:00", end: "12:30" },
+    ];
+    expect(calculateWeeklyHours(mixedHours)).toBe(5.5);
+    expect(formatScheduleSummary(mixedHours)).toBe(
+      "Ter (19:00–21:00) • Sáb (09:00–12:30)"
+    );
+  });
+
+  it("gera links recorrentes do Google Calendar (1 para horários iguais, N para horários distintos) e arquivo .ics válido", () => {
+    const cohort = {
+      id: "c-01",
+      code: "T03-NEON",
+      name: "Turma 03",
+      starts_at: "2026-03-02",
+      min_duration_months: 10,
+      timezone: "America/Sao_Paulo",
+      meeting_url: "https://meet.google.com/abc-defg-hij",
+      class_schedule: [
+        { day: "TUE", start: "19:00", end: "21:00" },
+        { day: "THU", start: "19:00", end: "21:00" },
+        { day: "SAT", start: "09:00", end: "12:00" },
+      ],
+    };
+
+    const links = buildGoogleCalendarLinks(cohort);
+    expect(links).toHaveLength(2);
+    expect(links[0].url).toContain("calendar.google.com/calendar/render");
+    expect(links[0].url).toContain("BYDAY%3DTU%2CTH");
+    expect(links[1].url).toContain("BYDAY%3DSA");
+
+    const ics = buildCohortIcs(cohort);
+    expect(ics).toContain("BEGIN:VCALENDAR");
+    expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=TU,TH");
+    expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=SA");
+    expect(ics).toContain("https://meet.google.com/abc-defg-hij");
+    expect(ics).toContain("END:VCALENDAR");
+  });
+
+  it("executa ciclo completo de Soft Delete, Restauração e Hard Delete (com confirmação) em turmas", async () => {
+    const cohorts = await adminService.loadCohorts({ isDevPreview: true });
+    const target = cohorts[0];
+
+    await adminService.deleteCohort({ isDevPreview: true, cohort: target });
+    const afterArchive = await adminService.loadCohorts({ isDevPreview: true });
+    expect(afterArchive.find((c) => c.id === target.id)?.deleted_at).toBeTruthy();
+
+    await adminService.restoreCohort({ isDevPreview: true, cohort: target });
+    const afterRestore = await adminService.loadCohorts({ isDevPreview: true });
+    expect(afterRestore.find((c) => c.id === target.id)?.deleted_at).toBeNull();
+
+    await expect(
+      adminService.hardDeleteCohort({
+        isDevPreview: true,
+        cohort: target,
+        confirmationText: "errado",
+      })
+    ).rejects.toThrow("CONFIRMAÇÃO_INVÁLIDA");
+
+    await adminService.hardDeleteCohort({
+      isDevPreview: true,
+      cohort: target,
+      confirmationText: target.code,
+    });
+    const afterHardDelete = await adminService.loadCohorts({ isDevPreview: true });
+    expect(afterHardDelete.find((c) => c.id === target.id)).toBeUndefined();
   });
 });

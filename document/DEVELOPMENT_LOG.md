@@ -8,6 +8,37 @@
 
 ---
 
+## 2026-12-29 — Filtro Ativas / Arquivadas, Restauração e Exclusão Definitiva de Turmas (`/admin/turmas`)
+
+### Contexto
+Adicionada gestão completa do ciclo de vida de turmas arquivadas (soft delete) no painel do Adm Master, permitindo alternar entre turmas ativas e arquivadas, restaurar uma turma arquivada ou removê-la permanentemente do banco com confirmação digitada e trilha de auditoria.
+
+### Alterações
+- `src/services/adminService.js`: padronizado `deleteCohort` (soft delete em `deleted_at` + `status = 'archived'` também no modo DEV), adicionados `restoreCohort` (`deleted_at = null`, `status = 'active'`) e `hardDeleteCohort` (exige confirmação digitada `DELETAR` ou o código da turma, grava entrada imutável em `admin_audit_logs` e executa `DELETE` em `public.cohorts`).
+- `src/pages/admin/AdminCohortsPage.jsx`: adicionadas abas/filtros **Ativas (N)** e **Arquivadas (M)**, botão **RESTAURAR** e painel inline de **EXCLUIR_DEFINITIVAMENTE** com confirmação digitada (`DELETAR` ou código da turma).
+- `src/test/domainAndSecurity.test.js`: adicionado teste cobrindo `deleteCohort` (soft delete) → `restoreCohort` → rejeição de `hardDeleteCohort` com texto incorreto → execução válida de `hardDeleteCohort` (`34/34` testes).
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`34/34` aprovados em `2.90s`) e `npm run build` (`3.54s`, `0` avisos) aprovados.
+
+---
+
+## 2026-12-29 — Grade Flexível de Horários por Dia nas Turmas, Cálculo Automático de Horas e Integração Google Calendar
+
+### Contexto
+Evolução do cadastro de turmas (`/admin/turmas`) para permitir escolher os dias da semana, definir horários de início e fim independentes por dia, calcular automaticamente `h/sem` e enviar/importar a agenda recorrente diretamente no Google Calendar (incluindo link do Google Meet).
+
+### Alterações
+- `supabase/migrations/008_cohort_schedules.sql` (aplicada remotamente): adicionadas colunas `class_schedule` (`jsonb`), `timezone` e `meeting_url` em `public.cohorts`.
+- Criado `src/lib/cohortSchedule.js`: cálculo automático de carga semanal (`calculateWeeklyHours`), agrupamento inteligente de dias por faixa horária (`groupScheduleByTime`), geração de links recorrentes `RRULE` do Google Calendar (`buildGoogleCalendarLinks`) e exportação `.ics` RFC 5545 (`buildCohortIcs`/`downloadCohortIcs`) suportando múltiplos horários distintos num único arquivo.
+- Atualizados `src/services/adminService.js` e `src/pages/admin/AdminCohortsPage.jsx`: seletor visual de dias da semana, atalho de horário padrão + edição individual por dia, campo `h/sem` preenchido automaticamente, data de início, link do Google Meet e botões de Google Calendar / `.ics` em cada turma.
+- Adicionados testes unitários em `src/test/domainAndSecurity.test.js` (`33/33` testes passando).
+
+### Resultado
+`npm run lint`, `npm run test:run` (`33/33` aprovados em `2.50s`) e `npm run build` (`2.83s`, `0` avisos) 100% aprovados.
+
+---
+
 ## 2026-12-29 — Conclusão da Fase 05 (`TASK-017` e `TASK-018`): Suíte Vitest + RTL, Auditoria Final e Preparação de Deploy
 
 ### Contexto
