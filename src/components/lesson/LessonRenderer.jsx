@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import PropTypes from "prop-types";
 import { InteractiveFormBlock } from "@/components/lesson/InteractiveFormBlock";
+import { extractLessonOutline } from "@/lib/lessonOutline";
 import { sanitizeLessonHtml } from "@/lib/sanitizeHtml";
 
 function splitHtmlAndFormBlocks(safeHtml) {
@@ -56,7 +57,8 @@ function splitHtmlAndFormBlocks(safeHtml) {
 /**
  * Renderizador canônico de aulas padronizadas (.cw-lesson-prose).
  * Passa obrigatoriamente por DOMPurify + whitelist de iframes (RNF-013),
- * injeta botões de cópia rápida em blocos <pre> e monta blocos interativos de formulário.
+ * adiciona âncoras em H2/H3 para o Índice da Aula, injeta botões de cópia rápida
+ * em blocos <pre> e monta blocos interativos de formulário.
  */
 export function LessonRenderer({
   html,
@@ -68,7 +70,14 @@ export function LessonRenderer({
 }) {
   const containerRef = useRef(null);
   const safeHtml = useMemo(() => sanitizeLessonHtml(html), [html]);
-  const segments = useMemo(() => splitHtmlAndFormBlocks(safeHtml), [safeHtml]);
+  const { htmlWithAnchors } = useMemo(
+    () => extractLessonOutline(safeHtml),
+    [safeHtml]
+  );
+  const segments = useMemo(
+    () => splitHtmlAndFormBlocks(htmlWithAnchors),
+    [htmlWithAnchors]
+  );
 
   useEffect(() => {
     const root = containerRef.current;
@@ -86,15 +95,20 @@ export function LessonRenderer({
       btn.textContent = "COPIAR";
       btn.setAttribute("aria-label", "Copiar bloco de código");
 
+      let resetTimer = null;
+
       const handleClick = async () => {
         const codeText =
           pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
         try {
           await navigator.clipboard.writeText(codeText.trim());
-          btn.textContent = "COPIADO!";
-          window.setTimeout(() => {
+          btn.dataset.copied = "true";
+          btn.textContent = "COPIADO ✓";
+          if (resetTimer) window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            delete btn.dataset.copied;
             btn.textContent = "COPIAR";
-          }, 1600);
+          }, 1800);
         } catch {
           btn.textContent = "ERRO";
         }
@@ -103,6 +117,7 @@ export function LessonRenderer({
       btn.addEventListener("click", handleClick);
       pre.appendChild(btn);
       cleanups.push(() => {
+        if (resetTimer) window.clearTimeout(resetTimer);
         btn.removeEventListener("click", handleClick);
         btn.remove();
       });
@@ -111,7 +126,7 @@ export function LessonRenderer({
     return () => {
       cleanups.forEach((fn) => fn());
     };
-  }, [safeHtml]);
+  }, [htmlWithAnchors]);
 
   return (
     <div ref={containerRef} className={`cw-lesson-prose ${className}`.trim()}>

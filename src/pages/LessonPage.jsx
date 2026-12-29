@@ -4,8 +4,10 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Bookmark,
   CheckCircle2,
   Circle,
+  ListTree,
   Lock,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -21,12 +23,19 @@ import {
 } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import { buildTopicLessonSlug } from "@/lib/catalogConstants";
+import { extractLessonOutline } from "@/lib/lessonOutline";
+import { sanitizeLessonHtml } from "@/lib/sanitizeHtml";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
   loadUserCompletedTopicIds,
   syncToggleCompletedTopic,
 } from "@/services/progressService";
+import {
+  isLessonBookmarked,
+  saveLastVisitedLesson,
+  toggleBookmarkedLesson,
+} from "@/services/studyStateService";
 
 function flattenTrackLessons(tech) {
   if (!tech) return [];
@@ -83,7 +92,7 @@ function buildDefaultLessonHtml(tech, lesson) {
     <p>Esta aula integra o módulo <strong>${safeMod}</strong> da trilha <strong>${safeTech}</strong> (Bloco <u>${tech.block}</u>).</p>
     ${descBlock}
     <div class="cw-callout-tip" data-cw-callout="tip">
-      <strong>Material padronizado em preparação no Studio:</strong> assim que o Adm Master publicar o conteúdo completo desta aula no Studio VS Code, textos, vídeos, blocos de código e exercícios aparecerão automaticamente aqui.
+      <strong>Material padronizado em preparação no Studio:</strong> assim que o Adm Master publicar o conteúdo completo desta aula no Studio VS Code, textos, links de projetos no GitHub, blocos de código e exercícios aparecerão automaticamente aqui.
     </div>
     <h2>Objetivos de estudo deste tópico</h2>
     <ul>
@@ -103,6 +112,9 @@ export default function LessonPage() {
   const [lessonContentHtml, setLessonContentHtml] = useState(null);
   const [loadingContent, setLoadingContent] = useState(false);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
+  const [bookmarked, setBookmarked] = useState(() =>
+    isLessonBookmarked(user?.id, slug, lessonSlug)
+  );
 
   useEffect(() => {
     let active = true;
@@ -142,6 +154,24 @@ export default function LessonPage() {
       : null;
 
   const activeLessonId = currentLesson?.lessonId ?? null;
+  const isLockedExtra = Boolean(tech?.extra && !accessState?.canAccessExtra);
+
+  // Sincroniza estado de favorito e registra última aula visitada ("Continuar de onde parei")
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      setBookmarked(isLessonBookmarked(user?.id, slug, lessonSlug));
+    });
+
+    if (tech && currentLesson && !isLockedExtra) {
+      saveLastVisitedLesson(user?.id, {
+        trackSlug: tech.slug,
+        trackName: tech.name,
+        lessonSlug: currentLesson.lessonSlug,
+        lessonTitle: currentLesson.title,
+        moduleTitle: currentLesson.moduleTitle,
+      });
+    }
+  }, [user?.id, slug, lessonSlug, tech, currentLesson, isLockedExtra]);
 
   useEffect(() => {
     if (!activeLessonId || isDevPreview) {
@@ -175,6 +205,21 @@ export default function LessonPage() {
       active = false;
     };
   }, [activeLessonId, isDevPreview]);
+
+  const effectiveHtml = useMemo(() => {
+    if (!tech || !currentLesson) return "";
+    const raw = isDevPreview
+      ? currentLesson.contentHtml
+      : (lessonContentHtml ?? currentLesson.contentHtml);
+    return loadingContent
+      ? "<p>Carregando conteúdo da aula...</p>"
+      : raw?.trim() || buildDefaultLessonHtml(tech, currentLesson);
+  }, [tech, currentLesson, isDevPreview, lessonContentHtml, loadingContent]);
+
+  const headings = useMemo(() => {
+    if (!effectiveHtml) return [];
+    return extractLessonOutline(sanitizeLessonHtml(effectiveHtml)).headings;
+  }, [effectiveHtml]);
 
   if (loading) {
     return (
@@ -213,8 +258,6 @@ export default function LessonPage() {
     );
   }
 
-  const isLockedExtra = Boolean(tech.extra && !accessState?.canAccessExtra);
-
   if (isLockedExtra) {
     return (
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
@@ -248,12 +291,7 @@ export default function LessonPage() {
   }
 
   const isCompleted = completedIds.includes(currentLesson.itemKey);
-  const effectiveHtml = isDevPreview
-    ? currentLesson.contentHtml
-    : (lessonContentHtml ?? currentLesson.contentHtml);
-  const renderedHtml = loadingContent
-    ? "<p>Carregando conteúdo da aula...</p>"
-    : effectiveHtml?.trim() || buildDefaultLessonHtml(tech, currentLesson);
+  const showOutline = headings.length >= 2;
 
   async function handleToggleComplete() {
     const nextIds = await syncToggleCompletedTopic({
@@ -267,6 +305,29 @@ export default function LessonPage() {
     toast.success(
       isCompleted ? "CONCLUSÃO_REMOVIDA" : "AULA_MARCADA_COMO_CONCLUÍDA"
     );
+  }
+
+  function handleToggleBookmark() {
+    const { bookmarked: nextState } = toggleBookmarkedLesson(user?.id, {
+      trackSlug: tech.slug,
+      trackName: tech.name,
+      lessonSlug: currentLesson.lessonSlug,
+      lessonTitle: currentLesson.title,
+      moduleTitle: currentLesson.moduleTitle,
+    });
+    setBookmarked(nextState);
+    toast.success(
+      nextState
+        ? "SALVA_PARA_REVISAR — ACESSE_NO_CTRL+K"
+        : "REMOVIDA_DA_LISTA_DE_REVISÃO"
+    );
+  }
+
+  function handleScrollToHeading(headingId) {
+    const el = document.getElementById(headingId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   return (
@@ -287,7 +348,25 @@ export default function LessonPage() {
             </Link>
           </Button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleToggleBookmark}
+              aria-pressed={bookmarked}
+              className={`h-8 font-mono text-xs uppercase tracking-[0.14em] ${
+                bookmarked
+                  ? "border-amber-400/70 bg-amber-500/18 text-amber-200 hover:bg-amber-500/25"
+                  : "border-secondary/35 bg-black/40 text-muted-foreground hover:border-amber-400/50 hover:text-amber-200"
+              }`}
+            >
+              <Bookmark
+                className={`size-3.5 ${bookmarked ? "fill-amber-300 text-amber-300" : ""}`}
+              />
+              {bookmarked ? "SALVA_PARA_REVISAR" : "MARCAR_REVISÃO"}
+            </Button>
+
             <Badge
               variant="outline"
               className="border-secondary/45 bg-secondary/10 font-mono text-xs uppercase tracking-[0.18em] text-secondary"
@@ -320,12 +399,76 @@ export default function LessonPage() {
       <div className="ova-laser-line opacity-80" aria-hidden="true" />
 
       <CardContent className="space-y-8 p-6">
-        <LessonRenderer
-          html={renderedHtml}
-          trackSlug={tech.slug}
-          moduleId={currentLesson.moduleCode}
-          lessonId={currentLesson.lessonId}
-        />
+        <div
+          className={
+            showOutline
+              ? "grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_240px]"
+              : ""
+          }
+        >
+          {/* Índice compacto em telas menores */}
+          {showOutline && (
+            <nav
+              aria-label="Índice da aula"
+              className="rounded-xl border border-secondary/25 bg-black/35 p-4 xl:hidden"
+            >
+              <div className="mb-2 flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-secondary">
+                <ListTree className="size-3.5" />
+                ÍNDICE_DA_AULA
+              </div>
+              <ul className="space-y-1.5 text-sm">
+                {headings.map((h) => (
+                  <li key={h.id} className={h.level === 3 ? "pl-3" : ""}>
+                    <button
+                      type="button"
+                      onClick={() => handleScrollToHeading(h.id)}
+                      className="text-left text-foreground/85 transition-colors hover:text-secondary"
+                    >
+                      {h.text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div className="min-w-0">
+            <LessonRenderer
+              html={effectiveHtml}
+              trackSlug={tech.slug}
+              moduleId={currentLesson.moduleCode}
+              lessonId={currentLesson.lessonId}
+            />
+          </div>
+
+          {/* Índice lateral fixo (desktop amplo) */}
+          {showOutline && (
+            <aside
+              aria-label="Índice lateral da aula"
+              className="hidden xl:block"
+            >
+              <div className="sticky top-6 rounded-xl border border-secondary/25 bg-black/40 p-4">
+                <div className="mb-3 flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-secondary">
+                  <ListTree className="size-3.5" />
+                  ÍNDICE_DA_AULA
+                </div>
+                <ul className="space-y-2 border-l border-secondary/25 pl-3 text-sm">
+                  {headings.map((h) => (
+                    <li key={h.id} className={h.level === 3 ? "pl-2.5 text-xs" : ""}>
+                      <button
+                        type="button"
+                        onClick={() => handleScrollToHeading(h.id)}
+                        className="text-left text-foreground/80 transition-colors hover:text-secondary"
+                      >
+                        {h.text}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          )}
+        </div>
 
         {/* Rodapé de Conclusão e Navegação entre Aulas */}
         <div className="flex flex-col gap-3 border-t border-secondary/25 pt-6 sm:flex-row sm:items-center sm:justify-between">

@@ -920,23 +920,35 @@ select.ova-input-hud option {
   color: var(--color-neon-cyan);
 }
 
+.cw-lesson-prose h2,
+.cw-lesson-prose h3 {
+  scroll-margin-top: 5.5rem;
+}
+
 .cw-lesson-prose .cw-copy-code-btn {
   position: absolute;
   top: 0.55rem;
   right: 0.55rem;
   border-radius: 0.35rem;
-  border: 1px solid rgba(0, 245, 255, 0.4);
-  background: rgba(14, 5, 36, 0.9);
-  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(0, 245, 255, 0.45);
+  background: rgba(14, 5, 36, 0.92);
+  padding: 0.25rem 0.65rem;
   font-family: var(--font-terminal), monospace;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   letter-spacing: 0.14em;
   color: var(--color-neon-cyan);
   cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .cw-lesson-prose .cw-copy-code-btn:hover {
-  background: rgba(0, 245, 255, 0.18);
+  background: rgba(0, 245, 255, 0.2);
+}
+
+.cw-lesson-prose .cw-copy-code-btn[data-copied="true"] {
+  border-color: rgba(196, 255, 0, 0.75);
+  background: rgba(196, 255, 0, 0.18);
+  color: #c4ff00;
 }
 
 .cw-lesson-prose img {

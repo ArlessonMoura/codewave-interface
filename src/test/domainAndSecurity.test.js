@@ -10,7 +10,9 @@ import {
   buildGoogleCalendarLinks,
   calculateWeeklyHours,
   formatScheduleSummary,
+  getNextClassOccurrence,
 } from "@/lib/cohortSchedule";
+import { extractLessonOutline } from "@/lib/lessonOutline";
 import {
   getAccessStatusLabel,
   getAuditActionLabel,
@@ -24,6 +26,13 @@ import {
 } from "@/lib/sanitizeHtml";
 import { buildTrackSvgPrompt } from "@/lib/trackIconPrompt";
 import { studioService } from "@/services/studioService";
+import {
+  getBookmarkedLessons,
+  getLastVisitedLesson,
+  isLessonBookmarked,
+  saveLastVisitedLesson,
+  toggleBookmarkedLesson,
+} from "@/services/studyStateService";
 import {
   adminService,
   buildDashboardMetrics,
@@ -447,5 +456,61 @@ describe("Grade Flexível de Turmas, Cálculo Automático de Horas e Google Cale
       { isDevPreview: true }
     );
     expect(afterDelete.find((b) => b.id === created.id)).toBeUndefined();
+  });
+
+  it("calcula próxima aula ao vivo, estado AO VIVO, índice automático da aula e estado de revisão/continuar", () => {
+    const schedule = [
+      { day: "TUE", start: "19:00", end: "21:00" },
+      { day: "THU", start: "19:00", end: "21:00" },
+    ];
+
+    // Terça-feira 19:30 -> aula acontecendo agora
+    const tuesdayLive = new Date(2026, 0, 13, 19, 30, 0); // 13/01/2026 é terça
+    const liveOcc = getNextClassOccurrence(schedule, tuesdayLive);
+    expect(liveOcc?.isToday).toBe(true);
+    expect(liveOcc?.isLiveNow).toBe(true);
+    expect(liveOcc?.dateLabel).toBe("Hoje");
+
+    // Terça-feira 21:30 -> já acabou hoje, aponta para Quinta
+    const tuesdayAfter = new Date(2026, 0, 13, 21, 30, 0);
+    const nextOcc = getNextClassOccurrence(schedule, tuesdayAfter);
+    expect(nextOcc?.day).toBe("THU");
+    expect(nextOcc?.isLiveNow).toBe(false);
+
+    // Índice automático da aula (H2/H3 com âncoras)
+    const { htmlWithAnchors, headings } = extractLessonOutline(
+      "<h1>Título</h1><h2>Configuração Inicial</h2><p>Texto</p><h3>Variáveis de ambiente</h3>"
+    );
+    expect(headings).toHaveLength(2);
+    expect(headings[0]).toMatchObject({ level: 2, text: "Configuração Inicial" });
+    expect(headings[1]).toMatchObject({ level: 3, text: "Variáveis de ambiente" });
+    expect(htmlWithAnchors).toContain(`id="${headings[0].id}"`);
+
+    // Continuar de onde parei + Favoritos (Marcar para revisar)
+    saveLastVisitedLesson("u-top3", {
+      trackSlug: "nodejs",
+      trackName: "Node.js",
+      lessonSlug: "mod-jwt",
+      lessonTitle: "Autenticação JWT",
+      moduleTitle: "Segurança",
+    });
+    expect(getLastVisitedLesson("u-top3")?.lessonTitle).toBe("Autenticação JWT");
+
+    const toggledOn = toggleBookmarkedLesson("u-top3", {
+      trackSlug: "nodejs",
+      trackName: "Node.js",
+      lessonSlug: "mod-jwt",
+      lessonTitle: "Autenticação JWT",
+    });
+    expect(toggledOn.bookmarked).toBe(true);
+    expect(isLessonBookmarked("u-top3", "nodejs", "mod-jwt")).toBe(true);
+    expect(getBookmarkedLessons("u-top3")).toHaveLength(1);
+
+    const toggledOff = toggleBookmarkedLesson("u-top3", {
+      trackSlug: "nodejs",
+      lessonSlug: "mod-jwt",
+    });
+    expect(toggledOff.bookmarked).toBe(false);
+    expect(getBookmarkedLessons("u-top3")).toHaveLength(0);
   });
 });

@@ -2,6 +2,7 @@ import { Outlet } from "react-router";
 import { AlertTriangle, MessageCircle } from "lucide-react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
+import { LiveClassBar } from "@/components/dashboard/LiveClassBar";
 import { SiteHeader } from "@/components/dashboard/SiteHeader";
 import { useAuth } from "@/context/AuthContext";
 
@@ -39,6 +40,7 @@ export default function DashboardLayout() {
       <SidebarInset className="ova-glass-inset z-10 overflow-hidden">
         <SiteHeader />
         <div className="ova-laser-line shrink-0" aria-hidden="true" />
+        <LiveClassBar />
 
         {/* Régua Soft Lock de inadimplência (dias 1..7 aviso discreto; dias 8..10 alerta regressivo) */}
         {showSoftLock && (

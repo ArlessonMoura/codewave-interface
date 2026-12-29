@@ -73,6 +73,7 @@ function buildDevPreviewBundle(devRole) {
     },
     enrollment: {
       id: "dev-preview-enrollment",
+      cohort_id: "dev-cohort-1",
       status: "active",
       access_status: "active",
       manual_access_override: false,
@@ -83,6 +84,22 @@ function buildDevPreviewBundle(devRole) {
       has_extra_module: false,
       extra_access_until: null,
       applied_discount_cents: 0,
+      cohort: {
+        id: "dev-cohort-1",
+        code: "T01-2026",
+        name: "Turma 01 — Full Stack Neon",
+        starts_at: "2026-01-12",
+        ends_at: null,
+        min_duration_months: 10,
+        weekly_hours: 4,
+        class_schedule: [
+          { day: "TUE", start: "19:00", end: "21:00" },
+          { day: "THU", start: "19:00", end: "21:00" },
+        ],
+        timezone: "America/Sao_Paulo",
+        meeting_url: "https://meet.google.com",
+        status: "active",
+      },
     },
   };
 }
@@ -233,6 +250,7 @@ export function AuthProvider({ children }) {
     user: activeSession?.user ?? null,
     profile: activeProfile,
     enrollment: activeEnrollment,
+    cohort: activeEnrollment?.cohort ?? null,
     role,
     isAdminMaster,
     accessState,

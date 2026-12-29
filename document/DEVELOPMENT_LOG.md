@@ -8,6 +8,30 @@
 
 ---
 
+## 2026-12-29 — Top 3 Experiência do Estudante: Próxima Aula ao Vivo, Busca Rápida (`Ctrl+K`) + Continuar e Índice/Favoritos/Cópia na Aula
+
+### Contexto
+Melhorias de alto impacto na experiência diária do estudante (aulas ao vivo no Google Meet + acervo de resumos e links do GitHub), mantendo a `/home` limpa focada no `CATÁLOGO_TRILHA_NEON` e sem adicionar queries extras ao Supabase Free Tier.
+
+### Alterações
+- **1. Próxima Aula ao Vivo + Meet + Agenda Universal (sem exigir Gmail):**
+  - `src/lib/cohortSchedule.js`: adicionado `getNextClassOccurrence` (calcula próxima aula a partir de `cohorts.class_schedule` e detecta estado `AO_VIVO` / `COMEÇA_EM_BREVE` nos 15 min anteriores).
+  - `src/services/profileService.js` e `src/context/AuthContext.jsx`: `enrollments` agora faz join direto de `cohort:cohorts(...)` na mesma query e expõe `cohort` em `useAuth()`.
+  - Criado `src/components/dashboard/LiveClassBar.jsx` e acoplado em `src/layouts/DashboardLayout.jsx` com link direto do Google Meet, download universal `.ics` (Apple/Outlook/Samsung/Google) e atalho Google Calendar opcional.
+- **2. Busca Rápida (`Ctrl+K`) + Continuar de onde parei:**
+  - Criado `src/services/studyStateService.js` (histórico da última aula visitada e favoritos por usuário em `localStorage`, com sincronização reativa via evento).
+  - Criado `src/components/dashboard/QuickSearchModal.jsx` (busca instantânea sem acento sobre trilhas/módulos/aulas em cache SWR, navegação por teclado `↑↓/Enter/Esc`, atalho "Continuar de onde parei" e lista "Marcadas para revisar").
+  - Atualizado `src/components/dashboard/SiteHeader.jsx` com botão `BUSCAR (Ctrl+K)` e chip `Continuar: <última aula>`.
+- **3. Melhorias na Página da Aula:**
+  - Criado `src/lib/lessonOutline.js` (`extractLessonOutline`) gerando âncoras `id="sec-..."` para títulos `H2`/`H3`.
+  - Atualizados `src/components/lesson/LessonRenderer.jsx`, `src/pages/LessonPage.jsx` e `src/index.css`: índice lateral/compacto (`ÍNDICE_DA_AULA`) com scroll suave, botão `MARCAR_REVISÃO` (favoritos) e feedback aprimorado no botão `COPIAR` (`COPIADO ✓`) em blocos `<pre><code>`.
+- Adicionados testes unitários e de UI em `src/test/domainAndSecurity.test.js` e `src/test/studentAndAdminUi.test.jsx` (`38/38` testes).
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`38/38` aprovados) e `npm run build` (`0` avisos) aprovados.
+
+---
+
 ## 2026-12-29 — Blocos de Trilhas 100% Dinâmicos no Banco com Editor de Ícones no Studio
 
 ### Contexto

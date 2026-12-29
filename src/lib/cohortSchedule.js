@@ -289,6 +289,75 @@ export function buildCohortIcs(cohort) {
   return `${lines.join("\r\n")}\r\n`;
 }
 
+/**
+ * Calcula a próxima ocorrência da aula ao vivo a partir da grade semanal da turma.
+ * Detecta também se a aula está acontecendo AGORA (ou começa em até 15 minutos).
+ */
+export function getNextClassOccurrence(schedule = [], now = new Date()) {
+  const normalized = normalizeSchedule(schedule);
+  if (normalized.length === 0) return null;
+
+  const refNow = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
+  const nowMinutes = refNow.getHours() * 60 + refNow.getMinutes();
+
+  const slotsByJsDay = new Map();
+  normalized.forEach((slot) => {
+    const info = WEEKDAY_BY_CODE.get(slot.day);
+    if (info) {
+      slotsByJsDay.set(info.jsDay, { ...slot, info });
+    }
+  });
+
+  for (let offset = 0; offset <= 7; offset += 1) {
+    const probe = new Date(
+      refNow.getFullYear(),
+      refNow.getMonth(),
+      refNow.getDate() + offset,
+      12,
+      0,
+      0
+    );
+    const match = slotsByJsDay.get(probe.getDay());
+    if (!match) continue;
+
+    const startMin = parseTimeToMinutes(match.start);
+    const endMin = parseTimeToMinutes(match.end);
+    if (startMin === null || endMin === null) continue;
+
+    // Se for hoje e a aula já terminou, pula para a próxima ocorrência
+    if (offset === 0 && nowMinutes > endMin) continue;
+
+    const isToday = offset === 0;
+    const isTomorrow = offset === 1;
+    const isLiveNow = isToday && nowMinutes >= startMin - 15 && nowMinutes <= endMin;
+    const isStartingSoon = isToday && nowMinutes >= startMin - 15 && nowMinutes < startMin;
+
+    const dd = pad2(probe.getDate());
+    const mm = pad2(probe.getMonth() + 1);
+    const dateLabel = isToday
+      ? "Hoje"
+      : isTomorrow
+        ? "Amanhã"
+        : `${match.info.short}, ${dd}/${mm}`;
+
+    return {
+      day: match.day,
+      dayShort: match.info.short,
+      dayLabel: match.info.label,
+      start: match.start,
+      end: match.end,
+      date: probe,
+      dateLabel,
+      isToday,
+      isTomorrow,
+      isLiveNow,
+      isStartingSoon,
+    };
+  }
+
+  return null;
+}
+
 export function downloadCohortIcs(cohort) {
   const icsContent = buildCohortIcs(cohort);
   const blob = new Blob([icsContent], {

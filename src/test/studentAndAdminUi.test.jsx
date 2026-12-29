@@ -147,6 +147,25 @@ describe("UI Estudante: Catálogo, Menor (< 18), Bloqueio e Renderização de Au
       expect(screen.getByText(/Acertou!/i)).toBeInTheDocument();
     });
   });
+
+  it("LessonRenderer injeta botão COPIAR em blocos de código e copia em 1 clique", async () => {
+    const user = userEvent.setup();
+    const writeSpy = vi.spyOn(navigator.clipboard, "writeText");
+
+    render(
+      <LessonRenderer html="<h2>Exemplo</h2><pre><code>npm run dev</code></pre>" />
+    );
+
+    const copyBtn = await screen.findByRole("button", {
+      name: /Copiar bloco de código/i,
+    });
+    await user.click(copyBtn);
+
+    expect(writeSpy).toHaveBeenCalledWith("npm run dev");
+    await waitFor(() => {
+      expect(copyBtn).toHaveTextContent("COPIADO");
+    });
+  });
 });
 
 describe("UI Studio VS Code: Explorer CRUD, Upload e Prompt IA (RF-024)", () => {
