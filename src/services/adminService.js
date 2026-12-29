@@ -319,7 +319,9 @@ function enrichStudents(students) {
 }
 
 export function buildDashboardMetrics({ students, cohorts }) {
-  const activeRecords = students.filter((s) => !s.deleted_at);
+  const activeRecords = students.filter(
+    (s) => !s.deleted_at && s.role !== "admin_master"
+  );
   const activeCohorts = cohorts.filter(
     (c) => !c.deleted_at && (c.status === "active" || c.status === "open")
   );
@@ -519,7 +521,11 @@ export const adminService = {
         { data: invites },
         { data: auditLogs },
       ] = await Promise.all([
-        supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+        supabase
+          .from("profiles")
+          .select("*")
+          .eq("role", "student")
+          .order("created_at", { ascending: false }),
         supabase.from("enrollments").select("*"),
         supabase.from("cohorts").select("*").order("created_at", { ascending: false }),
         supabase.from("guardian_consents").select("*"),
@@ -546,34 +552,41 @@ export const adminService = {
         }
       });
 
-      const mergedStudents = (profiles ?? []).map((prof) => {
-        const enr = enrollmentByUser.get(prof.id);
-        const cohort = enr?.cohort_id ? cohortMap.get(enr.cohort_id) : null;
-        const ref = referralMap.get(prof.id);
+      const mergedStudents = (profiles ?? [])
+        .filter((prof) => prof.role !== "admin_master")
+        .map((prof) => {
+          const enr = enrollmentByUser.get(prof.id);
+          const cohort = enr?.cohort_id ? cohortMap.get(enr.cohort_id) : null;
+          const ref = referralMap.get(prof.id);
+          const hasEnrollment = Boolean(enr);
 
-        return {
-          ...prof,
-          enrollment_id: enr?.id ?? null,
-          cohort_id: enr?.cohort_id ?? null,
-          cohort_name: cohort?.name ?? "Sem turma",
-          base_monthly_fee_cents: cohort?.base_monthly_fee_cents ?? 17000,
-          enrollment_status: enr?.status ?? "active",
-          access_status: enr?.access_status ?? "active",
-          manual_access_override: Boolean(enr?.manual_access_override),
-          next_due_date: enr?.next_due_date ?? null,
-          completed_main_bootcamp: Boolean(enr?.completed_main_bootcamp),
-          platform_access_until: enr?.platform_access_until ?? null,
-          has_extra_module: Boolean(enr?.has_extra_module),
-          applied_discount_cents: Number(enr?.applied_discount_cents ?? 0),
-          discount_notes: enr?.discount_notes ?? "",
-          active_referred_count: Number(ref?.active_referred_count ?? 0),
-          inactive_referred_count: Number(ref?.inactive_referred_count ?? 0),
-          progress_pct: 0,
-          days_since_activity: 0,
-          paid_current_month: enr?.access_status === "active",
-          guardian: guardianMap.get(prof.id) ?? null,
-        };
-      });
+          return {
+            ...prof,
+            enrollment_id: enr?.id ?? null,
+            cohort_id: enr?.cohort_id ?? null,
+            cohort_name: cohort?.name ?? "Sem turma",
+            base_monthly_fee_cents: hasEnrollment
+              ? (cohort?.base_monthly_fee_cents ?? 17000)
+              : 0,
+            enrollment_status: hasEnrollment ? (enr.status ?? "active") : "unassigned",
+            access_status: enr?.access_status ?? "active",
+            manual_access_override: Boolean(enr?.manual_access_override),
+            next_due_date: enr?.next_due_date ?? null,
+            completed_main_bootcamp: Boolean(enr?.completed_main_bootcamp),
+            platform_access_until: enr?.platform_access_until ?? null,
+            has_extra_module: Boolean(enr?.has_extra_module),
+            applied_discount_cents: Number(enr?.applied_discount_cents ?? 0),
+            discount_notes: enr?.discount_notes ?? "",
+            active_referred_count: Number(ref?.active_referred_count ?? 0),
+            inactive_referred_count: Number(ref?.inactive_referred_count ?? 0),
+            progress_pct: 0,
+            days_since_activity: 0,
+            paid_current_month: hasEnrollment
+              ? enr.access_status === "active" || enr.access_status === "alumni_active"
+              : true,
+            guardian: guardianMap.get(prof.id) ?? null,
+          };
+        });
 
       const enriched = enrichStudents(mergedStudents);
       const normalizedInvites = (invites ?? []).map((inv) => ({

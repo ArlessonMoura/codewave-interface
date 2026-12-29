@@ -194,41 +194,47 @@ export default function AdminDashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="h-72 px-4 pb-5">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={metrics.cohortPerformance}>
-                <CartesianGrid
-                  stroke="rgba(0,245,255,0.12)"
-                  strokeDasharray="3 3"
-                />
-                <XAxis
-                  dataKey="code"
-                  stroke="#94a3b8"
-                  fontSize={11}
-                  tickLine={false}
-                />
-                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#0e0624",
-                    border: "1px solid rgba(0,245,255,0.45)",
-                    borderRadius: "0.65rem",
-                    fontSize: "12px",
-                  }}
-                />
-                <Bar
-                  dataKey="expectedMrrBrl"
-                  name="Previsto (R$)"
-                  fill="#00f5ff"
-                  radius={[6, 6, 0, 0]}
-                />
-                <Bar
-                  dataKey="realizedMrrBrl"
-                  name="Realizado (R$)"
-                  fill="#c4ff00"
-                  radius={[6, 6, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {metrics.cohortPerformance.length === 0 ? (
+              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-secondary/30 bg-black/25 p-6 text-center font-mono text-sm text-muted-foreground">
+                NENHUMA_TURMA_CADASTRADA_AINDA — CRIE A PRIMEIRA EM TURMAS
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={metrics.cohortPerformance}>
+                  <CartesianGrid
+                    stroke="rgba(0,245,255,0.12)"
+                    strokeDasharray="3 3"
+                  />
+                  <XAxis
+                    dataKey="code"
+                    stroke="#94a3b8"
+                    fontSize={11}
+                    tickLine={false}
+                  />
+                  <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#0e0624",
+                      border: "1px solid rgba(0,245,255,0.45)",
+                      borderRadius: "0.65rem",
+                      fontSize: "12px",
+                    }}
+                  />
+                  <Bar
+                    dataKey="expectedMrrBrl"
+                    name="Previsto (R$)"
+                    fill="#00f5ff"
+                    radius={[6, 6, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="realizedMrrBrl"
+                    name="Realizado (R$)"
+                    fill="#c4ff00"
+                    radius={[6, 6, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -307,27 +313,33 @@ export default function AdminDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 px-6 pb-5">
-            {metrics.cohortPerformance.map((cohort) => (
-              <div key={cohort.id} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-foreground">
-                    {cohort.code} — {cohort.name}
-                  </span>
-                  <span className="font-mono text-secondary">
-                    {cohort.studentsCount}/{cohort.maxStudents} alunos •{" "}
-                    <strong className="text-[#c4ff00]">
-                      {cohort.avgProgress}%
-                    </strong>
-                  </span>
+            {metrics.cohortPerformance.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nenhuma turma ativa cadastrada ainda.
+              </p>
+            ) : (
+              metrics.cohortPerformance.map((cohort) => (
+                <div key={cohort.id} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-foreground">
+                      {cohort.code} — {cohort.name}
+                    </span>
+                    <span className="font-mono text-secondary">
+                      {cohort.studentsCount}/{cohort.maxStudents} alunos •{" "}
+                      <strong className="text-[#c4ff00]">
+                        {cohort.avgProgress}%
+                      </strong>
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full border border-secondary/25 bg-black/45">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-[#c4ff00]"
+                      style={{ width: `${cohort.avgProgress}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full border border-secondary/25 bg-black/45">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-[#c4ff00]"
-                    style={{ width: `${cohort.avgProgress}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </CardContent>
         </Card>
 

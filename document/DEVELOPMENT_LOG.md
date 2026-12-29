@@ -8,6 +8,20 @@
 
 ---
 
+## 2026-12-29 — Correção de Bug: Perfil `admin_master` Contabilizado como Estudante Inadimplente no BI
+
+### Contexto
+No primeiro acesso real ao painel `/admin` com a conta `admin_master`, o próprio administrador aparecia como aluno inadimplente (`R$ 170,00`) nos indicadores porque a consulta de `profiles` não filtrava por `role = 'student'` e perfis sem registro em `enrollments` recebiam fallback de mensalidade ativa não paga.
+
+### Alterações
+- `src/services/adminService.js`: consulta de `profiles` filtrada com `.eq("role", "student")`, guarda adicional `role !== "admin_master"` em `mergedStudents` e `buildDashboardMetrics`, e estudantes sem matrícula vinculada (`!enr`) agora recebem `base_monthly_fee_cents: 0` e `enrollment_status: "unassigned"` em vez de gerar MRR/inadimplência fictícia.
+- `src/pages/admin/AdminDashboardPage.jsx`: adicionados estados vazios claros em *Rendimento por Turma* e *Desempenho por Turma* quando ainda não há turmas cadastradas.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados (`0` erros, `0` warnings).
+
+---
+
 ## 2026-12-29 — Padronização Tipográfica de Formulários (`Input`, `select` e `Label`) e Validação do Primeiro Cadastro Real
 
 ### Contexto
