@@ -140,6 +140,27 @@ export default function AdminStudioPage() {
     return created;
   }
 
+  async function handleUpdateTrack(trackId, payload) {
+    const nextTree = await studioService.updateTrack(tree, trackId, payload, {
+      isDevPreview,
+    });
+    setTree(nextTree);
+    toast.success("CARD_DA_TRILHA_ATUALIZADO");
+  }
+
+  async function handleDeleteTrack(trackId) {
+    const nextTree = await studioService.deleteTrack(tree, trackId, {
+      isDevPreview,
+    });
+    setTree(nextTree);
+    if (selected?.track?.id === trackId) {
+      setSelected(null);
+      setLessonTitle("");
+      setLessonHtml("");
+    }
+    toast.success("TRILHA_ARQUIVADA");
+  }
+
   async function handleCreateModule(trackId, payload) {
     const { tree: nextTree, created } = await studioService.createModule(
       tree,
@@ -283,6 +304,11 @@ export default function AdminStudioPage() {
               selectedLessonId={selected?.lesson?.id}
               onSelectLesson={handleSelectLesson}
               onCreateTrack={handleCreateTrack}
+              onUpdateTrack={handleUpdateTrack}
+              onDeleteTrack={handleDeleteTrack}
+              onUploadTrackIcon={(file) =>
+                studioService.uploadTrackIcon(file, { isDevPreview })
+              }
               onCreateModule={handleCreateModule}
               onCreateLesson={handleCreateLesson}
               onDeleteLesson={handleDeleteLesson}

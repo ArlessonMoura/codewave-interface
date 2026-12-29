@@ -7,8 +7,10 @@ import {
   KeyRound,
   LogOut,
   ShieldCheck,
+  UserCog,
   Users,
 } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -45,14 +47,20 @@ const ADMIN_NAV = [
 export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, isDevPreview, setViewAsStudent, signOut } = useAuth();
+  const { user, profile, isDevPreview, setViewAsStudent, signOut } = useAuth();
 
-  const currentNav =
-    ADMIN_NAV.find((item) =>
-      item.to === "/admin"
-        ? location.pathname === "/admin"
-        : location.pathname.startsWith(item.to)
-    ) ?? ADMIN_NAV[0];
+  const currentNav = location.pathname.startsWith("/admin/perfil")
+    ? { title: "Meu Perfil e Avatar" }
+    : (ADMIN_NAV.find((item) =>
+        item.to === "/admin"
+          ? location.pathname === "/admin"
+          : location.pathname.startsWith(item.to)
+      ) ?? ADMIN_NAV[0]);
+
+  const adminName =
+    profile?.full_name?.trim() || user?.email?.split("@")[0] || "Adm Master";
+  const adminInitials = adminName.slice(0, 2).toUpperCase();
+  const adminAvatarUrl = profile?.avatar_url ?? "";
 
   function handleViewAsStudent() {
     setViewAsStudent(true);
@@ -169,22 +177,41 @@ export default function AdminLayout() {
 
         <SidebarFooter className="pt-2">
           <div className="ova-laser-line mb-2 opacity-55" aria-hidden="true" />
-          <div className="flex items-center justify-between gap-2 px-2 py-1 group-data-[collapsible=icon]:justify-center">
-            <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-              <p className="truncate font-mono text-sm text-foreground">
-                {user?.email}
-              </p>
-              <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
-                Adm Master
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-2 px-1.5 py-1 group-data-[collapsible=icon]:justify-center">
+            <Link
+              to="/admin/perfil"
+              title="Editar perfil e avatar do Adm Master"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-secondary/12"
+            >
+              <Avatar className="size-9 shrink-0 rounded-lg ring-1 ring-amber-400/60">
+                {adminAvatarUrl && (
+                  <AvatarImage
+                    src={adminAvatarUrl}
+                    alt={adminName}
+                    className="rounded-lg object-cover"
+                  />
+                )}
+                <AvatarFallback className="rounded-lg bg-gradient-to-br from-amber-500/35 to-primary/35 font-mono text-sm font-bold text-foreground">
+                  {adminInitials}
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 group-data-[collapsible=icon]:hidden">
+                <p className="truncate font-mono text-sm text-foreground">
+                  {adminName}
+                </p>
+                <p className="flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-amber-300">
+                  <UserCog className="size-3" />
+                  Perfil / Avatar
+                </p>
+              </div>
+            </Link>
             <Button
               type="button"
               size="icon"
               variant="ghost"
               onClick={handleLogout}
               aria-label="Encerrar sessão"
-              className="size-8 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+              className="size-8 shrink-0 text-muted-foreground hover:bg-destructive/15 hover:text-destructive group-data-[collapsible=icon]:hidden"
             >
               <LogOut className="size-4" />
             </Button>

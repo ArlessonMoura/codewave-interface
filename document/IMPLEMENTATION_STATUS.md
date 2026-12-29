@@ -10,7 +10,7 @@
 
 **Todas as Fases funcionais da v2.0 (Fases 01 a 04 e Fases 06 a 09 — `TASK-001` a `TASK-016` e `TASK-019` a `TASK-032`) estão concluídas em código e o backend Supabase (`Trilha Neon Platform`) está 100% provisionado e auditado!**
 
-A plataforma completa está operacional nos dois caminhos pós-login (**Estudante** e **Adm Master**), incluindo o **Studio de Conteúdo estilo VS Code (`/admin/studio`)** em 3 painéis e o banco remoto no Supabase (`sa-east-1`, Postgres 17) com as 4 migrations aplicadas (`001`..`004`), 13 tabelas sob RLS estrito, bucket `lesson-media`, 17 trilhas oficiais populadas e Edge Function `admin-delete-user` ativa (`verify_jwt: true`). Restam apenas a configuração do `.env.local` + criação da primeira conta `admin_master` e a **Fase 05** (`TASK-017` suíte Vitest + RTL e `TASK-018` auditoria final/code-splitting do chunk base/`README.md`).
+A plataforma completa está operacional nos dois caminhos pós-login (**Estudante** e **Adm Master**), incluindo o **Studio de Conteúdo estilo VS Code (`/admin/studio`)** em 3 painéis com upload de imagem por trilha, **Avatares** para Estudante e Adm Master e o banco remoto no Supabase (`sa-east-1`, Postgres 17) com as **7 migrations aplicadas (`001`..`007`)**, 13 tabelas sob RLS estrito, 3 buckets Storage (`lesson-media`, `track-icons`, `avatars`), 17 trilhas com ícones no banco (zero `.svg` estático em `public/img/`), 31 módulos e 127 aulas populados, e Edge Function `admin-delete-user` ativa (`verify_jwt: true`). Restam apenas a **Fase 05** (`TASK-017` suíte Vitest + RTL e `TASK-018` auditoria final/code-splitting do chunk base/`README.md`).
 
 ---
 
@@ -68,7 +68,7 @@ A plataforma completa está operacional nos dois caminhos pós-login (**Estudant
 | --- | --- | --- | --- |
 | **Lint** | `npm run lint` | **APROVADO** (exit code `0`) | 0 erros, 0 warnings (ESLint 10 + React Hooks 7) |
 | **Build de produção** | `npm run build` | **APROVADO** (exit code `0`) | Vite 8 gerou `dist/` com chunks lazy separados para `AdminLayout`, `AdminDashboardPage` (Recharts) e `AdminStudioPage` (Tiptap) |
-| **Migrations Supabase** | MCP `apply_migration` (`001`..`004`) | **APROVADO** | 13 tabelas `public.*` com `rls_enabled: true`, view `v_referral_eligibility` com `security_invoker`, 17 trilhas oficiais (`3` extras) e bucket `lesson-media` criados |
+| **Migrations Supabase** | MCP `apply_migration` (`001`..`007`) | **APROVADO** | 13 tabelas `public.*` com `rls_enabled: true`, `17` trilhas com ícones no banco (`0` `/img/` legados), `31` módulos, `127` aulas, `profiles.avatar_url` e 3 buckets (`lesson-media`, `track-icons`, `avatars`) |
 | **Edge Function** | MCP `deploy_edge_function` (`admin-delete-user`) | **APROVADO** | `status: ACTIVE`, `version: 1`, `verify_jwt: true` |
 | **Auditores Supabase** | MCP `get_advisors` (`security` e `performance`) | **APROVADO** | 0 avisos de performance (apenas `INFO` `unused_index` em banco novo); helpers internos movidos para schema `private`; apenas RPCs intencionais (`validate_invite_key` e `consume_invite_key`) + `rls_auto_enable` do Supabase permanecem em `public` |
 | **Teste RPC Convite** | MCP `execute_sql` (`validate_invite_key`) | **APROVADO** | Chave inexistente retornou `false` sem expor registros |

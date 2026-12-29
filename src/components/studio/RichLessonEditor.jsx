@@ -307,7 +307,7 @@ export function RichLessonEditor({
 
   function insertImageByUrl(e) {
     e.preventDefault();
-    if (!imgUrl.trim().startsWith("http") && !imgUrl.trim().startsWith("/img/")) {
+    if (!imgUrl.trim().startsWith("http") && !imgUrl.trim().startsWith("data:image/")) {
       toast.error("INFORME_UMA_URL_HTTPS_OU_/IMG/...");
       return;
     }
@@ -727,7 +727,7 @@ export function RichLessonEditor({
 
           <form onSubmit={insertImageByUrl} className="flex flex-wrap gap-2">
             <Input
-              placeholder="Ou cole a URL da imagem (https://... ou /img/...)"
+              placeholder="Ou cole a URL da imagem (https://...)"
               value={imgUrl}
               onChange={(e) => setImgUrl(e.target.value)}
               className="ova-input-hud h-10 flex-1 text-sm"

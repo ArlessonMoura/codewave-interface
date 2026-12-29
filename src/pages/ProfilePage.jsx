@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
+import { AvatarUploader } from "@/components/profile/AvatarUploader";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,7 +18,14 @@ import { getAccessStatusLabel } from "@/lib/domainLabels";
 import { authService } from "@/services/authService";
 
 export default function ProfilePage() {
-  const { user, profile, accessState, isAdminMaster, isDevPreview } = useAuth();
+  const {
+    user,
+    profile,
+    accessState,
+    isAdminMaster,
+    viewAsStudent,
+    isDevPreview,
+  } = useAuth();
   const [email, setEmail] = useState(user?.email ?? "");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -125,7 +133,9 @@ export default function ProfilePage() {
 
         <div className="ova-laser-line opacity-75" aria-hidden="true" />
 
-        <CardContent className="px-6 py-6">
+        <CardContent className="space-y-6 px-6 py-6">
+          <AvatarUploader />
+
           <form
             id="edit-profile-form"
             onSubmit={handleSubmit}
@@ -184,7 +194,9 @@ export default function ProfilePage() {
             variant="outline"
             className="w-full border-secondary/45 bg-secondary/8 font-mono uppercase tracking-[0.2em] text-secondary hover:bg-secondary/18 hover:text-secondary sm:w-auto"
           >
-            <Link to="/home">VOLTAR</Link>
+            <Link to={isAdminMaster && !viewAsStudent ? "/admin" : "/home"}>
+              VOLTAR
+            </Link>
           </Button>
 
           <Button

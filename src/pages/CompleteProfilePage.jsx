@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { LogOut, Search, ShieldAlert, UserCheck } from "lucide-react";
 import { toast } from "sonner";
+import { AvatarUploader } from "@/components/profile/AvatarUploader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -254,6 +255,8 @@ export default function CompleteProfilePage() {
               <h2 className="font-mono text-xs uppercase tracking-[0.22em] text-secondary">
                 01 // DADOS_PESSOAIS_E_CONTATO
               </h2>
+
+              <AvatarUploader compact />
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="grid gap-2 sm:col-span-2">

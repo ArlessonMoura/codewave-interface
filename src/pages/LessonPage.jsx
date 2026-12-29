@@ -20,10 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
-import {
-  buildTopicLessonSlug,
-  getTechnologyBySlug,
-} from "@/data/technologies";
+import { buildTopicLessonSlug } from "@/data/technologies";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
@@ -100,21 +97,28 @@ function buildDefaultLessonHtml(tech, lesson) {
 
 export default function LessonPage() {
   const { slug, lessonSlug } = useParams();
-  const { user, isAdminMaster, accessState } = useAuth();
-  const [tech, setTech] = useState(() => getTechnologyBySlug(slug));
+  const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
+  const [tech, setTech] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
 
   useEffect(() => {
     let active = true;
     contentService
-      .fetchTrackBySlug(slug, { includeDrafts: isAdminMaster })
+      .fetchTrackBySlug(slug, { includeDrafts: isAdminMaster, isDevPreview })
       .then(({ track }) => {
-        if (active) setTech(track);
+        if (active) {
+          setTech(track);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [slug, isAdminMaster]);
+  }, [slug, isAdminMaster, isDevPreview]);
 
   useEffect(() => {
     let active = true;
@@ -134,6 +138,16 @@ export default function LessonPage() {
     currentIndex >= 0 && currentIndex < lessons.length - 1
       ? lessons[currentIndex + 1]
       : null;
+
+  if (loading) {
+    return (
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-8 text-center">
+        <p className="font-mono text-sm uppercase tracking-[0.2em] text-secondary">
+          CARREGANDO_AULA_DO_BANCO...
+        </p>
+      </Card>
+    );
+  }
 
   if (!tech || !currentLesson) {
     return (

@@ -193,8 +193,10 @@ src/
 | `public.user_lesson_progress`, `public.project_submissions`, `public.lesson_form_responses` | Progresso do estudante, entregas de projetos e respostas de quizzes/checklists/forms das aulas. | Estudante gerencia apenas seus próprios registros (`auth.uid()`); `admin_master` lê/revisa/edita/deleta qualquer registro. |
 | `public.admin_audit_logs` | Trilha imutável (`admin_id`, `target_table`, `target_id`, `action`, `before_data`, `after_data`, `reason`, `created_at`). | Somente `INSERT` (via RPC/trigger administrativa) e `SELECT` pelo `admin_master`; proibido `UPDATE`/`DELETE` para preservar integridade da auditoria. |
 
-### 5.3. Supabase Storage (Mídias do Studio)
-- Bucket `lesson-media`: upload de imagens das aulas e emblemas customizados de novas tecnologias exclusivo para `admin_master`; leitura autenticada para exibição nas aulas.
+### 5.3. Supabase Storage (Mídias do Studio, Cards e Avatares)
+- Bucket `lesson-media` (privado): upload de imagens das aulas exclusivo para `admin_master`; leitura autenticada via URL assinada.
+- Bucket `track-icons` (leitura pública, limite 2 MB, SVG/PNG/JPG/WebP): upload/edição/remoção de imagens dos cards de trilhas exclusivo para `admin_master`; URL gravada em `public.tracks.icon_url` (os 17 ícones iniciais foram migrados integralmente de `public/img/` para `public.tracks.icon_url`).
+- Bucket `avatars` (leitura pública, limite 2 MB, PNG/JPG/WebP/GIF): cada usuário autenticado (`student` ou `admin_master`) gerencia apenas sua própria pasta `{auth.uid()}/*` via RLS, persistindo a URL em `public.profiles.avatar_url`.
 
 ---
 

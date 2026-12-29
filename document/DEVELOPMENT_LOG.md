@@ -8,6 +8,46 @@
 
 ---
 
+## 2026-12-29 — Gerador de Prompt IA para Artes SVG dos Novos Cards no Studio
+
+### Contexto
+Adicionada ferramenta no Studio (`/admin/studio`) para copiar um prompt técnico completo de geração de arte SVG coerente com a estética Vaporwave/OVA da Trilha Neon ao criar ou editar cards de trilhas.
+
+### Alterações
+- Criado `src/lib/trackIconPrompt.js` (`buildTrackSvgPrompt`), interpolando automaticamente nome da tecnologia, bloco (`Fundamentos`, `Front-end`, `Back-end`, `Especial`), paleta neon oficial, `viewBox="0 0 128 128"`, fundo transparente, traços arredondados, gradientes e limite de peso do arquivo.
+- Atualizado `src/components/studio/StudioExplorer.jsx` com o botão **Copiar prompt IA (SVG)** tanto no formulário de criação (**+ Trilha**) quanto na edição inline de qualquer card existente.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados (`0` erros, `0` warnings).
+
+---
+
+## 2026-12-29 — Catálogo/Aulas 100% no Banco, Migração dos 17 Ícones SVG e Sistema de Avatar (Estudante + Adm Master)
+
+### Contexto
+Eliminação completa de dados hardcoded/mocks quando conectado ao Supabase real: migração dos 17 ícones `.svg` de `public/img/` e de todos os módulos/tópicos para o Postgres (`public.tracks`, `public.modules`, `public.lessons`), suporte a upload de imagem ao criar/editar cards de trilhas no Studio e implementação de Avatar (upload do PC/dispositivo) para perfis de Estudante e Adm Master.
+
+### Alterações
+- **Banco e Storage (`005`..`007` aplicadas remotamente):**
+  - `supabase/migrations/005_media_storage_and_avatars.sql`: adicionada coluna `profiles.avatar_url` e criados buckets `track-icons` (upload exclusivo `admin_master`) e `avatars` (isolado por pasta `{auth.uid()}/*` via RLS).
+  - `supabase/migrations/006_migrate_track_icons.sql`: migrados os 17 `.svg` para `public.tracks.icon_url` e removidos todos os 17 `.svg` estáticos de `public/img/`.
+  - `supabase/migrations/007_seed_modules_and_lessons.sql`: populados integralmente os `31` módulos e as `127` aulas oficiais em `public.modules` e `public.lessons`.
+- **Catálogo e Studio 100% orientados ao banco:**
+  - `src/services/contentService.js`, `src/pages/HomePage.jsx`, `src/pages/TrackDetailPage.jsx`, `src/pages/LessonPage.jsx`: removidos estados iniciais/fallbacks hardcoded quando o Supabase está configurado (com fallback visual `<Layers />` em `TechCatalog`/`TrackDetailPage` caso uma trilha nova não tenha imagem).
+  - `src/services/studioService.js`, `src/components/studio/StudioExplorer.jsx`, `src/pages/admin/AdminStudioPage.jsx`: adicionados `uploadTrackIcon` (bucket `track-icons`), `updateTrack` e controles de upload/troca de imagem + arquivamento ao criar ou editar cards de trilhas no Explorador.
+- **Avatar para Estudante e Adm Master:**
+  - `src/services/profileService.js`: adicionados `avatar_url` no select de `profiles`, `uploadAvatar` (bucket `avatars`) e `removeAvatar`.
+  - Criado `src/components/profile/AvatarUploader.jsx` integrado em `ProfilePage.jsx` e `CompleteProfilePage.jsx`.
+  - Exibição real do avatar em `NavUser.jsx`, `AdminLayout.jsx` (com rota `/admin/perfil` em `App.jsx`) e `AdminStudentsPage.jsx` (lista e drawer lateral).
+- Atualizados `document/ARCHITECTURE.md`, `document/IMPLEMENTATION_STATUS.md` e `document/DEVELOPMENT_LOG.md`.
+
+### Resultado
+- `execute_sql`: `17` trilhas com ícones no banco (`0` `/img/` legados), `31` módulos, `127` aulas e buckets `avatars` + `track-icons` confirmados.
+- `get_advisors`: zero alertas de desempenho e nenhum novo alerta de segurança.
+- `npm run lint` e `npm run build` aprovados (`0` erros, `0` warnings; `dist/img` vazio).
+
+---
+
 ## 2026-12-29 — Correção de Bug: Perfil `admin_master` Contabilizado como Estudante Inadimplente no BI
 
 ### Contexto

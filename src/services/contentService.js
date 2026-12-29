@@ -93,88 +93,68 @@ function getLocalFallbackTracks(includeDrafts) {
 
 /**
  * Serviço de catálogo e conteúdo (BR-024):
- * - Consulta `tracks`, `modules` e `lessons` no Supabase quando configurado e populado.
- * - Em modo local / PREVIEW_DEV, sincroniza instantaneamente com edições feitas no Studio VS Code!
+ * - Quando o Supabase está configurado (fora do PREVIEW_DEV), lê 100% de
+ *   `tracks`, `modules` e `lessons` no banco de dados (zero mock/hardcode).
+ * - Em modo offline / PREVIEW_DEV, sincroniza localmente com o Studio VS Code.
  */
 export const contentService = {
-  async fetchTracks({ includeDrafts = false } = {}) {
-    if (!isSupabaseConfigured || !supabase) {
+  async fetchTracks({ includeDrafts = false, isDevPreview = false } = {}) {
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
       return { tracks: getLocalFallbackTracks(includeDrafts), source: "local" };
     }
 
-    try {
-      let query = supabase
-        .from("tracks")
-        .select(
-          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_html, order_index, status, deleted_at))"
-        )
-        .is("deleted_at", null)
-        .order("order_index", { ascending: true });
+    let query = supabase
+      .from("tracks")
+      .select(
+        "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_html, order_index, status, deleted_at))"
+      )
+      .is("deleted_at", null)
+      .order("order_index", { ascending: true });
 
-      if (!includeDrafts) {
-        query = query.eq("status", "published");
-      }
-
-      const { data, error } = await query;
-      if (error || !Array.isArray(data) || data.length === 0) {
-        return {
-          tracks: getLocalFallbackTracks(includeDrafts),
-          source: "local",
-        };
-      }
-
-      const normalized = data.map((row) =>
-        normalizeRemoteTrack(row, includeDrafts)
-      );
-      const enriched = normalized.map((track) => {
-        if (track.modules.length > 0) return track;
-        const localSeed = getTechnologyBySlug(track.slug);
-        return localSeed ? { ...track, modules: localSeed.modules } : track;
-      });
-
-      return { tracks: enriched, source: "supabase" };
-    } catch {
-      return { tracks: getLocalFallbackTracks(includeDrafts), source: "local" };
+    if (!includeDrafts) {
+      query = query.eq("status", "published");
     }
+
+    const { data, error } = await query;
+    if (error) {
+      throw error;
+    }
+
+    const normalized = (data ?? []).map((row) =>
+      normalizeRemoteTrack(row, includeDrafts)
+    );
+
+    return { tracks: normalized, source: "supabase" };
   },
 
-  async fetchTrackBySlug(slug, { includeDrafts = false } = {}) {
-    const localTracks = getLocalFallbackTracks(includeDrafts);
-    const localFallback =
-      localTracks.find((t) => t.slug === slug) ?? getTechnologyBySlug(slug);
-
-    if (!isSupabaseConfigured || !supabase) {
+  async fetchTrackBySlug(slug, { includeDrafts = false, isDevPreview = false } = {}) {
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const localTracks = getLocalFallbackTracks(includeDrafts);
+      const localFallback =
+        localTracks.find((t) => t.slug === slug) ?? getTechnologyBySlug(slug);
       return { track: localFallback, source: "local" };
     }
 
-    try {
-      let query = supabase
-        .from("tracks")
-        .select(
-          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_html, order_index, status, deleted_at))"
-        )
-        .eq("slug", slug)
-        .is("deleted_at", null);
+    let query = supabase
+      .from("tracks")
+      .select(
+        "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_html, order_index, status, deleted_at))"
+      )
+      .eq("slug", slug)
+      .is("deleted_at", null);
 
-      if (!includeDrafts) {
-        query = query.eq("status", "published");
-      }
-
-      const { data, error } = await query.maybeSingle();
-      if (error || !data) {
-        return { track: localFallback, source: "local" };
-      }
-
-      const normalized = normalizeRemoteTrack(data, includeDrafts);
-      if (normalized.modules.length === 0 && localFallback) {
-        return {
-          track: { ...normalized, modules: localFallback.modules },
-          source: "supabase",
-        };
-      }
-      return { track: normalized, source: "supabase" };
-    } catch {
-      return { track: localFallback, source: "local" };
+    if (!includeDrafts) {
+      query = query.eq("status", "published");
     }
+
+    const { data, error } = await query.maybeSingle();
+    if (error) {
+      throw error;
+    }
+
+    return {
+      track: data ? normalizeRemoteTrack(data, includeDrafts) : null,
+      source: "supabase",
+    };
   },
 };

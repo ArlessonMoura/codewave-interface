@@ -189,7 +189,7 @@ export const profileService = {
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select(
-        "id, email, role, full_name, phone, has_whatsapp, address_cep, address_street, address_number, address_complement, address_neighborhood, address_city, address_state, birth_date, is_minor, profile_completed, was_referred, referred_by_user_id, referred_by_name"
+        "id, email, role, full_name, avatar_url, phone, has_whatsapp, address_cep, address_street, address_number, address_complement, address_neighborhood, address_city, address_state, birth_date, is_minor, profile_completed, was_referred, referred_by_user_id, referred_by_name"
       )
       .eq("id", userId)
       .is("deleted_at", null)
@@ -259,5 +259,65 @@ export const profileService = {
     }
 
     return this.fetchUserContext(userId);
+  },
+
+  async uploadAvatar(userId, file) {
+    if (!file) return null;
+    const allowed = [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/gif",
+    ];
+    if (!allowed.includes(file.type)) {
+      throw new Error("FORMATO_AVATAR_INVÁLIDO");
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      throw new Error("AVATAR_MUITO_GRANDE");
+    }
+
+    if (!isSupabaseConfigured || !supabase || !userId) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("ERRO_LEITURA_AVATAR"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+    const filePath = `${userId}/avatar.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("avatars")
+      .upload(filePath, file, {
+        upsert: true,
+        contentType: file.type,
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: publicData } = supabase.storage
+      .from("avatars")
+      .getPublicUrl(filePath);
+
+    const avatarUrl = `${publicData.publicUrl}?v=${Date.now()}`;
+
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ avatar_url: avatarUrl })
+      .eq("id", userId);
+
+    if (updateError) throw updateError;
+    return avatarUrl;
+  },
+
+  async removeAvatar(userId) {
+    if (!isSupabaseConfigured || !supabase || !userId) return;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ avatar_url: null })
+      .eq("id", userId);
+    if (error) throw error;
   },
 };

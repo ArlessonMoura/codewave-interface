@@ -93,50 +93,46 @@ function writeLocalStudioTree(tree) {
 export const studioService = {
   async loadTree({ isDevPreview = false } = {}) {
     if (!isDevPreview && isSupabaseConfigured && supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("tracks")
-          .select(
-            "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_json, content_html, order_index, status, deleted_at))"
-          )
-          .is("deleted_at", null)
-          .order("order_index", { ascending: true });
+      const { data, error } = await supabase
+        .from("tracks")
+        .select(
+          "id, slug, name, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, content_json, content_html, order_index, status, deleted_at))"
+        )
+        .is("deleted_at", null)
+        .order("order_index", { ascending: true });
 
-        if (!error && Array.isArray(data) && data.length > 0) {
-          const remoteTree = data.map((trk) => ({
-            id: trk.id,
-            slug: trk.slug,
-            name: trk.name,
-            block: trk.block,
-            category: trk.category,
-            categoryLabel: trk.category_label,
-            extra: Boolean(trk.is_extra),
-            img: trk.icon_url,
-            order_index: trk.order_index,
-            status: trk.status,
-            modules: (trk.modules ?? [])
-              .filter((m) => !m.deleted_at)
-              .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
-              .map((m) => ({
-                id: m.id,
-                slug: m.slug,
-                title: m.title,
-                meta: m.meta ?? "",
-                tag: m.tag ?? "",
-                desc: m.description ?? "",
-                project: m.project_prompt ?? "",
-                order_index: m.order_index,
-                status: m.status,
-                lessons: (m.lessons ?? [])
-                  .filter((l) => !l.deleted_at)
-                  .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)),
-              })),
-          }));
-          return { tree: remoteTree, source: "supabase" };
-        }
-      } catch {
-        // cai no fallback local
-      }
+      if (error) throw error;
+
+      const remoteTree = (data ?? []).map((trk) => ({
+        id: trk.id,
+        slug: trk.slug,
+        name: trk.name,
+        block: trk.block,
+        category: trk.category,
+        categoryLabel: trk.category_label,
+        extra: Boolean(trk.is_extra),
+        img: trk.icon_url || "",
+        order_index: trk.order_index,
+        status: trk.status,
+        modules: (trk.modules ?? [])
+          .filter((m) => !m.deleted_at)
+          .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
+          .map((m) => ({
+            id: m.id,
+            slug: m.slug,
+            title: m.title,
+            meta: m.meta ?? "",
+            tag: m.tag ?? "",
+            desc: m.description ?? "",
+            project: m.project_prompt ?? "",
+            order_index: m.order_index,
+            status: m.status,
+            lessons: (m.lessons ?? [])
+              .filter((l) => !l.deleted_at)
+              .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)),
+          })),
+      }));
+      return { tree: remoteTree, source: "supabase" };
     }
 
     const cached = readLocalStudioTree();
@@ -147,7 +143,52 @@ export const studioService = {
     return { tree: initial, source: "local" };
   },
 
-  async createTrack(tree, { name, block = "Fundamentos", img = "/img/fundamentos.svg" }, { isDevPreview }) {
+  async uploadTrackIcon(file, { isDevPreview = false } = {}) {
+    if (!file) return "";
+    const allowed = [
+      "image/svg+xml",
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+    ];
+    if (!allowed.includes(file.type)) {
+      throw new Error("FORMATO_IMAGEM_INVÁLIDO");
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      throw new Error("IMAGEM_MUITO_GRANDE");
+    }
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+      const filePath = `cards/${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}.${ext}`;
+
+      const { error } = await supabase.storage
+        .from("track-icons")
+        .upload(filePath, file, {
+          upsert: false,
+          contentType: file.type,
+        });
+
+      if (error) throw error;
+
+      const { data } = supabase.storage
+        .from("track-icons")
+        .getPublicUrl(filePath);
+
+      return data?.publicUrl ?? "";
+    }
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("ERRO_LEITURA_IMAGEM"));
+      reader.readAsDataURL(file);
+    });
+  },
+
+  async createTrack(tree, { name, block = "Fundamentos", img = "" }, { isDevPreview }) {
     const meta = BLOCK_MAP[block] ?? BLOCK_MAP.Fundamentos;
     const slug = slugify(name);
     const newTrack = {
@@ -158,7 +199,7 @@ export const studioService = {
       category: meta.category,
       categoryLabel: meta.categoryLabel,
       extra: meta.extra,
-      img: img.trim() || "/img/fundamentos.svg",
+      img: (img || "").trim(),
       order_index: tree.length + 1,
       status: "published",
       modules: [],
@@ -185,8 +226,46 @@ export const studioService = {
     }
 
     const nextTree = [...tree, newTrack];
-    writeLocalStudioTree(nextTree);
+    if (isDevPreview) writeLocalStudioTree(nextTree);
     return { tree: nextTree, created: newTrack };
+  },
+
+  async updateTrack(tree, trackId, { name, block, img }, { isDevPreview }) {
+    const meta = BLOCK_MAP[block] ?? BLOCK_MAP.Fundamentos;
+    const trimmedName = name.trim();
+    const trimmedImg = (img || "").trim();
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from("tracks")
+        .update({
+          name: trimmedName,
+          block,
+          category: meta.category,
+          category_label: meta.categoryLabel,
+          is_extra: meta.extra,
+          icon_url: trimmedImg,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", trackId);
+      if (error) throw error;
+    }
+
+    const nextTree = tree.map((t) =>
+      t.id === trackId
+        ? {
+            ...t,
+            name: trimmedName,
+            block,
+            category: meta.category,
+            categoryLabel: meta.categoryLabel,
+            extra: meta.extra,
+            img: trimmedImg,
+          }
+        : t
+    );
+    if (isDevPreview) writeLocalStudioTree(nextTree);
+    return nextTree;
   },
 
   async createModule(tree, trackId, { title }, { isDevPreview }) {

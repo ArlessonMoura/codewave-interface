@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -267,7 +268,23 @@ export default function AdminStudentsPage() {
                   key={stu.id}
                   className="flex flex-col gap-4 px-6 py-5 transition-colors hover:bg-secondary/8 lg:flex-row lg:items-center lg:justify-between"
                 >
-                  <div className="space-y-2">
+                  <div className="flex items-start gap-3.5">
+                    <Avatar className="mt-0.5 size-12 shrink-0 rounded-xl ring-1 ring-secondary/45">
+                      {stu.avatar_url && (
+                        <AvatarImage
+                          src={stu.avatar_url}
+                          alt={stu.full_name || stu.email}
+                          className="rounded-xl object-cover"
+                        />
+                      )}
+                      <AvatarFallback className="rounded-xl bg-gradient-to-br from-primary/35 to-secondary/30 font-mono text-base font-bold text-foreground">
+                        {(stu.full_name || stu.email || "AL")
+                          .slice(0, 2)
+                          .toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="text-lg font-semibold text-foreground">
                         {stu.full_name || "Sem nome"}
@@ -314,6 +331,7 @@ export default function AdminStudentsPage() {
                         {stu.progress_pct}%
                       </strong>
                     </p>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
@@ -357,16 +375,34 @@ export default function AdminStudentsPage() {
           {selectedStudent && (
             <div className="space-y-6 pb-8">
               <SheetHeader className="space-y-2 p-0 pr-12 text-left">
-                <div className="font-mono text-sm uppercase tracking-[0.18em] text-amber-300">
-                  CONSOLE_DE_GERENCIAMENTO // {selectedStudent.cohort_name}
+                <div className="flex items-center gap-4">
+                  <Avatar className="size-16 shrink-0 rounded-2xl ring-2 ring-secondary/55">
+                    {selectedStudent.avatar_url && (
+                      <AvatarImage
+                        src={selectedStudent.avatar_url}
+                        alt={selectedStudent.full_name || selectedStudent.email}
+                        className="rounded-2xl object-cover"
+                      />
+                    )}
+                    <AvatarFallback className="rounded-2xl bg-gradient-to-br from-primary/35 to-secondary/30 font-mono text-2xl font-bold text-foreground">
+                      {(selectedStudent.full_name || selectedStudent.email || "AL")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 space-y-1">
+                    <div className="font-mono text-sm uppercase tracking-[0.18em] text-amber-300">
+                      CONSOLE_DE_GERENCIAMENTO // {selectedStudent.cohort_name}
+                    </div>
+                    <SheetTitle className="font-mono text-3xl font-bold text-foreground sm:text-4xl">
+                      {selectedStudent.full_name || "Sem nome"}
+                    </SheetTitle>
+                    <SheetDescription className="text-base text-secondary">
+                      {selectedStudent.email} •{" "}
+                      {selectedStudent.phone || "Sem celular cadastrado"}
+                    </SheetDescription>
+                  </div>
                 </div>
-                <SheetTitle className="font-mono text-3xl font-bold text-foreground sm:text-4xl">
-                  {selectedStudent.full_name}
-                </SheetTitle>
-                <SheetDescription className="text-base text-secondary">
-                  {selectedStudent.email} •{" "}
-                  {selectedStudent.phone || "Sem celular cadastrado"}
-                </SheetDescription>
               </SheetHeader>
 
               {/* Abas amplas e de alto contraste */}

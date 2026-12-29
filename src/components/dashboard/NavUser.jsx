@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { ChevronsUpDown, LogOut, UserCog } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,12 +27,14 @@ function getInitials(email) {
 
 export function NavUser() {
   const { isMobile } = useSidebar();
-  const { user, signOut } = useAuth();
+  const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
 
   const email = user?.email ?? "membro@neon.com";
-  const displayName = email.split("@")[0] || "Membro Neon";
-  const initials = getInitials(email);
+  const displayName =
+    profile?.full_name?.trim() || email.split("@")[0] || "Membro Neon";
+  const avatarUrl = profile?.avatar_url ?? "";
+  const initials = getInitials(profile?.full_name || email);
 
   async function handleSignOut() {
     try {
@@ -54,6 +56,13 @@ export function NavUser() {
               className="rounded-lg border border-primary/25 bg-primary/8 transition-all hover:border-secondary/50 hover:bg-secondary/12 data-[state=open]:border-secondary/60 data-[state=open]:bg-secondary/15"
             >
               <Avatar className="size-8 rounded-lg ring-1 ring-primary/50">
+                {avatarUrl && (
+                  <AvatarImage
+                    src={avatarUrl}
+                    alt={displayName}
+                    className="rounded-lg object-cover"
+                  />
+                )}
                 <AvatarFallback className="rounded-lg bg-gradient-to-br from-primary/35 to-secondary/30 font-mono text-sm font-bold text-foreground">
                   {initials}
                 </AvatarFallback>
@@ -79,6 +88,13 @@ export function NavUser() {
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2.5 px-2.5 py-2 text-left text-sm">
                 <Avatar className="size-8 rounded-lg ring-1 ring-secondary/50">
+                  {avatarUrl && (
+                    <AvatarImage
+                      src={avatarUrl}
+                      alt={displayName}
+                      className="rounded-lg object-cover"
+                    />
+                  )}
                   <AvatarFallback className="rounded-lg bg-gradient-to-br from-primary/35 to-secondary/30 font-mono text-sm font-bold text-foreground">
                     {initials}
                   </AvatarFallback>

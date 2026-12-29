@@ -110,6 +110,7 @@ function App() {
             <Route path="turmas" element={<AdminCohortsPage />} />
             <Route path="convites" element={<AdminInvitesPage />} />
             <Route path="studio" element={<AdminStudioPage />} />
+            <Route path="perfil" element={<ProfilePage />} />
           </Route>
         </Route>
       </Route>

@@ -22,7 +22,6 @@ import { useAuth } from "@/context/AuthContext";
 import {
   buildTopicLessonSlug,
   COURSE_META,
-  getTechnologyBySlug,
   getTechnologyChecklistIds,
 } from "@/data/technologies";
 import { contentService } from "@/services/contentService";
@@ -40,22 +39,29 @@ const WHATSAPP_EXTRA_URL =
 
 export default function TrackDetailPage() {
   const { slug } = useParams();
-  const { user, isAdminMaster, accessState } = useAuth();
-  const [tech, setTech] = useState(() => getTechnologyBySlug(slug));
+  const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
+  const [tech, setTech] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
 
   useEffect(() => {
     let active = true;
     contentService
-      .fetchTrackBySlug(slug, { includeDrafts: isAdminMaster })
+      .fetchTrackBySlug(slug, { includeDrafts: isAdminMaster, isDevPreview })
       .then(({ track }) => {
-        if (active) setTech(track);
+        if (active) {
+          setTech(track);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
       });
 
     return () => {
       active = false;
     };
-  }, [slug, isAdminMaster]);
+  }, [slug, isAdminMaster, isDevPreview]);
 
   useEffect(() => {
     let active = true;
@@ -66,6 +72,16 @@ export default function TrackDetailPage() {
       active = false;
     };
   }, [user?.id]);
+
+  if (loading) {
+    return (
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-8 text-center">
+        <p className="font-mono text-sm uppercase tracking-[0.2em] text-secondary">
+          CARREGANDO_TRILHA_DO_BANCO...
+        </p>
+      </Card>
+    );
+  }
 
   if (!tech) {
     return (
@@ -157,13 +173,17 @@ export default function TrackDetailPage() {
 
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
           <div className="ova-icon-dock flex size-24 shrink-0 items-center justify-center rounded-2xl p-3">
-            <img
-              src={tech.img}
-              alt={`Emblema ${tech.name}`}
-              width={72}
-              height={72}
-              className="size-18 object-contain drop-shadow-[0_0_12px_rgba(0,245,255,0.45)]"
-            />
+            {tech.img ? (
+              <img
+                src={tech.img}
+                alt={`Emblema ${tech.name}`}
+                width={72}
+                height={72}
+                className="size-18 object-contain drop-shadow-[0_0_12px_rgba(0,245,255,0.45)]"
+              />
+            ) : (
+              <Layers className="size-12 text-secondary/75" />
+            )}
           </div>
 
           <div className="flex-1 space-y-2">

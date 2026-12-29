@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { Link } from "react-router";
-import { Lock, Sparkles } from "lucide-react";
+import { Layers, Lock, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -137,16 +137,20 @@ export function TechCatalog({
                           : "border-secondary/25 bg-[radial-gradient(circle_at_center,rgba(0,245,255,0.14)_0%,rgba(255,20,200,0.06)_52%,transparent_75%)] group-hover:border-secondary/65 group-hover:shadow-[0_0_28px_rgba(0,245,255,0.22),inset_0_0_20px_rgba(255,20,200,0.16)]"
                       }`}
                     >
-                      <img
-                        src={tech.img}
-                        alt={`Emblema ${tech.name}`}
-                        width={96}
-                        height={96}
-                        loading="lazy"
-                        className={`size-24 object-contain drop-shadow-[0_0_12px_rgba(0,245,255,0.32)] transition-transform duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_18px_rgba(255,20,200,0.55)] ${
-                          isLockedExtra ? "opacity-80" : ""
-                        }`}
-                      />
+                      {tech.img ? (
+                        <img
+                          src={tech.img}
+                          alt={`Emblema ${tech.name}`}
+                          width={96}
+                          height={96}
+                          loading="lazy"
+                          className={`size-24 object-contain drop-shadow-[0_0_12px_rgba(0,245,255,0.32)] transition-transform duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_18px_rgba(255,20,200,0.55)] ${
+                            isLockedExtra ? "opacity-80" : ""
+                          }`}
+                        />
+                      ) : (
+                        <Layers className="size-16 text-secondary/75" />
+                      )}
                     </div>
 
                     <h3 className="text-center font-mono text-2xl font-bold tracking-[0.14em] text-foreground transition-colors group-hover:text-secondary">
@@ -203,7 +207,7 @@ TechCatalog.propTypes = {
       name: PropTypes.string.isRequired,
       block: PropTypes.string.isRequired,
       extra: PropTypes.bool,
-      img: PropTypes.string.isRequired,
+      img: PropTypes.string,
       modules: PropTypes.arrayOf(
         PropTypes.shape({
           id: PropTypes.string.isRequired,
