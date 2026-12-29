@@ -54,11 +54,14 @@ as $$
   select exists (
     select 1
     from public.profiles
-    where id = auth.uid()
+    where id = (select auth.uid())
       and role = 'admin_master'
       and deleted_at is null
   );
 $$;
+
+revoke all on function public.is_admin_master() from public;
+grant execute on function public.is_admin_master() to authenticated;
 
 -- Trigger de proteção: impede que estudante altere seu próprio role ou deleted_at
 create or replace function public.guard_profile_sensitive_columns()
@@ -284,8 +287,10 @@ create index if not exists idx_payments_user_due on public.payments (user_id, du
 create index if not exists idx_payments_status on public.payments (status);
 
 -- 7. View de Alertas de Elegibilidade por Indicação (somente apoio visual ao Adm Master)
+--    security_invoker = true garante respeito integral às políticas RLS (Postgres 15+).
 --    NUNCA altera applied_discount_cents automaticamente (BR-022 / ADR-009).
-create or replace view public.v_referral_eligibility as
+create or replace view public.v_referral_eligibility
+with (security_invoker = true) as
 with referral_counts as (
   select
     p.referred_by_user_id as referrer_id,
@@ -328,6 +333,17 @@ left join referral_counts rc on rc.referrer_id = enr.user_id
 where enr.deleted_at is null
   and prof.deleted_at is null;
 
+revoke all on public.v_referral_eligibility from anon;
+grant select on public.v_referral_eligibility to authenticated;
+
+-- Índices adicionais em chaves estrangeiras para performance (Supabase Advisors)
+create index if not exists idx_guardian_verified_by on public.guardian_consents (verified_by);
+create index if not exists idx_invite_keys_cohort on public.invite_keys (cohort_id);
+create index if not exists idx_invite_keys_referred_by on public.invite_keys (referred_by_user_id);
+create index if not exists idx_invite_keys_used_by on public.invite_keys (used_by);
+create index if not exists idx_enrollments_discount_by on public.enrollments (discount_updated_by);
+create index if not exists idx_payments_enrollment on public.payments (enrollment_id);
+
 -- =============================================================================
 -- Row Level Security (RLS) — Isolamento Estrito (RNF-003, RNF-004)
 -- =============================================================================
@@ -351,20 +367,20 @@ drop policy if exists "profiles_select_own_or_admin" on public.profiles;
 create policy "profiles_select_own_or_admin"
   on public.profiles for select
   to authenticated
-  using ((id = auth.uid() and deleted_at is null) or public.is_admin_master());
+  using ((id = (select auth.uid()) and deleted_at is null) or public.is_admin_master());
 
 drop policy if exists "profiles_insert_own_or_admin" on public.profiles;
 create policy "profiles_insert_own_or_admin"
   on public.profiles for insert
   to authenticated
-  with check ((id = auth.uid() and role = 'student') or public.is_admin_master());
+  with check ((id = (select auth.uid()) and role = 'student') or public.is_admin_master());
 
 drop policy if exists "profiles_update_own_or_admin" on public.profiles;
 create policy "profiles_update_own_or_admin"
   on public.profiles for update
   to authenticated
-  using ((id = auth.uid() and deleted_at is null) or public.is_admin_master())
-  with check ((id = auth.uid() and deleted_at is null) or public.is_admin_master());
+  using ((id = (select auth.uid()) and deleted_at is null) or public.is_admin_master())
+  with check ((id = (select auth.uid()) and deleted_at is null) or public.is_admin_master());
 
 drop policy if exists "profiles_delete_admin_only" on public.profiles;
 create policy "profiles_delete_admin_only"
@@ -377,14 +393,14 @@ drop policy if exists "guardian_select_own_or_admin" on public.guardian_consents
 create policy "guardian_select_own_or_admin"
   on public.guardian_consents for select
   to authenticated
-  using (student_id = auth.uid() or public.is_admin_master());
+  using (student_id = (select auth.uid()) or public.is_admin_master());
 
 drop policy if exists "guardian_insert_own_or_admin" on public.guardian_consents;
 create policy "guardian_insert_own_or_admin"
   on public.guardian_consents for insert
   to authenticated
   with check (
-    (student_id = auth.uid() and verification_status = 'pending')
+    (student_id = (select auth.uid()) and verification_status = 'pending')
     or public.is_admin_master()
   );
 
@@ -414,43 +430,82 @@ create policy "cohorts_select_enrolled_or_admin"
         select 1
         from public.enrollments e
         where e.cohort_id = cohorts.id
-          and e.user_id = auth.uid()
+          and e.user_id = (select auth.uid())
           and e.deleted_at is null
       )
     )
   );
 
 drop policy if exists "cohorts_admin_write" on public.cohorts;
-create policy "cohorts_admin_write"
-  on public.cohorts for all
+drop policy if exists "cohorts_admin_insert" on public.cohorts;
+create policy "cohorts_admin_insert"
+  on public.cohorts for insert
+  to authenticated
+  with check (public.is_admin_master());
+
+drop policy if exists "cohorts_admin_update" on public.cohorts;
+create policy "cohorts_admin_update"
+  on public.cohorts for update
   to authenticated
   using (public.is_admin_master())
   with check (public.is_admin_master());
+
+drop policy if exists "cohorts_admin_delete" on public.cohorts;
+create policy "cohorts_admin_delete"
+  on public.cohorts for delete
+  to authenticated
+  using (public.is_admin_master());
 
 -- enrollments (estudante somente leitura; escrita exclusiva Adm Master)
 drop policy if exists "enrollments_select_own_or_admin" on public.enrollments;
 create policy "enrollments_select_own_or_admin"
   on public.enrollments for select
   to authenticated
-  using ((user_id = auth.uid() and deleted_at is null) or public.is_admin_master());
+  using ((user_id = (select auth.uid()) and deleted_at is null) or public.is_admin_master());
 
 drop policy if exists "enrollments_admin_write" on public.enrollments;
-create policy "enrollments_admin_write"
-  on public.enrollments for all
+drop policy if exists "enrollments_admin_insert" on public.enrollments;
+create policy "enrollments_admin_insert"
+  on public.enrollments for insert
+  to authenticated
+  with check (public.is_admin_master());
+
+drop policy if exists "enrollments_admin_update" on public.enrollments;
+create policy "enrollments_admin_update"
+  on public.enrollments for update
   to authenticated
   using (public.is_admin_master())
   with check (public.is_admin_master());
+
+drop policy if exists "enrollments_admin_delete" on public.enrollments;
+create policy "enrollments_admin_delete"
+  on public.enrollments for delete
+  to authenticated
+  using (public.is_admin_master());
 
 -- payments (estudante somente leitura das próprias parcelas; gestão exclusiva Adm Master)
 drop policy if exists "payments_select_own_or_admin" on public.payments;
 create policy "payments_select_own_or_admin"
   on public.payments for select
   to authenticated
-  using (user_id = auth.uid() or public.is_admin_master());
+  using (user_id = (select auth.uid()) or public.is_admin_master());
 
 drop policy if exists "payments_admin_write" on public.payments;
-create policy "payments_admin_write"
-  on public.payments for all
+drop policy if exists "payments_admin_insert" on public.payments;
+create policy "payments_admin_insert"
+  on public.payments for insert
+  to authenticated
+  with check (public.is_admin_master());
+
+drop policy if exists "payments_admin_update" on public.payments;
+create policy "payments_admin_update"
+  on public.payments for update
   to authenticated
   using (public.is_admin_master())
   with check (public.is_admin_master());
+
+drop policy if exists "payments_admin_delete" on public.payments;
+create policy "payments_admin_delete"
+  on public.payments for delete
+  to authenticated
+  using (public.is_admin_master());

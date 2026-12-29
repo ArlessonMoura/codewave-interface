@@ -8,6 +8,39 @@
 
 ---
 
+## 2026-12-29 — Padronização Tipográfica de Formulários (`Input`, `select` e `Label`) e Validação do Primeiro Cadastro Real
+
+### Contexto
+Após confirmação do primeiro cadastro real `admin_master` via `/convite` → `/cadastro` conectado ao Supabase remoto, foi identificada inconsistência visual de fontes, tamanhos e alturas entre campos irmãos (`Input` e `<select>`) na tela de Convites e demais formulários administrativos.
+
+### Alterações
+- `src/components/ui/input.jsx`: removido `md:text-sm` que encolhia `<Input>` para `14px` no desktop em desacordo com `<select>` (`16px`).
+- `src/index.css`: padronizada `.ova-input-hud` com `font-family: var(--font-sans)` (`Geist Variable`, preservando `.ova-input-hud.font-mono` quando explícito como no token de 10 caracteres em `/convite`) e estilo escuro nativo para `select.ova-input-hud option`.
+- Unificados rótulos (`font-mono text-sm uppercase tracking-[0.14em]`) e campos (`ova-input-hud h-11 text-base` / `h-13 text-base`) em `AdminInvitesPage.jsx`, `AdminCohortsPage.jsx`, `AdminStudentsPage.jsx`, `AdminDashboardPage.jsx` e `CompleteProfilePage.jsx`.
+
+### Resultado
+`npm run lint` e `npm run build` aprovados (`0` erros, `0` warnings).
+
+---
+
+## 2026-12-29 — Provisionamento Completo e Hardening do Projeto Supabase (`Trilha Neon Platform`)
+
+### Contexto
+Conexão direta via plugin oficial `supabase_mcp` ao projeto remoto **Trilha Neon Platform** (`sa-east-1`, Postgres 17) para concluir `TASK-008` e `TASK-019` em produção, aplicar as migrations v2.0, publicar a Edge Function de exclusão permanente e auditar segurança/desempenho com os advisors oficiais do Supabase.
+
+### Alterações
+- Endurecidas `supabase/migrations/002_bootcamp_core.sql` e `supabase/migrations/003_cms_and_audit.sql`: adicionados `with (security_invoker = true)` na view `v_referral_eligibility`, `set search_path = public` em `prevent_audit_log_mutation()`, otimização `(select auth.uid())` nas políticas RLS, separação de políticas administrativas `for insert`/`update`/`delete` (evitando múltiplas políticas permissivas em `SELECT`) e índices para todas as chaves estrangeiras.
+- Criada e aplicada `supabase/migrations/004_harden_security_definer_functions.sql`: criação do schema não-exposto `private`, migração dos helpers internos (`is_admin_master`, `can_access_extra_module`, `guard_profile_sensitive_columns`) para `private.*` e revogação de `EXECUTE` de `anon` em `consume_invite_key`.
+- Aplicadas remotamente as 4 migrations (`001_invite_keys`, `002_bootcamp_core`, `003_cms_and_audit`, `004_harden_security_definer_functions`) e publicada a Edge Function `admin-delete-user` (`ACTIVE`, `verify_jwt: true`).
+- Atualizados `document/IMPLEMENTATION_PLAN.md`, `document/IMPLEMENTATION_STATUS.md` e `document/DEVELOPMENT_LOG.md`.
+
+### Resultado
+- `list_tables`: 13 tabelas em `public` todas com `rls_enabled: true`.
+- `execute_sql`: `17` trilhas populadas (`3` do bloco Especial), bucket `lesson-media` criado, view `v_referral_eligibility` ativa e teste RPC `validate_invite_key` retornando `false` para chave inexistente.
+- `get_advisors`: zero alertas de desempenho (apenas `INFO` `unused_index` em banco novo) e zero helpers internos expostos na Data API; apenas as RPCs intencionais de convite (`validate_invite_key` e `consume_invite_key`) e o trigger de sistema `rls_auto_enable` permanecem em `public`.
+
+---
+
 ## 2026-12-28 — Conclusão da Fase 09 (`TASK-029` a `TASK-032`): Studio de Conteúdo estilo VS Code (`/admin/studio`)
 
 ### Contexto

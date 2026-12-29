@@ -88,7 +88,7 @@
 - **Testes:** `TEST-014`, `TEST-015`.
 
 #### TASK-008 — Migration SQL inicial `001_invite_keys.sql` (RLS e RPCs de convite)
-- **Status:** `EM ANDAMENTO` *(SQL versionado; aplicação no Supabase remoto pendente junto à `TASK-019`)*
+- **Status:** `CONCLUÍDA` *(Aplicada remotamente no Supabase `Trilha Neon Platform` e validada via `execute_sql` + `get_advisors`)*
 - **Requisitos / Regras:** `RF-004`, `RF-005`, `RNF-003`, `RNF-004` | `BR-002`, `BR-003`, `BR-004`, `BR-014`.
 - **Dependências:** `TASK-007`.
 - **Arquivos:** `supabase/migrations/001_invite_keys.sql`.
@@ -159,7 +159,7 @@
 ### Etapa 06.01 — Schema Relacional v2.0, Auditoria e Edge Function
 
 #### TASK-019 — Revisão de `002_bootcamp_core.sql`, criação de `003_cms_and_audit.sql` e Edge Function `admin-delete-user`
-- **Status:** `IMPLEMENTADA` *(Migrations SQL e Edge Function criadas no repositório; pendente aplicação remota no Supabase e `TEST-030`)*
+- **Status:** `CONCLUÍDA` *(Migrations `001`..`004` aplicadas e Edge Function `admin-delete-user` publicada `ACTIVE` no projeto Supabase `Trilha Neon Platform`; auditores `security` e `performance` validados)*
 - **Objetivo:** Alinhar integralmente o banco Supabase às regras aprovadas da v2.0 (dois papéis, onboarding completo, legalização de menores, inadimplência/pós-conclusão, indicações com desconto 100% manual, CMS dinâmico, auditoria e exclusão permanente segura).
 - **Descrição do escopo:**
   1. Revisar `supabase/migrations/002_bootcamp_core.sql` **removendo a coluna gerada automática de desconto** e adicionando: `profiles` completo (`phone`, `has_whatsapp`, endereço completo, `birth_date`, `is_minor`, `profile_completed`, `was_referred`, `referred_by_*`, `role` `student`/`admin_master`, `deleted_at`), `guardian_consents`, `payments`, `enrollments` (`access_status`, `manual_access_override`, `next_due_date`, `completed_at`, `platform_access_until`, `extra_access_until`, `applied_discount_cents` manual, `discount_notes`, `discount_updated_*`), `invite_keys` (`cohort_id`, `target_role`, `referred_by_user_id`, `expires_at`) e view `v_referral_eligibility`.

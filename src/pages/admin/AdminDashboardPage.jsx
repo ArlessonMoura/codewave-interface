@@ -128,10 +128,10 @@ export default function AdminDashboardPage() {
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <label
             htmlFor="bi-cohort-filter"
-            className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground"
+            className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
           >
             Turma:
           </label>
@@ -139,7 +139,7 @@ export default function AdminDashboardPage() {
             id="bi-cohort-filter"
             value={selectedCohortId}
             onChange={(e) => setSelectedCohortId(e.target.value)}
-            className="ova-input-hud h-9 rounded-md px-3 font-mono text-xs text-foreground"
+            className="ova-input-hud h-10 rounded-lg px-3 text-base text-foreground"
           >
             <option value="all">Todas as turmas</option>
             {snapshot.cohorts

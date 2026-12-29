@@ -610,7 +610,7 @@ export default function AdminStudentsPage() {
                       min="0"
                       value={discountInputBrl}
                       onChange={(e) => setDiscountInputBrl(e.target.value)}
-                      className="ova-input-hud h-13 font-mono text-lg"
+                      className="ova-input-hud h-13 px-4 text-base font-semibold"
                     />
                   </div>
 

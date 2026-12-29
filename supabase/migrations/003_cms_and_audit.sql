@@ -127,11 +127,19 @@ create index if not exists idx_audit_logs_created on public.admin_audit_logs (cr
 create or replace function public.prevent_audit_log_mutation()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   raise exception 'Registros em admin_audit_logs são imutáveis e não podem ser alterados ou removidos.';
 end;
 $$;
+
+-- Índices adicionais em chaves estrangeiras (Supabase Performance Advisors)
+create index if not exists idx_user_lesson_progress_lesson on public.user_lesson_progress (lesson_id);
+create index if not exists idx_project_submissions_user on public.project_submissions (user_id);
+create index if not exists idx_project_submissions_cohort on public.project_submissions (cohort_id);
+create index if not exists idx_lesson_form_responses_lesson on public.lesson_form_responses (lesson_id);
+create index if not exists idx_admin_audit_logs_admin on public.admin_audit_logs (admin_id);
 
 drop trigger if exists trg_prevent_audit_log_mutation on public.admin_audit_logs;
 create trigger trg_prevent_audit_log_mutation
@@ -149,15 +157,21 @@ set search_path = public
 as $$
   select
     public.is_admin_master()
-    or exists (
-      select 1
-      from public.enrollments e
-      where e.user_id = p_user_id
-        and e.completed_main_bootcamp = true
-        and e.has_extra_module = true
-        and e.deleted_at is null
+    or (
+      p_user_id = (select auth.uid())
+      and exists (
+        select 1
+        from public.enrollments e
+        where e.user_id = p_user_id
+          and e.completed_main_bootcamp = true
+          and e.has_extra_module = true
+          and e.deleted_at is null
+      )
     );
 $$;
+
+revoke all on function public.can_access_extra_module(uuid) from public;
+grant execute on function public.can_access_extra_module(uuid) to authenticated;
 
 -- =============================================================================
 -- Row Level Security (RLS)
@@ -179,11 +193,24 @@ create policy "tracks_select_published_or_admin"
   using ((status = 'published' and deleted_at is null) or public.is_admin_master());
 
 drop policy if exists "tracks_admin_write" on public.tracks;
-create policy "tracks_admin_write"
-  on public.tracks for all
+drop policy if exists "tracks_admin_insert" on public.tracks;
+create policy "tracks_admin_insert"
+  on public.tracks for insert
+  to authenticated
+  with check (public.is_admin_master());
+
+drop policy if exists "tracks_admin_update" on public.tracks;
+create policy "tracks_admin_update"
+  on public.tracks for update
   to authenticated
   using (public.is_admin_master())
   with check (public.is_admin_master());
+
+drop policy if exists "tracks_admin_delete" on public.tracks;
+create policy "tracks_admin_delete"
+  on public.tracks for delete
+  to authenticated
+  using (public.is_admin_master());
 
 -- modules: publicados visíveis como ementa/vitrine; escrita exclusiva Adm Master
 drop policy if exists "modules_select_published_or_admin" on public.modules;
@@ -193,11 +220,24 @@ create policy "modules_select_published_or_admin"
   using ((status = 'published' and deleted_at is null) or public.is_admin_master());
 
 drop policy if exists "modules_admin_write" on public.modules;
-create policy "modules_admin_write"
-  on public.modules for all
+drop policy if exists "modules_admin_insert" on public.modules;
+create policy "modules_admin_insert"
+  on public.modules for insert
+  to authenticated
+  with check (public.is_admin_master());
+
+drop policy if exists "modules_admin_update" on public.modules;
+create policy "modules_admin_update"
+  on public.modules for update
   to authenticated
   using (public.is_admin_master())
   with check (public.is_admin_master());
+
+drop policy if exists "modules_admin_delete" on public.modules;
+create policy "modules_admin_delete"
+  on public.modules for delete
+  to authenticated
+  using (public.is_admin_master());
 
 -- lessons: aulas extras exigem can_access_extra_module(auth.uid()) (BR-015)
 drop policy if exists "lessons_select_authorized_or_admin" on public.lessons;
@@ -218,56 +258,69 @@ create policy "lessons_select_authorized_or_admin"
           and m.deleted_at is null
           and t.status = 'published'
           and t.deleted_at is null
-          and (t.is_extra = false or public.can_access_extra_module(auth.uid()))
+          and (t.is_extra = false or public.can_access_extra_module((select auth.uid())))
       )
     )
   );
 
 drop policy if exists "lessons_admin_write" on public.lessons;
-create policy "lessons_admin_write"
-  on public.lessons for all
+drop policy if exists "lessons_admin_insert" on public.lessons;
+create policy "lessons_admin_insert"
+  on public.lessons for insert
+  to authenticated
+  with check (public.is_admin_master());
+
+drop policy if exists "lessons_admin_update" on public.lessons;
+create policy "lessons_admin_update"
+  on public.lessons for update
   to authenticated
   using (public.is_admin_master())
   with check (public.is_admin_master());
+
+drop policy if exists "lessons_admin_delete" on public.lessons;
+create policy "lessons_admin_delete"
+  on public.lessons for delete
+  to authenticated
+  using (public.is_admin_master());
 
 -- user_lesson_progress
 drop policy if exists "lesson_progress_select_own_or_admin" on public.user_lesson_progress;
 create policy "lesson_progress_select_own_or_admin"
   on public.user_lesson_progress for select
   to authenticated
-  using (user_id = auth.uid() or public.is_admin_master());
+  using (user_id = (select auth.uid()) or public.is_admin_master());
 
 drop policy if exists "lesson_progress_insert_own_or_admin" on public.user_lesson_progress;
 create policy "lesson_progress_insert_own_or_admin"
   on public.user_lesson_progress for insert
   to authenticated
-  with check (user_id = auth.uid() or public.is_admin_master());
+  with check (user_id = (select auth.uid()) or public.is_admin_master());
 
 drop policy if exists "lesson_progress_delete_own_or_admin" on public.user_lesson_progress;
 create policy "lesson_progress_delete_own_or_admin"
   on public.user_lesson_progress for delete
   to authenticated
-  using (user_id = auth.uid() or public.is_admin_master());
+  using (user_id = (select auth.uid()) or public.is_admin_master());
 
 -- project_submissions
 drop policy if exists "submissions_select_own_or_admin" on public.project_submissions;
 create policy "submissions_select_own_or_admin"
   on public.project_submissions for select
   to authenticated
-  using (user_id = auth.uid() or public.is_admin_master());
+  using (user_id = (select auth.uid()) or public.is_admin_master());
 
 drop policy if exists "submissions_insert_own_or_admin" on public.project_submissions;
 create policy "submissions_insert_own_or_admin"
   on public.project_submissions for insert
   to authenticated
-  with check (user_id = auth.uid() or public.is_admin_master());
+  with check (user_id = (select auth.uid()) or public.is_admin_master());
 
 drop policy if exists "submissions_update_own_or_admin" on public.project_submissions;
 create policy "submissions_update_own_or_admin"
   on public.project_submissions for update
   to authenticated
-  using (user_id = auth.uid() or public.is_admin_master())
-  with check (user_id = auth.uid() or public.is_admin_master());
+  using (user_id = (select auth.uid()) or public.is_admin_master())
+  with check (user_id = (select auth.uid()) or public.is_admin_master());
 
 drop policy if exists "submissions_delete_admin_only" on public.project_submissions;
 create policy "submissions_delete_admin_only"
@@ -280,8 +333,8 @@ drop policy if exists "form_responses_own_or_admin" on public.lesson_form_respon
 create policy "form_responses_own_or_admin"
   on public.lesson_form_responses for all
   to authenticated
-  using (user_id = auth.uid() or public.is_admin_master())
-  with check (user_id = auth.uid() or public.is_admin_master());
+  using (user_id = (select auth.uid()) or public.is_admin_master())
+  with check (user_id = (select auth.uid()) or public.is_admin_master());
 
 -- admin_audit_logs (somente leitura e inserção pelo Adm Master; imutável)
 drop policy if exists "audit_logs_select_admin" on public.admin_audit_logs;
@@ -310,11 +363,24 @@ create policy "lesson_media_read_authenticated"
   using (bucket_id = 'lesson-media');
 
 drop policy if exists "lesson_media_admin_write" on storage.objects;
-create policy "lesson_media_admin_write"
-  on storage.objects for all
+drop policy if exists "lesson_media_admin_insert" on storage.objects;
+create policy "lesson_media_admin_insert"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'lesson-media' and public.is_admin_master());
+
+drop policy if exists "lesson_media_admin_update" on storage.objects;
+create policy "lesson_media_admin_update"
+  on storage.objects for update
   to authenticated
   using (bucket_id = 'lesson-media' and public.is_admin_master())
   with check (bucket_id = 'lesson-media' and public.is_admin_master());
+
+drop policy if exists "lesson_media_admin_delete" on storage.objects;
+create policy "lesson_media_admin_delete"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'lesson-media' and public.is_admin_master());
 
 -- =============================================================================
 -- Seed Idempotente das 17 Trilhas Oficiais (bootcampjs.netlify.app)

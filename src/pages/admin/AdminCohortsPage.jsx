@@ -119,69 +119,89 @@ export default function AdminCohortsPage() {
             onSubmit={handleSubmit}
             className="grid grid-cols-1 gap-4 sm:grid-cols-6"
           >
-            <div className="grid gap-1.5 sm:col-span-2">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2 sm:col-span-2">
+              <Label
+                htmlFor="cohort-code"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 código *
               </Label>
               <Input
+                id="cohort-code"
                 required
                 placeholder="T03-NEON-2026"
                 value={form.code}
                 onChange={(e) =>
                   setForm({ ...form, code: e.target.value.toUpperCase() })
                 }
-                className="ova-input-hud h-10 font-mono uppercase"
+                className="ova-input-hud h-11 px-3 text-base uppercase"
               />
             </div>
 
-            <div className="grid gap-1.5 sm:col-span-4">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2 sm:col-span-4">
+              <Label
+                htmlFor="cohort-name"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 nome_da_turma *
               </Label>
               <Input
+                id="cohort-name"
                 required
                 placeholder="Turma 03 — Full Stack Noturno"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="ova-input-hud h-10"
+                className="ova-input-hud h-11 px-3 text-base"
               />
             </div>
 
-            <div className="grid gap-1.5 sm:col-span-1">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2 sm:col-span-1">
+              <Label
+                htmlFor="cohort-ideal"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 ideal
               </Label>
               <Input
+                id="cohort-ideal"
                 type="number"
                 min="1"
                 value={form.ideal_students}
                 onChange={(e) =>
                   setForm({ ...form, ideal_students: Number(e.target.value) })
                 }
-                className="ova-input-hud h-10 font-mono"
+                className="ova-input-hud h-11 px-3 text-base"
               />
             </div>
 
-            <div className="grid gap-1.5 sm:col-span-1">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2 sm:col-span-1">
+              <Label
+                htmlFor="cohort-max"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 máx
               </Label>
               <Input
+                id="cohort-max"
                 type="number"
                 min="1"
                 value={form.max_students}
                 onChange={(e) =>
                   setForm({ ...form, max_students: Number(e.target.value) })
                 }
-                className="ova-input-hud h-10 font-mono"
+                className="ova-input-hud h-11 px-3 text-base"
               />
             </div>
 
-            <div className="grid gap-1.5 sm:col-span-1">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2 sm:col-span-1">
+              <Label
+                htmlFor="cohort-hours"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 h/sem
               </Label>
               <Input
+                id="cohort-hours"
                 type="number"
                 min="4"
                 step="0.5"
@@ -189,15 +209,19 @@ export default function AdminCohortsPage() {
                 onChange={(e) =>
                   setForm({ ...form, weekly_hours: Number(e.target.value) })
                 }
-                className="ova-input-hud h-10 font-mono"
+                className="ova-input-hud h-11 px-3 text-base"
               />
             </div>
 
-            <div className="grid gap-1.5 sm:col-span-1">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2 sm:col-span-1">
+              <Label
+                htmlFor="cohort-months"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 meses
               </Label>
               <Input
+                id="cohort-months"
                 type="number"
                 min="1"
                 value={form.min_duration_months}
@@ -207,15 +231,19 @@ export default function AdminCohortsPage() {
                     min_duration_months: Number(e.target.value),
                   })
                 }
-                className="ova-input-hud h-10 font-mono"
+                className="ova-input-hud h-11 px-3 text-base"
               />
             </div>
 
-            <div className="grid gap-1.5 sm:col-span-2">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2 sm:col-span-2">
+              <Label
+                htmlFor="cohort-fee"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 mensalidade_base (R$)
               </Label>
               <Input
+                id="cohort-fee"
                 type="number"
                 min="0"
                 step="0.01"
@@ -223,7 +251,7 @@ export default function AdminCohortsPage() {
                 onChange={(e) =>
                   setForm({ ...form, base_monthly_fee_brl: e.target.value })
                 }
-                className="ova-input-hud h-10 font-mono"
+                className="ova-input-hud h-11 px-3 text-base"
               />
             </div>
 

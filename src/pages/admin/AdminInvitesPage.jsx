@@ -110,28 +110,36 @@ export default function AdminInvitesPage() {
             onSubmit={handleGenerate}
             className="grid grid-cols-1 gap-4 sm:grid-cols-4"
           >
-            <div className="grid gap-1.5">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2">
+              <Label
+                htmlFor="invite-count"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 quantidade (1–30)
               </Label>
               <Input
+                id="invite-count"
                 type="number"
                 min="1"
                 max="30"
                 value={count}
                 onChange={(e) => setCount(Number(e.target.value))}
-                className="ova-input-hud h-10 font-mono"
+                className="ova-input-hud h-11 rounded-lg px-3 text-base text-foreground"
               />
             </div>
 
-            <div className="grid gap-1.5">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2">
+              <Label
+                htmlFor="invite-cohort"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 turma_vinculada
               </Label>
               <select
+                id="invite-cohort"
                 value={cohortId}
                 onChange={(e) => setCohortId(e.target.value)}
-                className="ova-input-hud h-10 rounded-md px-3 font-mono text-xs text-foreground"
+                className="ova-input-hud h-11 rounded-lg px-3 text-base text-foreground"
               >
                 <option value="">Sem turma fixa (Geral)</option>
                 {cohorts.map((c) => (
@@ -142,31 +150,39 @@ export default function AdminInvitesPage() {
               </select>
             </div>
 
-            <div className="grid gap-1.5">
-              <Label className="font-mono text-sm uppercase text-secondary">
+            <div className="grid gap-2">
+              <Label
+                htmlFor="invite-role"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 perfil_destino
               </Label>
               <select
+                id="invite-role"
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
-                className="ova-input-hud h-11 rounded-md px-3 text-sm text-foreground"
+                className="ova-input-hud h-11 rounded-lg px-3 text-base text-foreground"
               >
                 <option value="student">Estudante</option>
                 <option value="admin_master">Adm Master</option>
               </select>
             </div>
 
-            <div className="grid gap-1.5">
-              <Label className="font-mono text-xs uppercase text-secondary">
+            <div className="grid gap-2">
+              <Label
+                htmlFor="invite-expires"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+              >
                 validade (dias, 0 = sem)
               </Label>
               <Input
+                id="invite-expires"
                 type="number"
                 min="0"
                 max="365"
                 value={expiresInDays}
                 onChange={(e) => setExpiresInDays(Number(e.target.value))}
-                className="ova-input-hud h-10 font-mono"
+                className="ova-input-hud h-11 rounded-lg px-3 text-base text-foreground"
               />
             </div>
 

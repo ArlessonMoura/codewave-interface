@@ -597,7 +597,7 @@ export default function CompleteProfilePage() {
                       required={isMinor}
                       value={relationship}
                       onChange={(e) => setRelationship(e.target.value)}
-                      className="ova-input-hud h-11 rounded-md px-3 text-sm text-foreground"
+                      className="ova-input-hud h-11 rounded-lg px-3 text-base text-foreground"
                     >
                       <option value="Mãe">Mãe</option>
                       <option value="Pai">Pai</option>
