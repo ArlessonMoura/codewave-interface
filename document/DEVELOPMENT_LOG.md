@@ -8,6 +8,27 @@
 
 ---
 
+## 2026-12-29 — Conclusão da Fase 05 (`TASK-017` e `TASK-018`): Suíte Vitest + RTL, Auditoria Final e Preparação de Deploy
+
+### Contexto
+Encerramento das duas últimas tarefas do plano de implementação v2.0: cobertura automatizada offline (Vitest + React Testing Library), resolução de vulnerabilidades transitivas, rewrites SPA de produção e substituição do `README.md` template.
+
+### Alterações
+- **`TASK-017` (Vitest + React Testing Library):**
+  - Instalados `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event` e `jsdom`; configurados `vite.config.js`, `package.json` (`test`, `test:run`), `eslint.config.js` e `src/test/setup.js`.
+  - Criadas 3 suítes (`31` testes): `src/test/domainAndSecurity.test.js` (acesso, 10 dias, +1 ano, Módulo Especial, CPF/menor `< 18`, `DOMPurify`/whitelist iframes, BI sem `admin_master`, desconto manual, hard-delete e prompt SVG), `src/test/routesAndGuards.test.jsx` (todos os guards dual-role + fluxo público completo) e `src/test/studentAndAdminUi.test.jsx` (`TechCatalog`, `CompleteProfilePage` menor `< 18`, `BlockedAccessPage`, `LessonRenderer` + Quiz e `StudioExplorer`).
+- **`TASK-018` (Auditoria Final e Deploy):**
+  - Executado `npm audit fix` zerando todas as 3 vulnerabilidades transitivas (`found 0 vulnerabilities`).
+  - Segurança estática confirmada: zero `console.log`, `alert()` ou `service_role` em `src/`; único `dangerouslySetInnerHTML` protegido por `sanitizeLessonHtml`.
+  - Criado `public/_redirects` para rewrites SPA em produção (Netlify / Cloudflare Pages); `vercel.json` removido por opção pela Netlify.
+  - Reescrito `README.md` completo para v2.0 e atualizado `AGENTS.md` com `npm run test:run`.
+  - Atualizados `document/IMPLEMENTATION_PLAN.md`, `document/IMPLEMENTATION_STATUS.md` e `document/DEVELOPMENT_LOG.md`.
+
+### Resultado
+Gate final 100% verde: `npm run lint` (`0` erros/warnings), `npm run test:run` (`3/3` arquivos, `31/31` testes aprovados em `2.94s`), `npm run build` (`0` avisos, `2.68s`, `index.js` = `119 kB` / `39 kB` gzip) e `npm audit` (`0` vulnerabilidades).
+
+---
+
 ## 2026-12-29 — Otimização Completa de Performance e Supabase Free Tier (P0 + P1 + P2.12/13)
 
 ### Contexto

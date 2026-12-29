@@ -72,14 +72,15 @@ npm run dev
 # Análise estática (ESLint)
 npm run lint
 
+# Testes automatizados (Vitest + React Testing Library)
+npm run test:run
+
 # Build de produção (gera dist/)
 npm run build
 
 # Pré-visualização do build de produção
 npm run preview
 ```
-
-*(Quando a `TASK-017` configurar a suíte Vitest, adicione aqui `npm run test:run`.)*
 
 ---
 

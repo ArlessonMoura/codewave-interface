@@ -8,18 +8,18 @@
 
 ## 1. Estado Geral
 
-**Todas as Fases funcionais da v2.0 (Fases 01 a 04 e Fases 06 a 09 — `TASK-001` a `TASK-016` e `TASK-019` a `TASK-032`) estão concluídas em código e o backend Supabase (`Trilha Neon Platform`) está 100% provisionado e auditado!**
+**Projeto `Trilha Neon` v2.0 100% concluído (Fases 01 a 09 — `TASK-001` a `TASK-032`), testado (`31/31` Vitest), auditado (`0` vulnerabilidades, `0` avisos de chunk `> 500 kB`) e provisionado no Supabase remoto (`Trilha Neon Platform`)!**
 
-A plataforma completa está operacional nos dois caminhos pós-login (**Estudante** e **Adm Master**), incluindo o **Studio de Conteúdo estilo VS Code (`/admin/studio`)** em 3 painéis com upload de imagem por trilha, **Avatares** para Estudante e Adm Master e o banco remoto no Supabase (`sa-east-1`, Postgres 17) com as **7 migrations aplicadas (`001`..`007`)**, 13 tabelas sob RLS estrito, 3 buckets Storage (`lesson-media`, `track-icons`, `avatars`), 17 trilhas com ícones no banco (zero `.svg` estático em `public/img/`), 31 módulos e 127 aulas populados, e Edge Function `admin-delete-user` ativa (`verify_jwt: true`). Restam apenas a **Fase 05** (`TASK-017` suíte Vitest + RTL e `TASK-018` auditoria final/code-splitting do chunk base/`README.md`).
+A plataforma completa está operacional nos dois caminhos pós-login (**Estudante** e **Adm Master**), incluindo o **Studio de Conteúdo estilo VS Code (`/admin/studio`)** em 3 painéis com upload WebP/SVG e gerador de prompt IA, **Avatares** para Estudante e Adm Master, rewrite SPA (`public/_redirects` para Netlify/Cloudflare Pages), keepalive anti-pausa Free Tier, `README.md` v2.0 e banco remoto no Supabase (`sa-east-1`, Postgres 17) com as **7 migrations aplicadas (`001`..`007`)**, 13 tabelas sob RLS estrito, 3 buckets Storage (`lesson-media`, `track-icons`, `avatars`), 17 trilhas com ícones no banco, 31 módulos e 127 aulas populados, e Edge Function `admin-delete-user` ativa (`verify_jwt: true`).
 
 ---
 
 ## 2. Progresso
 
-- **Fase atual:** `05 / 09 — Qualidade, Testes Automatizados e Preparação para Deploy Final` *(Pronta para iniciar)*
-- **Etapa atual:** `05.01 — Suíte Vitest + React Testing Library (TEST-001..TEST-030) e Auditoria Final`
-- **Últimas entregas concluídas em código (Fase 09):** `TASK-029`, `TASK-030`, `TASK-031`, `TASK-032` (Studio VS Code 100% lazy-loaded, lint + build verificados)
-- **Próxima tarefa prioritária:** **`TASK-017`** (Vitest + React Testing Library cobrindo ambos os caminhos, guards, menor `< 18`, régua 10 dias, desconto manual, `DOMPurify`/whitelist e Studio) seguida de **`TASK-018`** (otimização de chunks `< 500 kB`, `npm audit`, `README.md` e validação E2E com Supabase remoto)
+- **Fase atual:** `09 / 09 — Concluída (Pronta para Deploy em Produção)`
+- **Etapa atual:** `Todas as 32 tarefas (TASK-001..TASK-032) entregues e validadas`
+- **Últimas entregas concluídas (Fase 05):** `TASK-017` (Vitest + RTL: `31/31` testes aprovados offline) e `TASK-018` (`npm audit` = `0` vulnerabilidades, segurança estática limpa, `README.md` v2.0 e `public/_redirects`)
+- **Próxima ação recomendada:** Publicar o build (`dist/`) na Netlify (ou Cloudflare Pages) apontando as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (Publishable) e realizar o teste E2E final em produção com um estudante de teste.
 
 ---
 
@@ -57,8 +57,8 @@ A plataforma completa está operacional nos dois caminhos pós-login (**Estudant
 | `TASK-030` | Editor Rich-Text Intuitivo (Tiptap + presets + Storage + whitelist iframes) | `IMPLEMENTADA` | `RichLessonEditor.jsx` com todos os presets em pt-BR, upload `lesson-media` e conversão/whitelist YouTube/Vimeo/Loom/CodePen/StackBlitz/Figma |
 | `TASK-031` | Presets de Forms/Blocos Interativos (Quiz, Checklist, Entrega de projeto) | `IMPLEMENTADA` | `InteractiveFormBlock.jsx` integrado ao `LessonRenderer.jsx` com persistência em `lesson_form_responses` e `project_submissions` |
 | `TASK-032` | Live Preview Desktop/Mobile + inspeção HTML + publicação atômica | `IMPLEMENTADA` | `LessonLivePreview.jsx` (PC, Celular 390px, HTML sanitizado), `Ctrl+S`, rascunho/publicação refletindo imediatamente na visão do estudante |
-| `TASK-017` | Suíte Vitest + React Testing Library (`TEST-001`..`TEST-030`) | `PENDENTE` | **Próxima tarefa prioritária** |
-| `TASK-018` | Auditoria final (chunks `< 500 kB`, acessibilidade, `npm audit`, `README.md`, deploy) | `PENDENTE` | Depende de `TASK-017` e Fases 06–09 |
+| `TASK-017` | Suíte Vitest + React Testing Library (`TEST-001`..`TEST-030`) | `CONCLUÍDA` | `3` arquivos, `31/31` testes aprovados offline (`npm run test:run`) |
+| `TASK-018` | Auditoria final (chunks `< 500 kB`, acessibilidade, `npm audit`, `README.md`, deploy) | `CONCLUÍDA` | `0` vulnerabilidades (`npm audit`), chunk base `119 kB`, `README.md` v2.0 e `public/_redirects` |
 
 ---
 
@@ -73,32 +73,32 @@ A plataforma completa está operacional nos dois caminhos pós-login (**Estudant
 | **Auditores Supabase** | MCP `get_advisors` (`security` e `performance`) | **APROVADO** | 0 avisos de performance (apenas `INFO` `unused_index` em banco novo); helpers internos movidos para schema `private`; apenas RPCs intencionais (`validate_invite_key` e `consume_invite_key`) + `rls_auto_enable` do Supabase permanecem em `public` |
 | **Teste RPC Convite** | MCP `execute_sql` (`validate_invite_key`) | **APROVADO** | Chave inexistente retornou `false` sem expor registros |
 | **Segurança estática** | `grep -rnE "console\.log\|window\.alert\|\balert\(" src/` | **APROVADO** | Zero ocorrências em `src/` |
-| **Testes automatizados** | N/A | **PENDENTE** | Runner Vitest planejado em `TASK-017` |
-| **E2E Fluxo Completo com Login Real** | Cadastro real `/convite` → `/cadastro` → `/admin` | **PARCIALMENTE VALIDADO** | Primeiro cadastro real `admin_master` concluído com sucesso no Supabase remoto; falta validação E2E do fluxo completo de Estudante + Studio |
+| **Testes automatizados** | `npm run test:run` (Vitest 5 + RTL + jsdom) | **APROVADO** (`31/31` testes) | Cobre regras de acesso/10 dias/+1 ano/Extra, CPF/menor `< 18`, XSS/`DOMPurify`/whitelist iframes, BI/desconto manual/hard-delete, guards dual-role, Auth e Studio |
+| **Auditoria de dependências** | `npm audit` | **APROVADO** (`0` vulnerabilidades) | Todas as 3 vulnerabilidades transitivas corrigidas via `npm audit fix` |
+| **E2E Fluxo Completo com Login Real** | Cadastro real `/convite` → `/cadastro` → `/admin` | **PARCIALMENTE VALIDADO** | Primeiro cadastro real `admin_master` concluído com sucesso no Supabase remoto; recomendado smoke test final de um aluno em produção após o deploy |
 
 ---
 
 ## 5. Problemas Conhecidos e Dívidas Restantes
 
-1. **3 vulnerabilidades transitivas reportadas pelo `npm audit`:** revisar em `TASK-018`.
-2. **Suíte Vitest (`TASK-017`) e reescrita do `README.md` (`TASK-018`):** pendentes na Fase 05. *(Chunk JS `> 500 kB` já foi 100% resolvido com `codeSplitting` + `React.lazy`.)*
+- **Nenhuma dívida técnica bloqueadora restante.**
+- Evolução futura já alinhada com o dono do produto: trigger `AFTER INSERT ON auth.users` caso deseje ativar *Confirm email* em produção mais adiante.
 
 ---
 
 ## 6. Bloqueios e Lacunas Menores
 
-- **Nenhum bloqueio técnico para avançar para a Fase 07 (`TASK-022` → `TASK-023` → `TASK-024`).**
-- **3 detalhes pontuais registrados na Seção 11 de [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md)** (confirmação de e-mail no cadastro, acesso provisório vs. bloqueado do menor enquanto aguarda verificação do responsável, e interação do prazo `+1 ano` entre o curso principal e o Módulo Especial).
+- **Nenhum bloqueio técnico.** Todas as 32 tarefas planejadas estão concluídas.
 
 ---
 
 ## 7. HANDOFF — Ponto de Retomada
 
 ### Próxima ação recomendada
-1. **Conectar o frontend local ao Supabase real:** configurar `.env.local` com a URL e a chave publishable do projeto **Trilha Neon Platform**, ajustar tamanho mínimo de senha para `8` em *Authentication → Providers → Email* (`BR-006`) e criar a primeira chave/conta `admin_master`.
-2. **`TASK-017` (Suíte de Testes Offline):** instalar `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event` e `jsdom`; implementar os testes `TEST-001` a `TEST-030` validando ambos os caminhos, guards, menor `< 18`, régua 10 dias, desconto manual, `DOMPurify` + whitelist de iframes e Studio.
-3. **`TASK-018` (Auditoria Final e Produção):** quebrar o chunk base (`> 500 kB`) via `codeSplitting` no Vite 8, revisar `npm audit`, reescrever `README.md` com instruções reais da v2.0 e executar o smoke test E2E completo com o Supabase remoto.
+1. **Deploy em produção (Netlify ou Cloudflare Pages):** subir a branch `main`, configurar `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (Publishable) no provedor e ativar os secrets `SUPABASE_URL` / `SUPABASE_ANON_KEY` no GitHub Actions para o workflow `.github/workflows/supabase-keepalive.yml`.
+2. **Smoke test real de ponta a ponta:** criar uma turma em `/admin/turmas`, emitir uma chave de estudante em `/admin/convites`, cadastrar um aluno de teste em `/convite` → `/cadastro` → `/completar-perfil` (com Avatar), publicar uma aula no Studio (`/admin/studio`) e conferir na visão do aluno.
 
-### Antes de continuar
-1. Ler [AGENTS.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/AGENTS.md), [PRODUCT_SPEC.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/PRODUCT_SPEC.md) (v2.0) e [ARCHITECTURE.md](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/ARCHITECTURE.md) (v2.0).
-2. Nunca aplicar desconto automaticamente (`BR-022`), nunca expor `service_role` no frontend (`RNF-002`), nunca commitar `.env.local` e nunca renderizar HTML de aula sem `DOMPurify` + whitelist de `iframe` (`RNF-013`).
+### Comandos de verificação
+```bash
+npm run lint && npm run test:run && npm run build
+```

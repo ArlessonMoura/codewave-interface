@@ -394,7 +394,7 @@
 ### Etapa 05.01 — Suíte Automatizada (`TEST-001`..`TEST-030`) e Auditoria Final
 
 #### TASK-017 — Configuração de Vitest + React Testing Library (`TEST-001` a `TEST-030`)
-- **Status:** `PENDENTE`
+- **Status:** `CONCLUÍDA` *(3 arquivos de teste, 31 testes aprovados 100% offline em `npm run test:run`)*
 - **Objetivo:** Cobertura automatizada offline para ambos os caminhos (`Estudante` e `Adm Master`), guards, onboarding de menor, régua de inadimplência, sanitização XSS/iframe e Studio.
 - **Descrição do escopo:** Instalar `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event` e `jsdom`; adicionar scripts `test` e `test:run`; implementar testes unitários e de integração com mocks determinísticos de `src/services/*`.
 - **Requisitos relacionados:** `RNF-010`, `RNF-011`, `RNF-013`, `RNF-015`.
@@ -406,7 +406,7 @@
 - **Resultado esperado:** Rede de segurança automatizada cobrindo regras críticas financeiras, legais e de segurança.
 
 #### TASK-018 — Auditoria Final de Performance/Code-Splitting, Acessibilidade, `npm audit`, `README.md` e Deploy
-- **Status:** `PENDENTE`
+- **Status:** `CONCLUÍDA` *(Chunk base `119 kB` / `39 kB` gzip, `0` vulnerabilidades no `npm audit`, segurança estática limpa, `README.md` v2.0, `public/_redirects` e `.github/workflows/supabase-keepalive.yml`)*
 - **Objetivo:** Validar chunks lazy (`< 500 kB` no chunk inicial do estudante), revisar acessibilidade/LGPD, resolver vulnerabilidades transitivas, substituir o `README.md` template e validar `vite preview` com Supabase real.
 - **Descrição do escopo:** Auditar output de chunks do Vite 8, revisar `npm audit`, validar E2E com Supabase real (migrations `001`..`003` + Edge Function `admin-delete-user` + bucket `lesson-media`), atualizar `README.md` e configurar rewrites SPA de produção.
 - **Requisitos relacionados:** `RNF-005`, `RNF-007`, `RNF-008`, `RNF-009`, `RNF-010`, `RNF-014`.

@@ -1,0 +1,292 @@
+import { describe, expect, it } from "vitest";
+import {
+  formatCep,
+  formatCpf,
+  formatPhoneBr,
+  isValidCpf,
+} from "@/lib/cepLookup";
+import {
+  getAccessStatusLabel,
+  getAuditActionLabel,
+  getCohortStatusLabel,
+  getGuardianStatusLabel,
+} from "@/lib/domainLabels";
+import {
+  isAllowedIframeUrl,
+  normalizeEmbedUrl,
+  sanitizeLessonHtml,
+} from "@/lib/sanitizeHtml";
+import { buildTrackSvgPrompt } from "@/lib/trackIconPrompt";
+import {
+  adminService,
+  buildDashboardMetrics,
+  formatCurrencyBrl,
+  generateSecureInviteCode,
+} from "@/services/adminService";
+import {
+  calculateAge,
+  evaluateAccessState,
+  isMinorFromBirthDate,
+} from "@/services/profileService";
+
+function isoDaysAgo(days) {
+  const now = new Date();
+  const localTarget = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - days
+  );
+  const y = localTarget.getFullYear();
+  const m = String(localTarget.getMonth() + 1).padStart(2, "0");
+  const d = String(localTarget.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+describe("Regras de Acesso, Inadimplência e Módulo Especial (BR-015, BR-021)", () => {
+  it("libera acesso irrestrito para Adm Master", () => {
+    const state = evaluateAccessState({ enrollment: null, isAdmin: true });
+    expect(state.isBlocked).toBe(false);
+    expect(state.canAccessExtra).toBe(true);
+    expect(state.status).toBe("active");
+  });
+
+  it("aplica aviso discreto (dias 1..7) e alerta regressivo (dias 8..10) antes do bloqueio", () => {
+    const notice = evaluateAccessState({
+      enrollment: {
+        access_status: "active",
+        next_due_date: isoDaysAgo(4),
+      },
+    });
+    expect(notice.isBlocked).toBe(false);
+    expect(notice.status).toBe("grace_period");
+    expect(notice.softLockLevel).toBe("notice");
+
+    const warning = evaluateAccessState({
+      enrollment: {
+        access_status: "active",
+        next_due_date: isoDaysAgo(9),
+      },
+    });
+    expect(warning.isBlocked).toBe(false);
+    expect(warning.status).toBe("grace_period");
+    expect(warning.softLockLevel).toBe("warning");
+    expect(warning.daysRemainingBeforeBlock).toBe(1);
+  });
+
+  it("bloqueia automaticamente a partir do 11º dia de atraso", () => {
+    const blocked = evaluateAccessState({
+      enrollment: {
+        access_status: "active",
+        next_due_date: isoDaysAgo(11),
+      },
+    });
+    expect(blocked.isBlocked).toBe(true);
+    expect(blocked.status).toBe("blocked_overdue");
+  });
+
+  it("respeita liberação manual soberana (manual_access_override) pelo Adm Master", () => {
+    const overridden = evaluateAccessState({
+      enrollment: {
+        access_status: "blocked_overdue",
+        manual_access_override: true,
+        next_due_date: isoDaysAgo(30),
+      },
+    });
+    expect(overridden.isBlocked).toBe(false);
+    expect(overridden.status).toBe("active");
+  });
+
+  it("controla acesso pós-conclusão (+1 ano) e trava do Módulo Especial (BR-015)", () => {
+    const activeAlumni = evaluateAccessState({
+      enrollment: {
+        access_status: "alumni_active",
+        completed_main_bootcamp: true,
+        has_extra_module: false,
+        platform_access_until: new Date(
+          Date.now() + 90 * 24 * 60 * 60 * 1000
+        ).toISOString(),
+      },
+    });
+    expect(activeAlumni.isBlocked).toBe(false);
+    expect(activeAlumni.canAccessExtra).toBe(false);
+    expect(activeAlumni.canRequestExtra).toBe(true);
+
+    const extraUnlocked = evaluateAccessState({
+      enrollment: {
+        access_status: "alumni_active",
+        completed_main_bootcamp: true,
+        has_extra_module: true,
+        platform_access_until: new Date(
+          Date.now() + 90 * 24 * 60 * 60 * 1000
+        ).toISOString(),
+      },
+    });
+    expect(extraUnlocked.canAccessExtra).toBe(true);
+    expect(extraUnlocked.canRequestExtra).toBe(false);
+
+    const expiredAlumni = evaluateAccessState({
+      enrollment: {
+        access_status: "alumni_active",
+        completed_main_bootcamp: true,
+        has_extra_module: true,
+        platform_access_until: new Date(
+          Date.now() - 2 * 24 * 60 * 60 * 1000
+        ).toISOString(),
+      },
+    });
+    expect(expiredAlumni.isBlocked).toBe(true);
+    expect(expiredAlumni.status).toBe("expired_post_grad");
+  });
+});
+
+describe("Onboarding, Idade/Menor (< 18) e Validação de CPF/Máscaras (BR-019, BR-020)", () => {
+  it("calcula corretamente maioridade e menoridade", () => {
+    const yearNow = new Date().getFullYear();
+    expect(isMinorFromBirthDate(`${yearNow - 15}-06-15`)).toBe(true);
+    expect(isMinorFromBirthDate(`${yearNow - 22}-01-10`)).toBe(false);
+    expect(calculateAge("invalida")).toBeNull();
+  });
+
+  it("formata CEP, celular e CPF e valida dígitos verificadores do CPF", () => {
+    expect(formatCep("50010000")).toBe("50010-000");
+    expect(formatPhoneBr("81998909050")).toBe("(81) 99890-9050");
+    expect(formatCpf("52998224725")).toBe("529.982.247-25");
+
+    expect(isValidCpf("529.982.247-25")).toBe(true);
+    expect(isValidCpf("111.111.111-11")).toBe(false);
+    expect(isValidCpf("529.982.247-00")).toBe(false);
+    expect(isValidCpf("123")).toBe(false);
+  });
+});
+
+describe("Sanitização HTML/XSS e Whitelist de Iframes (BR-025, RNF-013)", () => {
+  it("remove scripts, event handlers inline, style e tags perigosas", () => {
+    const dirty =
+      '<h1>Aula</h1><script>alert(1)</script><img src="https://ok.com/a.png" onerror="alert(2)" /><a href="javascript:alert(3)">Link</a><p onclick="evil()">Texto</p>';
+    const clean = sanitizeLessonHtml(dirty);
+
+    expect(clean).not.toContain("<script");
+    expect(clean).not.toContain("onerror");
+    expect(clean).not.toContain("onclick");
+    expect(clean).not.toContain("javascript:");
+    expect(clean).toContain("<h1>Aula</h1>");
+    expect(clean).toContain("<p>Texto</p>");
+  });
+
+  it("bloqueia iframes fora da whitelist e protege iframes confiáveis com sandbox", () => {
+    expect(isAllowedIframeUrl("https://evil.example.com/embed")).toBe(false);
+    expect(isAllowedIframeUrl("http://www.youtube.com/embed/abc")).toBe(false);
+    expect(isAllowedIframeUrl("https://www.youtube-nocookie.com/embed/abc")).toBe(
+      true
+    );
+
+    expect(normalizeEmbedUrl("https://youtu.be/dQw4w9WgXcQ")).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+    );
+    expect(normalizeEmbedUrl("https://vimeo.com/123456789")).toBe(
+      "https://player.vimeo.com/video/123456789"
+    );
+    expect(normalizeEmbedUrl("https://site-malicioso.biz/video")).toBeNull();
+
+    const mixedHtml =
+      '<iframe src="https://evil.com/x"></iframe><iframe src="https://www.youtube-nocookie.com/embed/abc123"></iframe>';
+    const clean = sanitizeLessonHtml(mixedHtml);
+    expect(clean).not.toContain("evil.com");
+    expect(clean).toContain("youtube-nocookie.com/embed/abc123");
+    expect(clean).toContain('sandbox="allow-scripts');
+  });
+
+  it("adiciona rel=noopener noreferrer em links externos", () => {
+    const clean = sanitizeLessonHtml('<a href="https://developer.mozilla.org">MDN</a>');
+    expect(clean).toContain('rel="noopener noreferrer"');
+    expect(clean).toContain('target="_blank"');
+  });
+});
+
+describe("BI Adm Master, Descontos 100% Manuais e Exclusão Segura (BR-022, BR-023, RNF-015)", () => {
+  it("exclui perfis admin_master das métricas de alunos e inadimplência", () => {
+    const metrics = buildDashboardMetrics({
+      cohorts: [
+        {
+          id: "c1",
+          code: "T01",
+          name: "Turma 01",
+          max_students: 30,
+          status: "active",
+          deleted_at: null,
+        },
+      ],
+      students: [
+        {
+          id: "adm-1",
+          role: "admin_master",
+          full_name: "Adm Master",
+          cohort_id: null,
+          enrollment_status: "active",
+          net_monthly_cents: 17000,
+          applied_discount_cents: 0,
+          paid_current_month: false,
+          computedAccess: { status: "active", isBlocked: false, softLockLevel: "none" },
+          referral_alert: "ok",
+          deleted_at: null,
+        },
+        {
+          id: "stu-1",
+          role: "student",
+          full_name: "Aluno Elegível",
+          cohort_id: "c1",
+          enrollment_status: "active",
+          net_monthly_cents: 17000,
+          applied_discount_cents: 0,
+          active_referred_count: 2,
+          paid_current_month: true,
+          computedAccess: { status: "active", isBlocked: false, softLockLevel: "none" },
+          referral_alert: "eligible_needs_apply",
+          progress_pct: 85,
+          days_since_activity: 2,
+          deleted_at: null,
+        },
+      ],
+    });
+
+    expect(metrics.totalStudents).toBe(1);
+    expect(metrics.overdueAmountCents).toBe(0);
+    expect(metrics.expectedMrrCents).toBe(17000);
+    expect(metrics.realizedMrrCents).toBe(17000);
+    expect(metrics.actionQueue.some((a) => a.category === "INDICAÇÃO")).toBe(true);
+  });
+
+  it("gera chaves de convite seguras de 10 caracteres maiúsculos e formata BRL", () => {
+    const code = generateSecureInviteCode();
+    expect(code).toMatch(/^[A-Z0-9]{10}$/);
+    expect(formatCurrencyBrl(17000)).toContain("170,00");
+  });
+
+  it("bloqueia exclusão definitiva sem confirmação digitada (RNF-015)", async () => {
+    await expect(
+      adminService.hardDeleteStudent({
+        isDevPreview: true,
+        student: { id: "stu-x", email: "aluno@teste.com" },
+        confirmationText: "errado",
+        reason: "teste",
+      })
+    ).rejects.toThrow("CONFIRMAÇÃO_INVÁLIDA");
+  });
+});
+
+describe("Rótulos pt-BR e Gerador de Prompt SVG", () => {
+  it("traduz estados técnicos para rótulos claros em pt-BR", () => {
+    expect(getAccessStatusLabel("blocked_overdue")).toContain("inadimplência");
+    expect(getGuardianStatusLabel("pending")).toBe("Pendente");
+    expect(getCohortStatusLabel("active")).toBe("Em andamento");
+    expect(getAuditActionLabel("hard_delete")).toBe("Exclusão definitiva");
+  });
+
+  it("gera prompt técnico completo de SVG interpolando tecnologia e bloco", () => {
+    const prompt = buildTrackSvgPrompt({ name: "Docker", block: "Back-end" });
+    expect(prompt).toContain("Docker");
+    expect(prompt).toContain("Back-end");
+    expect(prompt).toContain('viewBox="0 0 128 128"');
+    expect(prompt).toContain("#c4ff00");
+  });
+});
