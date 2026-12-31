@@ -8,6 +8,21 @@
 
 ---
 
+## 2026-12-31 — Nova Abertura Cinematográfica OVA 1995 de 16s (`opening-mecha.webm` + `opening-mecha.mp4` + `opening-mecha-poster.webp`)
+
+### Contexto
+Montagem e otimização da nova abertura de 16 segundos (Parte 1: piloto operando console + HUD holográfica `NEURAL LINK: SYNCHRONIZED` + acoplamento neural na nuca; Parte 2: despertar do mecha colossal no hangar com vapor e olhos ciano) mantendo a fotografia OVA anos 90 unificada e peso reduzido para carregamento rápido.
+
+### Alterações
+- Concatenação frame-exata (`1280×720 @ 24fps`, sem áudio) via GStreamer (`raw I420` → VP9 + H.264 `faststart`), gerando `src/assets/img/opening-mecha.webm` (`595 KB`) e `src/assets/img/opening-mecha.mp4` (`2,0 MB`).
+- Extraído e recortado (remoção de pillarbox lateral `53px` em `16:9`) o novo poster `src/assets/img/opening-mecha-poster.webp` (`62 KB`, `1280×720`) com o frame `NEURAL LINK: SYNCHRONIZED`.
+- Removidos os 2 clipes brutos (`7,5 MB` somados) para manter o repositório enxuto e atualizada a legenda em `README.md`.
+
+### Resultado
+Vídeo de 16s e poster conferidos visualmente; `npm run build` aprovado (`0` avisos, `4.26s`).
+
+---
+
 ## 2026-12-31 — Sidebar à Direita (`21rem`) + Uniformização Estética Global entre Estudante e Adm Master
 
 ### Contexto

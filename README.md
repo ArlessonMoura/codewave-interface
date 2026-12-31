@@ -40,9 +40,9 @@ A **Code Wave** nasceu de uma convicção simples: desenvolvedores não se forma
 Enquanto as aulas acontecem ao vivo no **Google Meet**, a plataforma funciona como o **cockpit tático do estudante** — rápida, imersiva, direta ao ponto e projetada sob uma identidade visual inspirada nos HUDs holográficos de **animes OVA clássicos dos anos 80 e 90** (_Akira_, _MADOX-01_, _Evangelion_).
 
 <div align="center">
-  <img src="src/assets/img/opening-mecha-poster.png" alt="Abertura cinematográfica OVA 80s–90s da plataforma Code Wave" width="88%" />
+  <img src="src/assets/img/opening-mecha-poster.webp" alt="Abertura cinematográfica OVA 80s–90s da plataforma Code Wave" width="88%" />
   <br />
-  <sub><em>Tela de entrada da plataforma: abertura cinematográfica leve em WebM (380 KB), respeitando economia de dados e acessibilidade de movimento.</em></sub>
+  <sub><em>Tela de entrada da plataforma: abertura cinematográfica de 16s em WebM (595 KB), respeitando economia de dados e acessibilidade de movimento.</em></sub>
 </div>
 
 ### Experiência pensada para manter o aluno no ritmo do mercado
