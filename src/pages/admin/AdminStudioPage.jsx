@@ -517,15 +517,25 @@ export default function AdminStudioPage() {
     <div className="ova-glass-panel ova-hud-frame flex min-h-[78vh] flex-col overflow-hidden rounded-2xl">
       <div className="ova-hazard-strip" aria-hidden="true" />
 
-      {/* Barra Superior do Studio Code Wave */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-secondary/25 bg-[#070214] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Cabeçalho HUD + Barra Superior do Studio Code Wave */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-secondary/25 bg-black/35 px-5 py-3.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="space-y-0.5 pr-2">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-secondary/85">
+              <span className="ova-led size-1.5 text-secondary" />
+              <span>STD.05 // スタジオ</span>
+            </div>
+            <h1 className="ova-chromatic-title ova-cursor font-mono text-xl font-bold tracking-[0.12em] sm:text-2xl">
+              STUDIO_CODE_WAVE
+            </h1>
+          </div>
+
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={() => setShowExplorer((v) => !v)}
-            className="h-9 border-secondary/35 bg-black/40 font-mono text-xs text-secondary"
+            className="h-9 border-secondary/35 bg-black/40 font-mono text-xs text-secondary hover:bg-secondary/15"
           >
             <PanelLeft className="size-4" />
             Explorador
@@ -535,7 +545,7 @@ export default function AdminStudioPage() {
             size="sm"
             variant="outline"
             onClick={() => setShowPreview((v) => !v)}
-            className="h-9 border-secondary/35 bg-black/40 font-mono text-xs text-secondary"
+            className="h-9 border-secondary/35 bg-black/40 font-mono text-xs text-secondary hover:bg-secondary/15"
           >
             <Eye className="size-4" />
             Prévia

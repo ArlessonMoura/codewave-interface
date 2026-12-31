@@ -17,7 +17,12 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -235,27 +240,35 @@ export default function AdminStudentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="font-mono text-sm uppercase tracking-[0.2em] text-amber-300">
-            GESTÃO.02 // ユーザー管理 // ESTUDANTES & FINANCEIRO
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+        <div className="ova-hazard-strip" aria-hidden="true" />
+        <CardHeader className="flex flex-col gap-4 px-6 pt-5 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
+              <span className="ova-led size-1.5 text-secondary" />
+              <span>GESTÃO.02 // ユーザー管理 // ESTUDANTES & FINANCEIRO</span>
+            </div>
+            <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
+              ALUNOS_E_FINANCEIRO
+            </h1>
+            <CardDescription className="text-sm text-foreground/80">
+              Controle individual por trilha, pacotes financeiros, descontos
+              manuais, mensagens diretas e auditoria.
+            </CardDescription>
           </div>
-          <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.1em] sm:text-4xl">
-            ALUNOS_E_FINANCEIRO
-          </h1>
-        </div>
 
-        <div className="relative w-full sm:w-80">
-          <Search className="pointer-events-none absolute top-3.5 left-3.5 size-5 text-secondary/80" />
-          <Input
-            aria-label="Buscar aluno, e-mail ou turma"
-            placeholder="Buscar aluno, e-mail ou turma..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="ova-input-hud h-12 pl-11 text-base"
-          />
-        </div>
-      </div>
+          <div className="relative w-full sm:w-80">
+            <Search className="pointer-events-none absolute top-3.5 left-3.5 size-5 text-secondary/80" />
+            <Input
+              aria-label="Buscar aluno, e-mail ou turma"
+              placeholder="Buscar aluno, e-mail ou turma..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="ova-input-hud h-12 pl-11 text-base"
+            />
+          </div>
+        </CardHeader>
+      </Card>
 
       {/* Filtros rápidos com alvos amplos (baixa visão / toque) */}
       <div className="flex flex-wrap gap-2.5">
@@ -428,7 +441,7 @@ export default function AdminStudentsPage() {
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 space-y-1">
-                    <div className="font-mono text-sm uppercase tracking-[0.18em] text-amber-300">
+                    <div className="font-mono text-xs uppercase tracking-[0.2em] text-secondary/85">
                       CONSOLE_DE_GERENCIAMENTO // {selectedStudent.cohort_name}
                     </div>
                     <SheetTitle className="font-mono text-3xl font-bold text-foreground sm:text-4xl">

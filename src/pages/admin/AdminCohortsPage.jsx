@@ -301,14 +301,22 @@ export default function AdminCohortsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="font-mono text-xs uppercase tracking-[0.24em] text-amber-300">
-          GOV.03 // クラス・スケジュール // TURMAS & AGENDA
-        </div>
-        <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em]">
-          TURMAS_CODEWAVE
-        </h1>
-      </div>
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+        <div className="ova-hazard-strip" aria-hidden="true" />
+        <CardHeader className="space-y-1 px-6 pt-5 pb-5">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
+            <span className="ova-led size-1.5 text-secondary" />
+            <span>GOV.03 // クラス・スケジュール // TURMAS & AGENDA</span>
+          </div>
+          <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
+            TURMAS_CODEWAVE
+          </h1>
+          <CardDescription className="text-sm text-foreground/80">
+            Crie turmas vinculadas às trilhas, configure grades semanais com
+            Google Calendar e gerencie missões e avisos.
+          </CardDescription>
+        </CardHeader>
+      </Card>
 
       {/* Formulário Nova / Editar Turma */}
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">

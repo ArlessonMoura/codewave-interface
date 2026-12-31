@@ -177,7 +177,7 @@ export function SiteHeader() {
                 size="sm"
                 variant="outline"
                 onClick={handleReturnToAdmin}
-                className="h-8 border-amber-400/55 bg-amber-500/12 px-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300 hover:bg-amber-500/22 hover:text-amber-200"
+                className="h-8 border-primary/55 bg-primary/14 px-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-primary hover:bg-primary/24 hover:text-primary"
               >
                 <ShieldCheck className="size-3.5" />
                 VOLTAR_ADM

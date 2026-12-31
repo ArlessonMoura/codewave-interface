@@ -147,11 +147,12 @@ export default function AdminQuestionsPage() {
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
         <div className="ova-hazard-strip" aria-hidden="true" />
         <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="font-mono text-xs uppercase tracking-[0.22em] text-amber-300">
-              ADM.06 // ライブ質問 // PAUTA_AULA_AO_VIVO
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
+              <span className="ova-led size-1.5 text-secondary" />
+              <span>ADM.06 // ライブ質問 // PAUTA_AULA_AO_VIVO</span>
             </div>
-            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl tracking-[0.12em]">
+            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
               FILA_DE_DÚVIDAS_DO_MEET
             </CardTitle>
             <CardDescription className="text-sm text-foreground/80">

@@ -8,6 +8,22 @@
 
 ---
 
+## 2026-12-31 — Sidebar à Direita (`21rem`) + Uniformização Estética Global entre Estudante e Adm Master
+
+### Contexto
+Posicionamento da barra lateral na direita (com largura unificada em `21rem`), correção do overflow do avatar no modo colapsado e uniformização estética completa entre todas as telas do Estudante e do Adm Master.
+
+### Alterações
+- **Sidebar à direita & modo colapsado:** atualizados `src/components/ui/sidebar.jsx` (suporte `inset` à direita, `PanelRightIcon` em `SidebarTrigger` e tooltips automáticos para `side="left"`), `DashboardLayout.jsx`, `AdminLayout.jsx`, `SiteHeader.jsx`, `AppSidebar.jsx` e `NavUser.jsx` (`side="left"`, avatar `size-7` centralizado sem overflow quando colapsado).
+- **Uniformização estética global (Estudante ↔ Adm Master):**
+  - `AdminLayout.jsx` passou a reutilizar `<NavUser profilePath="/admin/perfil" />`, `Breadcrumb`, logo neon padrão e paleta ciano/magenta/lima idêntica ao `DashboardLayout`.
+  - Todas as páginas do Adm Master (`AdminDashboardPage.jsx`, `AdminStudentsPage.jsx`, `AdminCohortsPage.jsx`, `AdminInvitesPage.jsx`, `AdminQuestionsPage.jsx`, `AdminStudioPage.jsx`) agora usam o mesmo padrão de cabeçalho HUD (`ova-glass-panel ova-hud-frame`, `ova-hazard-strip`, LED ciano `text-secondary/85`, `ova-chromatic-title ova-cursor sm:text-4xl`), mantendo âmbar apenas para alertas semânticos.
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`42/42` aprovados) e `npm run build` (`0` avisos) aprovados.
+
+---
+
 ## 2026-12-31 — Evolução Multi-Trilha Code Wave: `CATÁLOGO_CODEWAVE`, `MINHAS_TRILHAS`, `Explorar_Trilhas`, Bloqueio Individual, Pacotes/Combos e Mensagens Diretas
 
 ### Contexto

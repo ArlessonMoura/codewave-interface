@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { ChevronsUpDown, LogOut, UserCog } from "lucide-react";
@@ -25,7 +26,7 @@ function getInitials(email) {
   return prefix.slice(0, 2).toUpperCase();
 }
 
-export function NavUser() {
+export function NavUser({ profilePath = "/perfil" }) {
   const { isMobile } = useSidebar();
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
@@ -114,7 +115,7 @@ export function NavUser() {
 
             <DropdownMenuGroup>
               <DropdownMenuItem
-                onSelect={() => navigate("/perfil")}
+                onSelect={() => navigate(profilePath)}
                 className="cursor-pointer font-mono text-sm tracking-wider"
               >
                 <UserCog className="text-secondary" />
@@ -138,3 +139,7 @@ export function NavUser() {
     </SidebarMenu>
   );
 }
+
+NavUser.propTypes = {
+  profilePath: PropTypes.string,
+};

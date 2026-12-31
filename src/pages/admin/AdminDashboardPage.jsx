@@ -117,41 +117,49 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Cabeçalho e filtro por turma */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="font-mono text-xs uppercase tracking-[0.24em] text-amber-300">
-            BI.01 // ダッシュボード // PAINEL_EXECUTIVO
+      {/* Cabeçalho HUD unificado e filtro por turma */}
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+        <div className="ova-hazard-strip" aria-hidden="true" />
+        <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
+              <span className="ova-led size-1.5 text-secondary" />
+              <span>BI.01 // ダッシュボード // PAINEL_EXECUTIVO</span>
+            </div>
+            <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
+              VISÃO_EXECUTIVA
+            </h1>
+            <CardDescription className="text-sm text-foreground/80">
+              Indicadores de alunos, turmas, receita, descontos manuais e
+              pendências da escola Code Wave.
+            </CardDescription>
           </div>
-          <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em]">
-            VISÃO_EXECUTIVA
-          </h1>
-        </div>
 
-        <div className="flex items-center gap-2.5">
-          <label
-            htmlFor="bi-cohort-filter"
-            className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
-          >
-            Turma:
-          </label>
-          <select
-            id="bi-cohort-filter"
-            value={selectedCohortId}
-            onChange={(e) => setSelectedCohortId(e.target.value)}
-            className="ova-input-hud h-10 rounded-lg px-3 text-base text-foreground"
-          >
-            <option value="all">Todas as turmas</option>
-            {snapshot.cohorts
-              .filter((c) => !c.deleted_at)
-              .map((cohort) => (
-                <option key={cohort.id} value={cohort.id}>
-                  {cohort.code} — {cohort.name}
-                </option>
-              ))}
-          </select>
-        </div>
-      </div>
+          <div className="flex items-center gap-2.5">
+            <label
+              htmlFor="bi-cohort-filter"
+              className="font-mono text-sm uppercase tracking-[0.14em] text-secondary"
+            >
+              Turma:
+            </label>
+            <select
+              id="bi-cohort-filter"
+              value={selectedCohortId}
+              onChange={(e) => setSelectedCohortId(e.target.value)}
+              className="ova-input-hud h-10 rounded-lg px-3 text-base text-foreground"
+            >
+              <option value="all">Todas as turmas</option>
+              {snapshot.cohorts
+                .filter((c) => !c.deleted_at)
+                .map((cohort) => (
+                  <option key={cohort.id} value={cohort.id}>
+                    {cohort.code} — {cohort.name}
+                  </option>
+                ))}
+            </select>
+          </div>
+        </CardHeader>
+      </Card>
 
       {/* Grid de KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
