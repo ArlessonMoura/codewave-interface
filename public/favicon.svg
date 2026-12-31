@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgVoid" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#160638"/>
+      <stop offset="55%" stop-color="#09021c"/>
+      <stop offset="100%" stop-color="#050112"/>
+    </linearGradient>
+    <linearGradient id="ringNeon" x1="10" y1="10" x2="118" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00f5ff"/>
+      <stop offset="52%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ff14c8"/>
+    </linearGradient>
+    <linearGradient id="crestNeon" x1="18" y1="30" x2="110" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0faff"/>
+      <stop offset="48%" stop-color="#00f5ff"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base circular HUD escura (alto contraste em abas claras e escuras) -->
+  <circle cx="64" cy="64" r="59" fill="url(#bgVoid)" stroke="url(#ringNeon)" stroke-width="5"/>
+  <circle cx="64" cy="64" r="49" stroke="#00f5ff" stroke-opacity="0.28" stroke-width="1.8" stroke-dasharray="14 8"/>
+
+  <!-- Mira HUD cardinal -->
+  <path d="M64 11V19M64 109V117M11 64H19M109 64H117" stroke="#ff14c8" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Asas Mecha laterais simétricas -->
+  <path d="M18 44L47 56L41 68L26 57L18 44Z" fill="url(#crestNeon)"/>
+  <path d="M110 44L81 56L87 68L102 57L110 44Z" fill="url(#crestNeon)"/>
+
+  <!-- Delta central (pico neon + corte interno) -->
+  <path d="M64 27L90 82L78 82L64 52L50 82L38 82L64 27Z" fill="url(#crestNeon)"/>
+  <path d="M64 67L76 80L64 99L52 80L64 67Z" fill="#00f5ff" fill-opacity="0.25" stroke="url(#crestNeon)" stroke-width="4.2" stroke-linejoin="round"/>
+
+  <!-- LED tático neon-lima -->
+  <circle cx="64" cy="80" r="3.8" fill="#c4ff00"/>
+</svg>

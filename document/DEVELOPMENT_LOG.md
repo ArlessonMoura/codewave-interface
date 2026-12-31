@@ -8,6 +8,21 @@
 
 ---
 
+## 2026-12-31 — Nova Logo Oficial, Favicon Completo, Imagem Open Graph (1200x630) e Meta Tags SEO/OG
+
+### Contexto
+Criação da identidade visual oficial de marca (brasão Mecha OVA + retículo HUD) unificando a logo nas telas da plataforma, favicons (SVG + PNG + Apple Touch + Web Manifest) e banner Open Graph de alta legibilidade para compartilhamento de `https://trilha-neon.netlify.app/`.
+
+### Alterações
+- Criados `public/favicon.svg`, `public/logo.svg`, `public/favicon-32x32.png`, `public/apple-touch-icon.png`, `public/icon-512.png`, `public/site.webmanifest` e `public/og-image.jpg` (`1200x630`, `126 KB` JPEG progressivo).
+- Criado componente vetorial `src/components/BrandLogo.jsx` (variantes `neon` e `admin`) e integrado em `AppSidebar.jsx`, `AdminLayout.jsx` e `AuthLayout.jsx` (atualizado selo `trilha_neon_v_2.0`).
+- Atualizado `index.html` com conjunto completo de meta tags SEO, Open Graph (`og:*`), Twitter/X Card (`twitter:*`), `canonical`, `theme-color`, favicons e `manifest`.
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`39/39` aprovados) e `npm run build` (`0` avisos) aprovados.
+
+---
+
 ## 2026-12-31 — Missão da Semana & Mural de Avisos, Fila de Dúvidas do Meet, Mapa da Jornada Neon e Central de Matrícula/Indicações
 
 ### Contexto

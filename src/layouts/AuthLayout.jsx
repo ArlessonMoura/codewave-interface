@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
-import { Terminal } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import openingMechaMp4 from "@/assets/img/opening-mecha.mp4";
 import openingMechaPoster from "@/assets/img/opening-mecha-poster.webp";
 import openingMechaWebm from "@/assets/img/opening-mecha.webm";
@@ -86,9 +86,9 @@ export default function AuthLayout() {
         <header className="flex flex-col items-center gap-2 text-center">
           <div className="ova-glass-panel inline-flex items-center gap-2.5 rounded-full px-4 py-1.5">
             <span className="ova-led text-[#c4ff00]" />
-            <Terminal className="size-4 text-secondary" />
+            <BrandLogo className="size-5 shrink-0" />
             <span className="font-mono text-sm uppercase tracking-[0.24em] text-secondary">
-              trilha_neon_v_1.0
+              trilha_neon_v_2.0
             </span>
           </div>
           <p className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground">

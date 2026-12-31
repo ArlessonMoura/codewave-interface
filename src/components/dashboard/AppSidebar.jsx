@@ -4,8 +4,8 @@ import {
   HelpCircle,
   LayoutDashboard,
   Orbit,
-  Terminal,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   Sidebar,
   SidebarContent,
@@ -60,8 +60,8 @@ export function AppSidebar(props) {
               className="data-[slot=sidebar-menu-button]:p-1.5 hover:bg-primary/15"
             >
               <Link to="/home">
-                <div className="ova-icon-dock flex size-9 shrink-0 items-center justify-center rounded-lg text-secondary">
-                  <Terminal className="size-4 drop-shadow-[0_0_8px_rgba(0,245,255,0.85)]" />
+                <div className="ova-icon-dock flex size-9 shrink-0 items-center justify-center rounded-lg p-1">
+                  <BrandLogo className="size-7 drop-shadow-[0_0_8px_rgba(0,245,255,0.75)]" />
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
                   <span className="ova-chromatic-title truncate font-mono text-lg font-bold tracking-[0.14em]">

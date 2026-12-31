@@ -7,10 +7,10 @@ import {
   HelpCircle,
   KeyRound,
   LogOut,
-  ShieldCheck,
   UserCog,
   Users,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -98,8 +98,11 @@ export default function AdminLayout() {
                 className="data-[slot=sidebar-menu-button]:p-1.5 hover:bg-amber-500/12"
               >
                 <Link to="/admin">
-                  <div className="ova-icon-dock flex size-9 shrink-0 items-center justify-center rounded-lg text-amber-300">
-                    <ShieldCheck className="size-4" />
+                  <div className="ova-icon-dock flex size-9 shrink-0 items-center justify-center rounded-lg p-1">
+                    <BrandLogo
+                      variant="admin"
+                      className="size-7 drop-shadow-[0_0_8px_rgba(255,158,0,0.75)]"
+                    />
                   </div>
                   <div className="grid flex-1 text-left leading-tight">
                     <span className="ova-chromatic-title truncate font-mono text-lg font-bold tracking-[0.14em]">
