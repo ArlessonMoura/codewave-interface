@@ -14,6 +14,7 @@ import {
   Video,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AdminMissionsPanel } from "@/components/admin/AdminMissionsPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -996,6 +997,8 @@ export default function AdminCohortsPage() {
         })}
       </div>
       )}
+
+      <AdminMissionsPanel cohorts={activeCohorts} />
     </div>
   );
 }

@@ -25,6 +25,10 @@ import {
   sanitizeLessonHtml,
 } from "@/lib/sanitizeHtml";
 import { buildTrackSvgPrompt } from "@/lib/trackIconPrompt";
+import {
+  cohortEngagementService,
+  formatShortDisplayName,
+} from "@/services/cohortEngagementService";
 import { studioService } from "@/services/studioService";
 import {
   getBookmarkedLessons,
@@ -512,5 +516,109 @@ describe("Grade Flexível de Turmas, Cálculo Automático de Horas e Google Cale
     });
     expect(toggledOff.bookmarked).toBe(false);
     expect(getBookmarkedLessons("u-top3")).toHaveLength(0);
+  });
+
+  it("executa ciclo de Missão da Semana, Mural de Avisos, Fila de Dúvidas do Meet (+1 votos e ordenação) e Indicações", async () => {
+    expect(formatShortDisplayName("Ana Clara Silva", "ana@teste.com")).toBe(
+      "Ana S."
+    );
+
+    // Missão da Semana
+    const createdMission = await cohortEngagementService.saveMission({
+      isDevPreview: true,
+      userId: "adm-1",
+      mission: {
+        cohort_id: "dev-cohort-1",
+        kind: "mission",
+        title: "Missão Teste PR #1",
+        body: "Abrir PR com lint passando.",
+        action_label: "Ver Express",
+        action_url: "/trilha/express",
+      },
+    });
+    const studentMissions = await cohortEngagementService.loadStudentMissions({
+      cohortId: "dev-cohort-1",
+      isDevPreview: true,
+    });
+    expect(studentMissions.some((m) => m.id === createdMission.id)).toBe(true);
+
+    await cohortEngagementService.toggleMissionActive({
+      isDevPreview: true,
+      missionId: createdMission.id,
+      isActive: false,
+    });
+    const afterHide = await cohortEngagementService.loadStudentMissions({
+      cohortId: "dev-cohort-1",
+      isDevPreview: true,
+    });
+    expect(afterHide.some((m) => m.id === createdMission.id)).toBe(false);
+
+    await cohortEngagementService.deleteMission({
+      isDevPreview: true,
+      missionId: createdMission.id,
+    });
+
+    // Fila de Dúvidas para o Meet + votos + resposta
+    const createdQ = await cohortEngagementService.createMeetQuestion({
+      isDevPreview: true,
+      userId: "stu-1",
+      authorDisplayName: "João P.",
+      cohortId: "dev-cohort-1",
+      trackSlug: "react",
+      title: "Dúvida sobre useEffect cleanup",
+      details: "Quando o cleanup roda?",
+      codeSnippet: "useEffect(() => () => {}, []);",
+    });
+    expect(createdQ.voteCount).toBe(1);
+
+    await cohortEngagementService.toggleQuestionVote({
+      isDevPreview: true,
+      questionId: createdQ.id,
+      userId: "stu-2",
+      currentlyVoted: false,
+    });
+    await cohortEngagementService.toggleQuestionVote({
+      isDevPreview: true,
+      questionId: createdQ.id,
+      userId: "stu-3",
+      currentlyVoted: false,
+    });
+
+    const queue = await cohortEngagementService.loadMeetQuestions({
+      cohortId: "dev-cohort-1",
+      userId: "stu-1",
+      isAdmin: true,
+      isDevPreview: true,
+    });
+    // Com 3 votos, deve estar no topo da fila aberta
+    expect(queue[0].id).toBe(createdQ.id);
+    expect(queue[0].voteCount).toBe(3);
+
+    await cohortEngagementService.answerMeetQuestion({
+      isDevPreview: true,
+      questionId: createdQ.id,
+      adminId: "adm-1",
+      answer: "Roda ao desmontar ou antes da próxima execução do efeito.",
+    });
+    const afterAnswer = await cohortEngagementService.loadMeetQuestions({
+      cohortId: "dev-cohort-1",
+      userId: "stu-1",
+      isAdmin: true,
+      isDevPreview: true,
+    });
+    const answered = afterAnswer.find((q) => q.id === createdQ.id);
+    expect(answered?.status).toBe("answered");
+    expect(answered?.admin_answer).toContain("desmontar");
+
+    await cohortEngagementService.deleteMeetQuestion({
+      isDevPreview: true,
+      questionId: createdQ.id,
+    });
+
+    const refSummary = await cohortEngagementService.loadMyReferralSummary({
+      isDevPreview: true,
+    });
+    expect(refSummary).toHaveProperty("active_referred");
+    expect(refSummary).toHaveProperty("eligible_batches");
   });
 });

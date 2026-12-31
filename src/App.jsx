@@ -19,6 +19,8 @@ const CompleteProfilePage = lazy(() => import("@/pages/CompleteProfilePage"));
 const BlockedAccessPage = lazy(() => import("@/pages/BlockedAccessPage"));
 const TrackDetailPage = lazy(() => import("@/pages/TrackDetailPage"));
 const LessonPage = lazy(() => import("@/pages/LessonPage"));
+const JourneyMapPage = lazy(() => import("@/pages/JourneyMapPage"));
+const MeetQuestionsPage = lazy(() => import("@/pages/MeetQuestionsPage"));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
@@ -33,6 +35,9 @@ const AdminStudentsPage = lazy(
 const AdminCohortsPage = lazy(() => import("@/pages/admin/AdminCohortsPage"));
 const AdminInvitesPage = lazy(() => import("@/pages/admin/AdminInvitesPage"));
 const AdminStudioPage = lazy(() => import("@/pages/admin/AdminStudioPage"));
+const AdminQuestionsPage = lazy(
+  () => import("@/pages/admin/AdminQuestionsPage")
+);
 
 function RootRedirect() {
   const { isAuthenticated, loading, defaultAuthenticatedPath } = useAuth();
@@ -88,6 +93,8 @@ function App() {
             <Route element={<AccessStatusGuard />}>
               <Route element={<DashboardLayout />}>
                 <Route path="/home" element={<HomePage />} />
+                <Route path="/mapa" element={<JourneyMapPage />} />
+                <Route path="/duvidas" element={<MeetQuestionsPage />} />
                 <Route path="/trilha/:slug" element={<TrackDetailPage />} />
                 <Route
                   path="/trilha/:slug/aula/:lessonSlug"
@@ -115,6 +122,7 @@ function App() {
               <Route path="turmas" element={<AdminCohortsPage />} />
               <Route path="convites" element={<AdminInvitesPage />} />
               <Route path="studio" element={<AdminStudioPage />} />
+              <Route path="duvidas" element={<AdminQuestionsPage />} />
               <Route path="perfil" element={<ProfilePage />} />
             </Route>
           </Route>

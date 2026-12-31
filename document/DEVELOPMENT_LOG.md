@@ -8,6 +8,30 @@
 
 ---
 
+## 2026-12-31 — Missão da Semana & Mural de Avisos, Fila de Dúvidas do Meet, Mapa da Jornada Neon e Central de Matrícula/Indicações
+
+### Contexto
+Implementação dos 4 novos recursos aprovados para a experiência do estudante e sua gestão pelo Adm Master (sem caderno de anotações, flashcards ou certificados, respeitando o foco prático em código e empregabilidade).
+
+### Alterações
+- **Banco e RLS (`supabase/migrations/010_student_experience.sql` — aplicada remotamente):**
+  - Criadas tabelas `public.cohort_missions`, `public.meet_questions` e `public.meet_question_votes` com RLS estrito por turma/autor/admin e índices em todas as FKs.
+  - Criada RPC `public.get_my_referral_summary()` (`authenticated` apenas, zero PII de terceiros) retornando somente os contadores de indicações do próprio usuário.
+- **Missão da Semana + Mural de Avisos:**
+  - Criados `src/services/cohortEngagementService.js`, `src/components/dashboard/CohortMissionsBanner.jsx` (montado em `DashboardLayout.jsx`) e `src/components/admin/AdminMissionsPanel.jsx` (integrado em `/admin/turmas`).
+- **Fila de Dúvidas para o Meet (`/duvidas` e `/admin/duvidas`):**
+  - Criados `src/pages/MeetQuestionsPage.jsx` (cadastro com trecho de código, votos `+1`, filtro Na fila / FAQ) e `src/pages/admin/AdminQuestionsPage.jsx` (fila priorizada por votos para o professor responder e marcar como resolvida).
+- **Mapa da Jornada Neon (`/mapa`):**
+  - Criado `src/pages/JourneyMapPage.jsx` com patentes OVA progressivas (`LVL.01`..`LVL.05`), barra geral do bootcamp principal, contagem para o Módulo Especial e circuito visual conectado pelos blocos dinâmicos do banco.
+- **Central de Matrícula & Indicações (`/perfil`):**
+  - Criado `src/components/profile/StudentEnrollmentPanel.jsx` e integrado em `ProfilePage.jsx` com turma, grade, vencimento, desconto ativo (manual `BR-022`), prazo `+1 ano`, Módulo Especial, contadores de indicações ativas e botão WhatsApp.
+- Atualizados `App.jsx`, `AppSidebar.jsx`, `SiteHeader.jsx`, `AdminLayout.jsx` e testes em `src/test/domainAndSecurity.test.js` (`39/39` testes).
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`39/39` aprovados), `npm run build` (`0` avisos) e `get_advisors` (`security`/`performance` limpos para as novas tabelas) aprovados.
+
+---
+
 ## 2026-12-29 — Top 3 Experiência do Estudante: Próxima Aula ao Vivo, Busca Rápida (`Ctrl+K`) + Continuar e Índice/Favoritos/Cópia na Aula
 
 ### Contexto

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { AvatarUploader } from "@/components/profile/AvatarUploader";
+import { StudentEnrollmentPanel } from "@/components/profile/StudentEnrollmentPanel";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,14 +15,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
-import { getAccessStatusLabel } from "@/lib/domainLabels";
 import { authService } from "@/services/authService";
 
 export default function ProfilePage() {
   const {
     user,
     profile,
-    accessState,
     isAdminMaster,
     viewAsStudent,
     isDevPreview,
@@ -63,57 +62,8 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5">
-      {!isAdminMaster && profile && (
-        <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
-          <div className="ova-hazard-strip" aria-hidden="true" />
-          <CardHeader className="flex flex-col gap-2 px-6 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="font-mono text-xs uppercase tracking-[0.22em] text-secondary/85">
-                CAD.01 // DADOS_DO_ESTUDANTE
-              </div>
-              <CardTitle className="font-mono text-2xl tracking-wider text-foreground">
-                {profile.full_name || "Estudante"}
-              </CardTitle>
-            </div>
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="border-secondary/40 bg-secondary/10 font-mono text-xs uppercase tracking-[0.16em] text-secondary hover:bg-secondary/20"
-            >
-              <Link to="/completar-perfil">ATUALIZAR_CADASTRO</Link>
-            </Button>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-3 border-t border-secondary/20 px-6 py-4 text-xs sm:grid-cols-3">
-            <div>
-              <span className="block font-mono uppercase tracking-widest text-muted-foreground">
-                Celular
-              </span>
-              <span className="font-mono text-sm text-foreground">
-                {profile.phone || "—"}{" "}
-                {profile.has_whatsapp ? "(WhatsApp)" : ""}
-              </span>
-            </div>
-            <div>
-              <span className="block font-mono text-xs uppercase tracking-widest text-foreground/75">
-                Situação do Acesso
-              </span>
-              <span className="font-mono text-base font-bold text-[#c4ff00]">
-                {getAccessStatusLabel(accessState?.status)}
-              </span>
-            </div>
-            <div>
-              <span className="block font-mono uppercase tracking-widest text-muted-foreground">
-                Módulo Especial
-              </span>
-              <span className="font-mono text-sm text-secondary">
-                {accessState?.canAccessExtra ? "HABILITADO" : "VITRINE"}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+    <div className="mx-auto w-full max-w-3xl space-y-5">
+      {!isAdminMaster && profile && <StudentEnrollmentPanel />}
 
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
         <div className="ova-hazard-strip" aria-hidden="true" />

@@ -1,10 +1,18 @@
 import { useMemo } from "react";
-import { Link } from "react-router";
-import { LayoutDashboard, Terminal } from "lucide-react";
+import { Link, useLocation } from "react-router";
+import {
+  HelpCircle,
+  LayoutDashboard,
+  Orbit,
+  Terminal,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -15,6 +23,7 @@ import { NavUser } from "@/components/dashboard/NavUser";
 import { useTrackBlocks } from "@/hooks/useTrackBlocks";
 
 export function AppSidebar(props) {
+  const location = useLocation();
   const blocks = useTrackBlocks();
 
   const navMainItems = useMemo(() => {
@@ -72,6 +81,56 @@ export function AppSidebar(props) {
 
       <SidebarContent>
         <NavMain items={navMainItems} />
+
+        <SidebarGroup className="pt-0">
+          <SidebarGroupLabel className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.24em] text-amber-300/80">
+            <span>COMANDO // JORNADA</span>
+            <span className="text-[10px] text-secondary">HUD</span>
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1">
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip="Mapa da Jornada Neon"
+                  isActive={location.pathname === "/mapa"}
+                  className="h-9 rounded-lg border border-transparent transition-all duration-200 hover:border-secondary/35 hover:bg-secondary/10 hover:text-secondary"
+                >
+                  <Link to="/mapa">
+                    <Orbit
+                      className={
+                        location.pathname === "/mapa"
+                          ? "size-4 text-secondary drop-shadow-[0_0_8px_rgba(0,245,255,0.9)]"
+                          : "size-4 text-muted-foreground"
+                      }
+                    />
+                    <span className="flex-1 truncate">Mapa da Jornada</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip="Fila de Dúvidas para o Meet"
+                  isActive={location.pathname === "/duvidas"}
+                  className="h-9 rounded-lg border border-transparent transition-all duration-200 hover:border-secondary/35 hover:bg-secondary/10 hover:text-secondary"
+                >
+                  <Link to="/duvidas">
+                    <HelpCircle
+                      className={
+                        location.pathname === "/duvidas"
+                          ? "size-4 text-secondary drop-shadow-[0_0_8px_rgba(0,245,255,0.9)]"
+                          : "size-4 text-muted-foreground"
+                      }
+                    />
+                    <span className="flex-1 truncate">Dúvidas do Meet</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="pt-2">

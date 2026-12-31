@@ -70,6 +70,10 @@ export function SiteHeader() {
   let currentPageLabel = "Visão Geral";
   if (location.pathname === "/perfil") {
     currentPageLabel = "Editar Perfil";
+  } else if (location.pathname === "/mapa") {
+    currentPageLabel = "Mapa da Jornada";
+  } else if (location.pathname === "/duvidas") {
+    currentPageLabel = "Dúvidas do Meet";
   } else if (lessonMatch && activeTrack) {
     currentPageLabel = `${activeTrack.name} // Aula`;
   } else if (activeTrack) {
