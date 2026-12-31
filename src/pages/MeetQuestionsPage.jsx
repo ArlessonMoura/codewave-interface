@@ -9,15 +9,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageHudHeader } from "@/components/PageHudHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
@@ -208,24 +203,18 @@ export default function MeetQuestionsPage() {
 
   return (
     <div className="space-y-5">
-      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
-        <div className="ova-hazard-strip" aria-hidden="true" />
-        <CardHeader className="flex flex-col gap-4 px-6 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-secondary/85">
-              <span className="ova-led size-1.5 text-secondary" />
-              <span>MEET.01 // ライブ・キュー</span>
-            </div>
-            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-              DÚVIDAS_PARA_O_MEET
-            </CardTitle>
-            <CardDescription className="text-sm text-foreground/80">
+      <PageHudHeader
+        telemetry="MEET.01 // ライブ・キュー"
+        title="DÚVIDAS_PARA_O_MEET"
+        description={
+          <>
+            <span>
               Travou em algum código entre as aulas? Registre aqui ou vote com{" "}
               <strong className="text-secondary">+1</strong> nas dúvidas da
               turma — as mais votadas entram primeiro na próxima aula ao vivo.
-            </CardDescription>
+            </span>
             {availableCohorts.length > 1 && (
-              <div className="flex flex-wrap items-center gap-2 pt-2">
+              <span className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                   TURMA:
                 </span>
@@ -243,10 +232,11 @@ export default function MeetQuestionsPage() {
                     {c.journey?.name ? `${c.journey.name} (${c.code})` : c.code}
                   </button>
                 ))}
-              </div>
+              </span>
             )}
-          </div>
-
+          </>
+        }
+        actions={
           <Button
             type="button"
             onClick={() => setShowForm((v) => !v)}
@@ -255,10 +245,8 @@ export default function MeetQuestionsPage() {
             <MessageSquarePlus className="size-4" />
             {showForm ? "FECHAR_FORMULÁRIO" : "NOVA_DÚVIDA"}
           </Button>
-        </CardHeader>
-
-        <div className="ova-laser-line opacity-75" aria-hidden="true" />
-
+        }
+      >
         <CardContent className="space-y-5 p-6">
           {showForm && (
             <form
@@ -547,7 +535,7 @@ export default function MeetQuestionsPage() {
             </div>
           )}
         </CardContent>
-      </Card>
+      </PageHudHeader>
     </div>
   );
 }

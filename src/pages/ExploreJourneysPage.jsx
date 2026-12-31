@@ -11,15 +11,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import { BlockIcon } from "@/components/BlockIcon";
+import { PageHudHeader } from "@/components/PageHudHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import { useActiveJourney } from "@/hooks/useActiveJourney";
 import {
@@ -130,24 +125,17 @@ export default function ExploreJourneysPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
-        <div className="ova-hazard-strip" aria-hidden="true" />
-        <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
-              <span className="ova-led size-1.5 text-secondary" />
-              <span>SYS.TRILHAS // トラック・ディレクトリ</span>
-            </div>
-            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-              EXPLORAR_TRILHAS
-            </CardTitle>
-            <CardDescription className="max-w-2xl text-sm text-foreground/80">
-              Todas as trilhas de formação da escola <strong>Code Wave</strong>.
-              Acesse o circuito completo das trilhas em que você está
-              matriculado ou solicite novas especializações.
-            </CardDescription>
-          </div>
-
+      <PageHudHeader
+        telemetry="SYS.TRILHAS // トラック・ディレクトリ"
+        title="EXPLORAR_TRILHAS"
+        description={
+          <>
+            Todas as trilhas de formação da escola <strong>Code Wave</strong>.
+            Acesse o circuito completo das trilhas em que você está matriculado
+            ou solicite novas especializações.
+          </>
+        }
+        actions={
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
             <Badge
               variant="outline"
@@ -164,8 +152,8 @@ export default function ExploreJourneysPage() {
               NO CATÁLOGO
             </Badge>
           </div>
-        </CardHeader>
-      </Card>
+        }
+      />
 
       {loading ? (
         <Card className="ova-glass-panel rounded-2xl p-8 text-center">

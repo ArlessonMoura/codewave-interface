@@ -19,6 +19,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { PageHudHeader } from "@/components/PageHudHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -118,23 +119,11 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Cabeçalho HUD unificado e filtro por turma */}
-      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
-        <div className="ova-hazard-strip" aria-hidden="true" />
-        <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
-              <span className="ova-led size-1.5 text-secondary" />
-              <span>BI.01 // ダッシュボード // PAINEL_EXECUTIVO</span>
-            </div>
-            <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-              VISÃO_EXECUTIVA
-            </h1>
-            <CardDescription className="text-sm text-foreground/80">
-              Indicadores de alunos, turmas, receita, descontos manuais e
-              pendências da escola Code Wave.
-            </CardDescription>
-          </div>
-
+      <PageHudHeader
+        telemetry="BI.01 // ダッシュボード // PAINEL_EXECUTIVO"
+        title="VISÃO_EXECUTIVA"
+        description="Indicadores de alunos, turmas, receita, descontos manuais e pendências da escola Code Wave."
+        actions={
           <div className="flex items-center gap-2.5">
             <label
               htmlFor="bi-cohort-filter"
@@ -158,8 +147,8 @@ export default function AdminDashboardPage() {
                 ))}
             </select>
           </div>
-        </CardHeader>
-      </Card>
+        }
+      />
 
       {/* Grid de KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

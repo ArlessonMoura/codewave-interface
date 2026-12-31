@@ -1,14 +1,9 @@
 import PropTypes from "prop-types";
 import { Link } from "react-router";
 import { Layers, Lock, Sparkles } from "lucide-react";
+import { PageHudHeader } from "@/components/PageHudHeader";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   COURSE_META,
@@ -30,40 +25,29 @@ export function TechCatalog({
   const isEspecialFilter = isExtraCategory || activeCategoryId === "especial";
 
   return (
-    <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
-      <div className="ova-hazard-strip" aria-hidden="true" />
-
-      <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
-            <span className="ova-led size-1.5 text-secondary" />
-            <span>SYS.02 // コードウェーブ・カタログ</span>
-          </div>
-          <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-            CATÁLOGO_CODEWAVE
-          </CardTitle>
-          <CardDescription className="text-sm text-muted-foreground">
-            Exibindo{" "}
-            <span className="font-mono text-base text-secondary">
-              {String(technologies.length).padStart(2, "0")}
-            </span>{" "}
-            {technologies.length === 1 ? "disciplina" : "disciplinas"} —{" "}
-            {activeCategoryLabel}
-          </CardDescription>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-end">
-          <Badge
-            variant="outline"
-            className="border-primary/55 bg-primary/15 px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-primary shadow-[0_0_16px_rgba(255,20,200,0.28)]"
-          >
-            {activeCategoryLabel}
-          </Badge>
-        </div>
-      </CardHeader>
-
-      <div className="ova-laser-line opacity-80" aria-hidden="true" />
-
+    <PageHudHeader
+      telemetry="SYS.02 // コードウェーブ・カタログ"
+      title="CATÁLOGO_CODEWAVE"
+      as="h2"
+      description={
+        <>
+          Exibindo{" "}
+          <span className="font-mono text-base text-secondary">
+            {String(technologies.length).padStart(2, "0")}
+          </span>{" "}
+          {technologies.length === 1 ? "disciplina" : "disciplinas"} —{" "}
+          {activeCategoryLabel}
+        </>
+      }
+      actions={
+        <Badge
+          variant="outline"
+          className="border-primary/55 bg-primary/15 px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-primary shadow-[0_0_16px_rgba(255,20,200,0.28)]"
+        >
+          {activeCategoryLabel}
+        </Badge>
+      }
+    >
       <CardContent className="space-y-5 p-6">
         {isEspecialFilter && (
           <div
@@ -202,7 +186,7 @@ export function TechCatalog({
           </div>
         )}
       </CardContent>
-    </Card>
+    </PageHudHeader>
   );
 }
 

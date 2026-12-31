@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageHudHeader } from "@/components/PageHudHeader";
 import {
   StudentDirectMessagesPanel,
   StudentEnrollmentsAndBundlesPanel,
@@ -17,12 +18,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -240,23 +236,11 @@ export default function AdminStudentsPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
-        <div className="ova-hazard-strip" aria-hidden="true" />
-        <CardHeader className="flex flex-col gap-4 px-6 pt-5 pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
-              <span className="ova-led size-1.5 text-secondary" />
-              <span>GESTÃO.02 // ユーザー管理 // ESTUDANTES & FINANCEIRO</span>
-            </div>
-            <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-              ALUNOS_E_FINANCEIRO
-            </h1>
-            <CardDescription className="text-sm text-foreground/80">
-              Controle individual por trilha, pacotes financeiros, descontos
-              manuais, mensagens diretas e auditoria.
-            </CardDescription>
-          </div>
-
+      <PageHudHeader
+        telemetry="GESTÃO.02 // ユーザー管理 // ESTUDANTES & FINANCEIRO"
+        title="ALUNOS_E_FINANCEIRO"
+        description="Controle individual por trilha, pacotes financeiros, descontos manuais, mensagens diretas e auditoria."
+        actions={
           <div className="relative w-full sm:w-80">
             <Search className="pointer-events-none absolute top-3.5 left-3.5 size-5 text-secondary/80" />
             <Input
@@ -267,8 +251,8 @@ export default function AdminStudentsPage() {
               className="ova-input-hud h-12 pl-11 text-base"
             />
           </div>
-        </CardHeader>
-      </Card>
+        }
+      />
 
       {/* Filtros rápidos com alvos amplos (baixa visão / toque) */}
       <div className="flex flex-wrap gap-2.5">

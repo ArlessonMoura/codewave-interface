@@ -18,15 +18,10 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { BlockIcon } from "@/components/BlockIcon";
+import { PageHudHeader } from "@/components/PageHudHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import {
   COURSE_META,
@@ -349,29 +344,18 @@ export function EnrolledJourneysHud({
       )}
 
       {/* 2. Container Principal: MINHAS_TRILHAS (HUD de Trilhas Ativas + Mensagens por Turma) */}
-      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
-        <div className="ova-hazard-strip" aria-hidden="true" />
-
-        <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#c4ff00]/90">
-              <span className="ova-led size-1.5 text-[#c4ff00]" />
-              <span>SYS.01 // マイ・トラック // PAINEL_DE_TRILHAS</span>
-            </div>
-            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-2xl font-bold tracking-[0.12em] sm:text-3xl">
-              MINHAS_TRILHAS
-            </CardTitle>
-            <CardDescription className="text-sm text-muted-foreground">
-              Acompanhe sua evolução e avisos por turma. Clique em qualquer
-              trilha para abrir o circuito detalhado.
-            </CardDescription>
-          </div>
-
+      <PageHudHeader
+        telemetry="SYS.01 // マイ・トラック // PAINEL_DE_TRILHAS"
+        title="MINHAS_TRILHAS"
+        ledTone="lime"
+        titleSize="compact"
+        description="Acompanhe sua evolução e avisos por turma. Clique em qualquer trilha para abrir o circuito detalhado."
+        actions={
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="self-start border-secondary/45 bg-secondary/10 font-mono text-xs uppercase tracking-[0.16em] text-secondary hover:bg-secondary/20 sm:self-end"
+            className="border-secondary/45 bg-secondary/10 font-mono text-xs uppercase tracking-[0.16em] text-secondary hover:bg-secondary/20"
           >
             <Link to="/trilhas">
               <Compass className="size-3.5" />
@@ -379,10 +363,8 @@ export function EnrolledJourneysHud({
               <ArrowRight className="size-3.5" />
             </Link>
           </Button>
-        </CardHeader>
-
-        <div className="ova-laser-line opacity-75" aria-hidden="true" />
-
+        }
+      >
         <CardContent className="space-y-4 p-6">
           {/* Avisos gerais da Escola (sem turma específica) */}
           {globalSchoolNotices.length > 0 && (
@@ -693,7 +675,7 @@ export function EnrolledJourneysHud({
             </div>
           )}
         </CardContent>
-      </Card>
+      </PageHudHeader>
     </div>
   );
 }

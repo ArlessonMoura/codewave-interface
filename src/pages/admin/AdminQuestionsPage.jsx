@@ -7,15 +7,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageHudHeader } from "@/components/PageHudHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import { adminService } from "@/services/adminService";
 import { cohortEngagementService } from "@/services/cohortEngagementService";
@@ -144,23 +139,11 @@ export default function AdminQuestionsPage() {
 
   return (
     <div className="space-y-5">
-      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
-        <div className="ova-hazard-strip" aria-hidden="true" />
-        <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
-              <span className="ova-led size-1.5 text-secondary" />
-              <span>ADM.06 // ライブ質問 // PAUTA_AULA_AO_VIVO</span>
-            </div>
-            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-              FILA_DE_DÚVIDAS_DO_MEET
-            </CardTitle>
-            <CardDescription className="text-sm text-foreground/80">
-              Ordenadas pelos votos dos alunos (+1) para você começar a aula ao
-              vivo atacando exatamente onde a turma travou.
-            </CardDescription>
-          </div>
-
+      <PageHudHeader
+        telemetry="ADM.06 // ライブ質問 // PAUTA_AULA_AO_VIVO"
+        title="FILA_DE_DÚVIDAS_DO_MEET"
+        description="Ordenadas pelos votos dos alunos (+1) para você começar a aula ao vivo atacando exatamente onde a turma travou."
+        actions={
           <select
             aria-label="Filtrar por turma"
             value={cohortFilter}
@@ -174,10 +157,8 @@ export default function AdminQuestionsPage() {
               </option>
             ))}
           </select>
-        </CardHeader>
-
-        <div className="ova-laser-line opacity-75" aria-hidden="true" />
-
+        }
+      >
         <CardContent className="space-y-5 p-6">
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -334,7 +315,7 @@ export default function AdminQuestionsPage() {
             </div>
           )}
         </CardContent>
-      </Card>
+      </PageHudHeader>
     </div>
   );
 }
