@@ -2,15 +2,18 @@ import { useId } from "react";
 import PropTypes from "prop-types";
 
 /**
- * Emblema vetorial oficial da Trilha Neon // CodeWave (Brasão Mecha OVA + Retículo HUD),
- * 100% coordenado com o favicon e o banner Open Graph da plataforma.
+ * Logo oficial da Escola Code Wave:
+ * Semiótica explícita de Código (< >) + Onda elétrica (~) projetados em um
+ * retículo HUD holográfico translúcido (Head-Up Display OVA 80s–90s).
  */
 export function BrandLogo({ className = "size-8", variant = "neon" }) {
   const uid = useId().replace(/:/g, "");
   const isAdmin = variant === "admin";
   const ringId = `cw-ring-${uid}`;
   const glassId = `cw-glass-${uid}`;
-  const crestId = `cw-crest-${uid}`;
+  const waveId = `cw-wave-${uid}`;
+  const leftId = `cw-left-${uid}`;
+  const rightId = `cw-right-${uid}`;
 
   return (
     <svg
@@ -21,6 +24,19 @@ export function BrandLogo({ className = "size-8", variant = "neon" }) {
       className={className}
     >
       <defs>
+        <radialGradient id={glassId} cx="50%" cy="46%" r="54%">
+          <stop
+            offset="0%"
+            stopColor={isAdmin ? "#fde047" : "#00f5ff"}
+            stopOpacity="0.16"
+          />
+          <stop
+            offset="60%"
+            stopColor={isAdmin ? "#ff9e00" : "#a855f7"}
+            stopOpacity="0.08"
+          />
+          <stop offset="100%" stopColor="#070116" stopOpacity="0.04" />
+        </radialGradient>
         <linearGradient
           id={ringId}
           x1="10"
@@ -34,73 +50,126 @@ export function BrandLogo({ className = "size-8", variant = "neon" }) {
           <stop offset="100%" stopColor="#ff14c8" />
         </linearGradient>
         <linearGradient
-          id={glassId}
-          x1="16"
-          y1="12"
-          x2="112"
-          y2="116"
+          id={waveId}
+          x1="38"
+          y1="64"
+          x2="90"
+          y2="64"
           gradientUnits="userSpaceOnUse"
         >
-          <stop
-            offset="0%"
-            stopColor={isAdmin ? "#ff9e00" : "#00f5ff"}
-            stopOpacity="0.18"
-          />
-          <stop offset="100%" stopColor="#ff14c8" stopOpacity="0.09" />
+          <stop offset="0%" stopColor={isAdmin ? "#fde047" : "#00f5ff"} />
+          <stop offset="50%" stopColor="#f4feff" />
+          <stop offset="100%" stopColor="#ff14c8" />
         </linearGradient>
         <linearGradient
-          id={crestId}
-          x1="18"
-          y1="28"
-          x2="110"
-          y2="96"
+          id={leftId}
+          x1="16"
+          y1="42"
+          x2="40"
+          y2="86"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor={isAdmin ? "#fef9c3" : "#e0faff"} />
-          <stop offset="48%" stopColor={isAdmin ? "#fde047" : "#00f5ff"} />
-          <stop offset="100%" stopColor={isAdmin ? "#ff9e00" : "#38bdf8"} />
+          <stop offset="100%" stopColor={isAdmin ? "#fde047" : "#00f5ff"} />
+        </linearGradient>
+        <linearGradient
+          id={rightId}
+          x1="88"
+          y1="42"
+          x2="112"
+          y2="86"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor={isAdmin ? "#ff9e00" : "#c084fc"} />
+          <stop offset="100%" stopColor="#ff14c8" />
         </linearGradient>
       </defs>
 
+      {/* Retículo HUD holográfico translúcido */}
       <circle
         cx="64"
         cy="64"
-        r="58"
+        r="57"
         fill={`url(#${glassId})`}
         stroke={`url(#${ringId})`}
-        strokeWidth="4.5"
+        strokeWidth="3.4"
+        strokeOpacity="0.88"
       />
       <circle
         cx="64"
         cy="64"
-        r="48"
+        r="47"
         stroke={isAdmin ? "#fde047" : "#00f5ff"}
-        strokeOpacity="0.3"
-        strokeWidth="1.6"
-        strokeDasharray="14 8"
+        strokeOpacity="0.32"
+        strokeWidth="1.5"
+        strokeDasharray="16 9 6 9"
+      />
+      <circle
+        cx="64"
+        cy="64"
+        r="36"
+        stroke="#ff14c8"
+        strokeOpacity="0.2"
+        strokeWidth="1.2"
+        strokeDasharray="5 7"
+      />
+
+      {/* Linhas de mira do Head-Up Display */}
+      <path
+        d="M64 7V17M64 111V121M7 64H17M111 64H121"
+        stroke={isAdmin ? "#fde047" : "#00f5ff"}
+        strokeOpacity="0.72"
+        strokeWidth="2.2"
+        strokeLinecap="round"
       />
       <path
-        d="M64 11V19M64 109V117M11 64H19M109 64H117"
+        d="M24 24L30 30M104 24L98 30M24 104L30 98M104 104L98 98"
         stroke="#ff14c8"
-        strokeWidth="2.4"
+        strokeOpacity="0.45"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
 
-      <path d="M18 44L47 56L41 68L26 57L18 44Z" fill={`url(#${crestId})`} />
-      <path d="M110 44L81 56L87 68L102 57L110 44Z" fill={`url(#${crestId})`} />
+      {/* Onda fantasma translúcida (profundidade holográfica) */}
       <path
-        d="M64 27L90 82L78 82L64 52L50 82L38 82L64 27Z"
-        fill={`url(#${crestId})`}
+        d="M40 66C46 50 54 50 60 66C66 82 74 82 80 66C83 58 86 58 88 64"
+        stroke={isAdmin ? "#fde047" : "#00f5ff"}
+        strokeOpacity="0.28"
+        strokeWidth="3.8"
+        strokeLinecap="round"
       />
+
+      {/* Código (< >) + Onda (~) */}
       <path
-        d="M64 67L76 80L64 99L52 80L64 67Z"
-        fill={isAdmin ? "#ff9e00" : "#00f5ff"}
-        fillOpacity="0.22"
-        stroke={`url(#${crestId})`}
-        strokeWidth="4"
+        d="M37 45L20 64L37 83"
+        stroke={`url(#${leftId})`}
+        strokeWidth="7.2"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="64" cy="80" r="3.8" fill={isAdmin ? "#00f5ff" : "#c4ff00"} />
+      <path
+        d="M91 45L108 64L91 83"
+        stroke={`url(#${rightId})`}
+        strokeWidth="7.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M42 64C48 44 56 44 64 64C72 84 80 84 86 64"
+        stroke={`url(#${waveId})`}
+        strokeWidth="7.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <circle cx="53" cy="49" r="3.6" fill={isAdmin ? "#00f5ff" : "#c4ff00"} />
+      <circle
+        cx="75"
+        cy="79"
+        r="2.5"
+        fill={isAdmin ? "#fde047" : "#00f5ff"}
+        fillOpacity="0.9"
+      />
     </svg>
   );
 }

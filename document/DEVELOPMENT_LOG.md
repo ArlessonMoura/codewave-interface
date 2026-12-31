@@ -8,6 +8,22 @@
 
 ---
 
+## 2026-12-31 — Reformulação Semiótica da Marca (Opção B): Emblema HUD Holográfico `< ~ >` e Novo Banner Open Graph
+
+### Contexto
+Alinhamento visual da logo, favicons e banner Open Graph à hierarquia real da marca (**Code Wave** = escola de programação; **Trilha Neon** = jornada Full Stack carro-chefe), substituindo o antigo brasão Mecha abstrato por um emblema **HUD Holográfico / Head-Up Display translúcido** com semiótica explícita de **Code (`< >`) + Wave (`~`)**.
+
+### Alterações
+- Reformulados `public/favicon.svg`, `public/logo.svg` e `src/components/BrandLogo.jsx` (variantes `neon` e `admin`) com disco de vidro HUD translúcido, anéis/mira holográficos segmentados, colchetes `< >`, onda elétrica `~` + onda fantasma de osciloscópio e nó LED `#c4ff00`.
+- Regerados `public/icon-512.png` (`512×512` transparente), `public/favicon-32x32.png` (`32×32` transparente) e `public/apple-touch-icon.png` (`180×180`) a partir do novo emblema HUD.
+- Gerado e exportado novo `public/og-image.jpg` (`1200×630`, `124 KB` JPEG progressivo) em estética de visor HUD holográfico com emblema `< ~ >` à esquerda e hierarquia tipográfica à direita (`[ コードウェーブ // ネオン ]`, `CODE WAVE`, `TRILHA NEON // BOOTCAMP FULL STACK`, `ESCOLA DE PROGRAMAÇÃO`).
+- Atualizados `og:image:alt` e `twitter:image:alt` em `index.html`.
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`41/41` aprovados) e `npm run build` (`0` avisos) aprovados.
+
+---
+
 ## 2026-12-31 — Alinhamento de Marca: Escola Code Wave + Jornada Carro-Chefe Trilha Neon + Studio Code Wave
 
 ### Contexto

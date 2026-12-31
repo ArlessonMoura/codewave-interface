@@ -1,7 +1,7 @@
 # IMPLEMENTATION_STATUS.md — Estado da Implementação
 
 **Projeto:** CodeWave Interface (`Trilha Neon` v2.0)  
-**Última atualização:** 2026-12-29  
+**Última atualização:** 2026-12-31  
 **Branch atual:** `main`
 
 ---
@@ -10,7 +10,7 @@
 
 **Projeto `Trilha Neon` v2.0 100% concluído (Fases 01 a 09 — `TASK-001` a `TASK-032`), testado (`41/41` Vitest), auditado (`0` vulnerabilidades, `0` avisos de chunk `> 500 kB`) e provisionado no Supabase remoto (`Trilha Neon Platform`)!**
 
-A plataforma completa está operacional nos dois caminhos pós-login (**Estudante** e **Adm Master**), incluindo **múltiplas Jornadas/Cursos 100% editáveis no Studio (`/admin/studio`)** — com criação/edição de Jornadas, Patentes (`LVL.01..N`), Blocos/Setores com ícones, Trilhas, Módulos (título, meta, tag, descrição, projeto prático e projeto em grupo), Aulas e reordenação `↑`/`↓` em todos os níveis, além do vínculo de Turmas por Jornada (`/admin/turmas`); na visão do estudante: **faixa da Próxima Aula ao Vivo (Meet + `.ics` universal + Google), Missão da Semana + Mural de Avisos, Fila de Dúvidas para o Meet (`/duvidas`), Mapa da Jornada Neon (`/mapa` sincronizado com a jornada e patentes do banco), Central de Matrícula & Indicações em `/perfil`, Busca Rápida (`Ctrl+K`) + Continuar de onde parei, e na aula: cópia de código em 1 clique, Índice automático (`H2`/`H3`) e Favoritos**; identidade visual completa (logo vetorial Mecha OVA, favicons, `og-image.jpg` `1200×630` e meta tags OG/SEO para `https://trilha-neon.netlify.app/`), `public/_redirects`, keepalive Free Tier e banco remoto no Supabase (`sa-east-1`, Postgres 17) com as **11 migrations aplicadas (`001`..`011`)**, 18 tabelas sob RLS estrito, 3 buckets Storage e Edge Function `admin-delete-user` ativa.
+A plataforma completa está operacional nos dois caminhos pós-login (**Estudante** e **Adm Master**), incluindo **múltiplas Jornadas/Cursos 100% editáveis no Studio Code Wave (`/admin/studio`)** — com criação/edição de Jornadas, Patentes (`LVL.01..N`), Blocos/Setores com ícones, Trilhas, Módulos (título, meta, tag, descrição, projeto prático e projeto em grupo), Aulas e reordenação `↑`/`↓` em todos os níveis, além do vínculo de Turmas por Jornada (`/admin/turmas`); na visão do estudante: **faixa da Próxima Aula ao Vivo (Meet + `.ics` universal + Google), Missão da Semana + Mural de Avisos, Fila de Dúvidas para o Meet (`/duvidas`), Mapa da Jornada Neon (`/mapa` sincronizado com a jornada e patentes do banco), Central de Matrícula & Indicações em `/perfil`, Busca Rápida (`Ctrl+K`) + Continuar de onde parei, e na aula: cópia de código em 1 clique, Índice automático (`H2`/`H3`) e Favoritos**; identidade visual completa da escola **Code Wave** + jornada carro-chefe **Trilha Neon** (emblema vetorial HUD holográfico `< ~ >`, favicons translúcidos, `og-image.jpg` `1200×630` e meta tags OG/SEO para `https://trilha-neon.netlify.app/`), `public/_redirects`, keepalive Free Tier e banco remoto no Supabase (`sa-east-1`, Postgres 17) com as **12 migrations aplicadas (`001`..`012`)**, 18 tabelas sob RLS estrito, 3 buckets Storage e Edge Function `admin-delete-user` ativa.
 
 ---
 
@@ -62,13 +62,13 @@ A plataforma completa está operacional nos dois caminhos pós-login (**Estudant
 
 ---
 
-## 4. Últimas Validações Executadas (`2026-12-29`)
+## 4. Últimas Validações Executadas (`2026-12-31`)
 
 | Verificação | Comando / Ferramenta | Resultado | Observação |
 | --- | --- | --- | --- |
 | **Lint** | `npm run lint` | **APROVADO** (exit code `0`) | 0 erros, 0 warnings (ESLint 10 + React Hooks 7) |
 | **Build de produção** | `npm run build` | **APROVADO** (exit code `0`, `0` avisos de chunk `> 500 kB`) | `index.js` reduzido de `880 kB` para `119 kB` (`39 kB` gzip); vendors separados (`react-vendor`, `supabase-vendor`, `ui-vendor`), 4 fontes `.woff2` (`latin`/`latin-ext`), `technologies.js` fora do bundle de produção |
-| **Migrations Supabase** | MCP `apply_migration` (`001`..`011`) | **APROVADO** | 18 tabelas `public.*` com `rls_enabled: true`, `public.journeys` (multi-jornadas + patentes editáveis), `4` blocos dinâmicos (`public.track_blocks`), `17` trilhas, `31` módulos, `127` aulas, `cohort_missions`, `meet_questions`, `meet_question_votes`, RPC `get_my_referral_summary` (LGPD) e 3 buckets (`lesson-media`, `track-icons`, `avatars`) |
+| **Migrations Supabase** | MCP `apply_migration` (`001`..`012`) | **APROVADO** | 18 tabelas `public.*` com `rls_enabled: true`, `public.journeys` (multi-jornadas + patentes editáveis + nome `Trilha Neon`), `4` blocos dinâmicos (`public.track_blocks`), `17` trilhas, `31` módulos, `127` aulas, `cohort_missions`, `meet_questions`, `meet_question_votes`, RPC `get_my_referral_summary` (LGPD) e 3 buckets (`lesson-media`, `track-icons`, `avatars`) |
 | **Edge Function** | MCP `deploy_edge_function` (`admin-delete-user`) | **APROVADO** | `status: ACTIVE`, `version: 1`, `verify_jwt: true` |
 | **Auditores Supabase** | MCP `get_advisors` (`security` e `performance`) | **APROVADO** | 0 avisos de performance (apenas `INFO` `unused_index` em banco novo); helpers internos movidos para schema `private`; apenas RPCs intencionais (`validate_invite_key` e `consume_invite_key`) + `rls_auto_enable` do Supabase permanecem em `public` |
 | **Teste RPC Convite** | MCP `execute_sql` (`validate_invite_key`) | **APROVADO** | Chave inexistente retornou `false` sem expor registros |
