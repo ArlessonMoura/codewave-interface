@@ -107,7 +107,7 @@ export default function AdminLayout() {
                     </span>
                     <span className="flex items-center gap-1.5 truncate font-mono text-[11px] tracking-[0.2em] text-amber-300/85">
                       <span className="ova-led size-1.5 text-amber-300" />
-                      TRILHA_NEON // BI
+                      TRILHA_NEON // マスター
                     </span>
                   </div>
                 </Link>
@@ -135,7 +135,7 @@ export default function AdminLayout() {
               </SidebarMenu>
 
               <SidebarGroupLabel className="mt-2 flex items-center justify-between font-mono text-xs uppercase tracking-[0.24em] text-amber-300/80">
-                <span>PAINEL // GESTÃO</span>
+                <span>PAINEL // コマンド</span>
                 <span className="text-[10px] text-secondary">ADM</span>
               </SidebarGroupLabel>
 

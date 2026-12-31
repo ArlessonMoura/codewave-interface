@@ -190,7 +190,7 @@ export default function TrackDetailPage() {
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-secondary/85">
               <span className="ova-led size-1.5 text-secondary" />
               <span>
-                TRILHA // {tech.block} //{" "}
+                トラック // {tech.block} //{" "}
                 {String(tech.modules.length).padStart(2, "0")}{" "}
                 {tech.modules.length === 1 ? "MÓDULO" : "MÓDULOS"}
               </span>

@@ -191,7 +191,7 @@ export default function JourneyMapPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
                 <span className="ova-led size-1.5 text-secondary" />
-                <span>SYS.MAP // CIRCUITO_DE_EVOLUÇÃO</span>
+                <span>SYS.MAP // ネオン・ルート</span>
               </div>
               <CardTitle className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
                 MAPA_DA_JORNADA_NEON
@@ -207,7 +207,7 @@ export default function JourneyMapPage() {
               <Cpu className="size-5 shrink-0" />
               <div>
                 <span className="block text-[10px] tracking-[0.2em] opacity-85">
-                  PATENTE // {rank.code}
+                  パイロット // {rank.code}
                 </span>
                 <span className="text-sm font-bold tracking-[0.14em]">
                   {rank.title}

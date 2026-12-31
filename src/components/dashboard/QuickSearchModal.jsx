@@ -404,7 +404,7 @@ export function QuickSearchModal({ open, onClose }) {
         {/* Rodapé de atalhos */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-secondary/20 bg-black/50 px-4 py-2 font-mono text-[11px] text-muted-foreground">
           <span>↑↓ navegar • Enter abrir • Esc fechar</span>
-          <span>Atalho: Ctrl + K</span>
+          <span>コマンド・サーチ // Ctrl + K</span>
         </div>
       </div>
     </div>

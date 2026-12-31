@@ -288,7 +288,7 @@ export default function AdminCohortsPage() {
     <div className="space-y-6">
       <div>
         <div className="font-mono text-xs uppercase tracking-[0.24em] text-amber-300">
-          GOV.03 // GESTÃO_DE_TURMAS_E_AGENDA (BR-016 / BR-017)
+          GOV.03 // クラス・スケジュール // TURMAS & AGENDA
         </div>
         <h1 className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em]">
           TURMAS_BOOTCAMP

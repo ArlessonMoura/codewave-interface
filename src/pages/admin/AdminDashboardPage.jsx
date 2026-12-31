@@ -121,7 +121,7 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="font-mono text-xs uppercase tracking-[0.24em] text-amber-300">
-            BI.01 // PAINEL_EXECUTIVO_DO_CURSO
+            BI.01 // ダッシュボード // PAINEL_EXECUTIVO
           </div>
           <h1 className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em]">
             VISÃO_EXECUTIVA

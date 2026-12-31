@@ -43,7 +43,7 @@ export function NavMain({ items }) {
         </SidebarMenu>
 
         <SidebarGroupLabel className="mt-2 flex items-center justify-between font-mono text-xs uppercase tracking-[0.24em] text-secondary/75">
-          <span>CANAL // TRILHAS</span>
+          <span>CANAL // トラック</span>
           <span className="text-[10px] text-primary/80">
             CH.{String(items.length).padStart(2, "0")}
           </span>

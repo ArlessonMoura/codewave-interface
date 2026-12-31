@@ -86,7 +86,7 @@ export default function AdminInvitesPage() {
     <div className="space-y-6">
       <div>
         <div className="font-mono text-xs uppercase tracking-[0.24em] text-amber-300">
-          GOV.04 // EMISSÃO_DE_TOKENS_DE_CONVITE (10 CHARS UPPER)
+          GOV.04 // キー発行 // TOKENS_DE_CONVITE
         </div>
         <h1 className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em]">
           CHAVES_DE_CONVITE

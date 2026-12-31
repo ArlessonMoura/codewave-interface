@@ -414,7 +414,7 @@ export default function LessonPage() {
             >
               <div className="mb-2 flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-secondary">
                 <ListTree className="size-3.5" />
-                ÍNDICE_DA_AULA
+                ÍNDICE // インデックス
               </div>
               <ul className="space-y-1.5 text-sm">
                 {headings.map((h) => (
@@ -450,7 +450,7 @@ export default function LessonPage() {
               <div className="sticky top-6 rounded-xl border border-secondary/25 bg-black/40 p-4">
                 <div className="mb-3 flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-secondary">
                   <ListTree className="size-3.5" />
-                  ÍNDICE_DA_AULA
+                  ÍNDICE // インデックス
                 </div>
                 <ul className="space-y-2 border-l border-secondary/25 pl-3 text-sm">
                   {headings.map((h) => (

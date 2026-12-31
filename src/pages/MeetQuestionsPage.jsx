@@ -196,7 +196,7 @@ export default function MeetQuestionsPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-secondary/85">
               <span className="ova-led size-1.5 text-secondary" />
-              <span>MEET.01 // FILA_AO_VIVO</span>
+              <span>MEET.01 // ライブ・キュー</span>
             </div>
             <CardTitle className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
               DÚVIDAS_PARA_O_MEET

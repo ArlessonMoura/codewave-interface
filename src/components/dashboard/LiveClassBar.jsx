@@ -66,11 +66,14 @@ export function LiveClassBar() {
           }`}
         >
           <Radio className={`size-3.5 ${isLive ? "animate-pulse" : ""}`} />
-          {isLive
-            ? nextClass?.isStartingSoon
-              ? "COMEÇA_EM_BREVE"
-              : "AULA_AO_VIVO"
-            : "PRÓXIMA_AULA"}
+          <span>
+            {isLive
+              ? nextClass?.isStartingSoon
+                ? "COMEÇA_EM_BREVE"
+                : "AULA_AO_VIVO"
+              : "PRÓXIMA_AULA"}
+          </span>
+          <span className="hidden opacity-75 sm:inline">// ライブ</span>
         </span>
 
         {nextClass ? (

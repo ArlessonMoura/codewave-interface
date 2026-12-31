@@ -94,7 +94,9 @@ export function CohortMissionsBanner() {
                       isMission ? "text-secondary" : "text-amber-300"
                     }`}
                   >
-                    {isMission ? "MISSÃO_DA_SEMANA" : "AVISO_DA_TURMA"}
+                    {isMission
+                      ? "MISSÃO_DA_SEMANA // ミッション"
+                      : "AVISO_DA_TURMA // アラート"}
                   </span>
                   {dueLabel && (
                     <span className="inline-flex items-center gap-1 rounded border border-secondary/35 bg-black/45 px-1.5 py-0.5 font-mono text-[10px] text-foreground/90">

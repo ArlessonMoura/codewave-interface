@@ -515,7 +515,7 @@ export default function AdminStudioPage() {
       {/* Barra de Status estilo VS Code */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-secondary/25 bg-[#060212] px-4 py-1.5 font-mono text-xs text-muted-foreground">
         <span>
-          STUDIO_VSCODE // ORIGEM:{" "}
+          STUDIO_VSCODE // スタジオ // ORIGEM:{" "}
           <strong className="text-secondary">
             {source === "supabase" ? "BANCO DE DADOS" : "SINCRONIA LOCAL (DEV)"}
           </strong>

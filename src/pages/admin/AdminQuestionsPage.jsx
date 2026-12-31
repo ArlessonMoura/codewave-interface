@@ -149,7 +149,7 @@ export default function AdminQuestionsPage() {
         <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="font-mono text-xs uppercase tracking-[0.22em] text-amber-300">
-              ADM.06 // PAUTA_AULA_AO_VIVO
+              ADM.06 // ライブ質問 // PAUTA_AULA_AO_VIVO
             </div>
             <CardTitle className="ova-chromatic-title font-mono text-3xl tracking-[0.12em]">
               FILA_DE_DÚVIDAS_DO_MEET

@@ -71,12 +71,11 @@ export function StudentEnrollmentPanel() {
       : COURSE_META.referralBatchSize - remainderToNextBatch;
   const appliedDiscountCents = Number(enrollment?.applied_discount_cents ?? 0);
 
-  const studentFirstName =
-    profile.full_name?.trim().split(/\s+/)[0] || "um aluno";
+  const studentName = profile.full_name?.trim() || "um estudante";
   const referralShareText = encodeURIComponent(
-    `Fala! Estou fazendo o Bootcamp Full Stack (Trilha Neon — CodeWave) com aulas ao vivo e projetos práticos no GitHub. Se tiver interesse, dá uma olhada em ${COURSE_META.sourceUrl} e diga que foi indicação de ${profile.full_name || studentFirstName}!`
+    `Olá! Sou ${studentName}, estudante da Trilha Neon (CodeWave), e quero indicar um amigo para o Bootcamp Full Stack (${COURSE_META.sourceUrl}). Segue o nome e contato do indicado: `
   );
-  const whatsappReferralUrl = `https://wa.me/?text=${referralShareText}`;
+  const whatsappReferralUrl = `https://wa.me/${COURSE_META.whatsappNumber}?text=${referralShareText}`;
 
   return (
     <div className="space-y-5">
@@ -86,7 +85,7 @@ export function StudentEnrollmentPanel() {
         <CardHeader className="flex flex-col gap-2 px-6 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="font-mono text-xs uppercase tracking-[0.22em] text-secondary/85">
-              CAD.01 // MINHA_MATRÍCULA & ACESSO
+              CAD.01 // ステータス // MATRÍCULA & ACESSO
             </div>
             <CardTitle className="font-mono text-2xl tracking-wider text-foreground">
               {profile.full_name || "Estudante"}
@@ -204,7 +203,7 @@ export function StudentEnrollmentPanel() {
         <CardHeader className="flex flex-col gap-3 px-6 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="font-mono text-xs uppercase tracking-[0.22em] text-primary">
-              IND.01 // PROGRAMA_DE_INDICAÇÃO
+              IND.01 // リンク // PROGRAMA_DE_INDICAÇÃO
             </div>
             <CardTitle className="font-mono text-2xl tracking-wider text-foreground">
               MINHAS_INDICAÇÕES

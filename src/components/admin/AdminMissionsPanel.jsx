@@ -148,7 +148,7 @@ export function AdminMissionsPanel({ cohorts = [] }) {
       <div className="ova-hazard-strip" aria-hidden="true" />
       <CardHeader className="px-6 pt-5 pb-4">
         <div className="font-mono text-xs uppercase tracking-[0.22em] text-secondary">
-          ADM.03B // ENGAJAMENTO_ENTRE_AULAS
+          ADM.03B // ミッション制御 // ENGAJAMENTO_ENTRE_AULAS
         </div>
         <CardTitle className="font-mono text-2xl tracking-[0.1em] text-foreground">
           MISSÃO_DA_SEMANA & MURAL_DE_AVISOS

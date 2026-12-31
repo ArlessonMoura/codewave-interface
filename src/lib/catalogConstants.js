@@ -1,6 +1,7 @@
 export const COURSE_META = {
   title: "Bootcamp Full Stack: do terminal ao deploy",
   sourceUrl: "https://bootcampjs.netlify.app/",
+  whatsappNumber: "5581998909050",
   minDurationMonths: 10,
   weeklyHoursMin: 4,
   baseMonthlyFeeBrl: 170,

@@ -218,7 +218,7 @@ export default function CompleteProfilePage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-secondary">
               <UserCheck className="size-4" />
-              ONB.01 // CADASTRO_COMPLETO_DO_ESTUDANTE
+              ONB.01 // パイロット登録 // CADASTRO_COMPLETO
             </span>
 
             <Button

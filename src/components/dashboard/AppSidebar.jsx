@@ -84,7 +84,7 @@ export function AppSidebar(props) {
 
         <SidebarGroup className="pt-0">
           <SidebarGroupLabel className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.24em] text-amber-300/80">
-            <span>COMANDO // JORNADA</span>
+            <span>COMANDO // ナビ</span>
             <span className="text-[10px] text-secondary">HUD</span>
           </SidebarGroupLabel>
           <SidebarGroupContent>

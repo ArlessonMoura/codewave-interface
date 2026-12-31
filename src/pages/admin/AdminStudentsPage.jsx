@@ -201,7 +201,7 @@ export default function AdminStudentsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="font-mono text-sm uppercase tracking-[0.2em] text-amber-300">
-            GESTÃO.02 // CONTROLE_DE_ESTUDANTES_E_DESCONTOS
+            GESTÃO.02 // ユーザー管理 // ESTUDANTES & FINANCEIRO
           </div>
           <h1 className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.1em] sm:text-4xl">
             ALUNOS_E_FINANCEIRO
