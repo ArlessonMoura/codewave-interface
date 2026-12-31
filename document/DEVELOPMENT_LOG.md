@@ -8,6 +8,35 @@
 
 ---
 
+## 2026-12-31 — Evolução Multi-Trilha Code Wave: `CATÁLOGO_CODEWAVE`, `MINHAS_TRILHAS`, `Explorar_Trilhas`, Bloqueio Individual, Pacotes/Combos e Mensagens Diretas
+
+### Contexto
+Alinhamento semiótico completo da plataforma à escola **Code Wave** como casa de múltiplas trilhas (*Trilha Neon*, *Roughnecks*, *Antigos Soberanos* etc.), padronização global de títulos em `UPPER_SNAKE_CASE` com cursor terminal (`ova-cursor`), adoção do vocabulário **Disciplina** (`DIS.XX`) para cards internos, **Trilha** para cursos/produtos e **Jornada** reservada ao percurso de estudo do aluno, além de reengenharia multi-matrícula com bloqueio financeiro individual, pacotes consolidados e mensagens individuais por aluno.
+
+### Alterações
+- **Banco e RLS (`supabase/migrations/013_multi_track_billing_and_messages.sql` — aplicada remotamente):**
+  - Adicionados campos comerciais em `public.journeys` (`level_label`, `monthly_price_cents`, `prerequisites`).
+  - Criadas tabelas `public.billing_bundles`, `public.payment_allocations` e `public.student_messages` (com trigger `private.guard_student_message_update()` permitindo ao estudante marcar apenas `is_read/read_at`), além de `bundle_id` em `enrollments` e `payments`.
+  - Criada função `private.can_access_journey(uuid, uuid, boolean)` e reforçada a política RLS `SELECT` de `public.lessons` para exigir matrícula ativa (não bloqueada) naquela `journey_id` (ou `admin_master`), preservando a vitrine comercial em `journeys`/`tracks`/`modules`.
+- **Multi-Trilha & Acesso Individual (`profileService.js`, `AuthContext.jsx`, `AccessStatusGuard.jsx`, `DashboardLayout.jsx`):**
+  - `fetchUserContext` carrega todas as `enrollments[]` e `bundles[]` do estudante; `evaluateMultiEnrollmentAccess` avalia bloqueio e régua de inadimplência individualmente por trilha.
+  - Bloqueio global (`/acesso-bloqueado`) ocorre somente quando todas as matrículas do aluno estão bloqueadas; `DashboardLayout` exibe Soft Lock granular indicando exatamente qual trilha/pacote está em atraso.
+- **Nova Experiência do Estudante & Tipografia Terminal (`terminalText.js`):**
+  - Padronizados todos os títulos primários (`ova-chromatic-title ova-cursor` + `toTerminalTitle()`) em todas as telas de Estudante e Adm Master.
+  - Removido item isolado `Mapa da Jornada` da sidebar; botão **`Explorar_Trilhas`** agora aponta para `/trilhas` (`ExploreJourneysPage.jsx`), exibindo trilhas matriculadas, suspensas e disponíveis (vitrine com solicitação no WhatsApp); clicar na trilha abre `/trilhas/:journeySlug` (`JourneyMapPage.jsx`, com barra neutra **`SINCRONIZAÇÃO`**).
+  - Adicionado `EnrolledJourneysHud.jsx` acima de **`CATÁLOGO_CODEWAVE`** na `/home`, exibindo **Mensagens Diretas** para o aluno (`MENSAGEM_DIRETA` com botão `CIENTE`), cards HUD de **`MINHAS_TRILHAS`** (patente + barra de evolução + **Mensagens da Turma separadas por turma dentro de cada HUD**), e `CATÁLOGO_CODEWAVE` exibindo todas as **tecnologias** de todas as trilhas matriculadas juntas (Opção 1-B).
+  - Evoluídos `LiveClassBar.jsx` (radar automático da próxima aula entre todas as turmas ativas), `MeetQuestionsPage.jsx` (seletor multi-turma), `TrackDetailPage.jsx`/`LessonPage.jsx` (bloqueio individual por trilha) e `StudentEnrollmentPanel.jsx` (resumo de todas as trilhas e pacotes).
+- **Adm Master & Studio Code Wave (`adminService.js`, `AdminStudentExtras.jsx`, `AdminStudentsPage.jsx`, `JourneyEditorForm.jsx`, `studioService.js`):**
+  - Drawer de `/admin/alunos` agora permite gerenciar múltiplas matrículas/trilhas individualmente, matricular aluno já cadastrado em nova trilha/turma com 1 clique, criar/desfazer **Pacotes/Combos financeiros consolidados** com desconto manual e enviar/acompanhar **Mensagens Diretas** (`aba Mensagens`).
+  - `JourneyEditorForm` no Studio Code Wave agora edita `Nível`, `Mensalidade R$` e `Pré-requisito` da vitrine.
+- **Asset:** regerado `src/assets/img/opening-mecha-poster.webp` (`115 KB`) a partir do novo `opening-mecha-poster.png` fornecido.
+- Adicionados testes unitários em `src/test/domainAndSecurity.test.js` (`42/42` testes).
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`42/42` aprovados), `npm run build` (`0` avisos de chunk `> 500 kB`) e `get_advisors` (`security`/`performance` limpos para as novas tabelas) aprovados.
+
+---
+
 ## 2026-12-31 — Novo `README.md` Vitrine (Curso/UI/UX + Portfólio Técnico para Recrutadores)
 
 ### Contexto

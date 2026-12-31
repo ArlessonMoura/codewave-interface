@@ -31,10 +31,11 @@ export function NavMain({ items }) {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              tooltip="Explorar todas as trilhas"
+              tooltip="Explorar todas as trilhas da Code Wave"
+              isActive={location.pathname.startsWith("/trilhas")}
               className="ova-btn-cyber h-9 font-mono text-sm font-bold uppercase tracking-[0.16em]"
             >
-              <Link to="/home">
+              <Link to="/trilhas">
                 <Compass className="size-4" />
                 <span>Explorar_Trilhas</span>
               </Link>

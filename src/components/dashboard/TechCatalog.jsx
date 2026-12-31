@@ -16,8 +16,9 @@ import {
 } from "@/lib/catalogConstants";
 
 export function TechCatalog({
-  journeyName = "Trilha Neon",
   technologies,
+  journeyNameById = {},
+  showJourneyTag = false,
   activeCategoryId,
   activeCategoryLabel,
   isExtraCategory = false,
@@ -36,21 +37,17 @@ export function TechCatalog({
         <div className="space-y-1">
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
             <span className="ova-led size-1.5 text-secondary" />
-            <span>SYS.01 // ネオン・カタログ</span>
+            <span>SYS.02 // コードウェーブ・カタログ</span>
           </div>
           <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-            CATÁLOGO_
-            {String(journeyName || "Trilha Neon")
-              .trim()
-              .toUpperCase()
-              .replace(/\s+/g, "_")}
+            CATÁLOGO_CODEWAVE
           </CardTitle>
           <CardDescription className="text-sm text-muted-foreground">
             Exibindo{" "}
             <span className="font-mono text-base text-secondary">
               {String(technologies.length).padStart(2, "0")}
             </span>{" "}
-            {technologies.length === 1 ? "trilha" : "trilhas"} —{" "}
+            {technologies.length === 1 ? "disciplina" : "disciplinas"} —{" "}
             {activeCategoryLabel}
           </CardDescription>
         </div>
@@ -103,7 +100,7 @@ export function TechCatalog({
                   key={tech.slug}
                   to={`/trilha/${tech.slug}`}
                   style={{ animationDelay: `${index * 35}ms` }}
-                  aria-label={`Abrir trilha ${tech.name} (${totalCount} tópicos${
+                  aria-label={`Abrir disciplina ${tech.name} (${totalCount} tópicos${
                     isLockedExtra ? ", módulo extra bloqueado" : ""
                   })`}
                   className="ova-holo-card ova-hud-frame group flex flex-col justify-between gap-4 rounded-xl p-5 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
@@ -111,7 +108,7 @@ export function TechCatalog({
                   {/* Micro-telemetria superior */}
                   <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground/80">
                     <span className="text-secondary/85">
-                      MOD.{String(index + 1).padStart(2, "0")}
+                      DIS.{String(index + 1).padStart(2, "0")}
                     </span>
                     {tech.extra ? (
                       <span
@@ -129,7 +126,11 @@ export function TechCatalog({
                           : "EXTRA // ON"}
                       </span>
                     ) : (
-                      <span className="text-primary/85">{tech.block}</span>
+                      <span className="truncate text-primary/85">
+                        {showJourneyTag && journeyNameById[tech.journeyId]
+                          ? `${journeyNameById[tech.journeyId]} • ${tech.block}`
+                          : tech.block}
+                      </span>
                     )}
                   </div>
 
@@ -206,7 +207,8 @@ export function TechCatalog({
 }
 
 TechCatalog.propTypes = {
-  journeyName: PropTypes.string,
+  journeyNameById: PropTypes.object,
+  showJourneyTag: PropTypes.bool,
   technologies: PropTypes.arrayOf(
     PropTypes.shape({
       slug: PropTypes.string.isRequired,

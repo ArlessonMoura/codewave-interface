@@ -509,7 +509,9 @@ export function buildDashboardMetrics({ students, cohorts }) {
 const PROFILE_COLS =
   "id, email, role, full_name, avatar_url, phone, has_whatsapp, birth_date, is_minor, profile_completed, address_city, address_state, was_referred, referred_by_name, deleted_at, created_at";
 const ENROLLMENT_COLS =
-  "id, user_id, cohort_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, platform_access_until, has_extra_module, applied_discount_cents, discount_notes, deleted_at";
+  "id, user_id, cohort_id, bundle_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, platform_access_until, has_extra_module, applied_discount_cents, discount_notes, deleted_at";
+const BUNDLE_COLS =
+  "id, user_id, name, base_total_cents, discount_cents, final_amount_cents, due_day, status, notes, deleted_at, created_at";
 const COHORT_COLS =
   "id, journey_id, code, name, ideal_students, max_students, weekly_hours, min_duration_months, base_monthly_fee_cents, startup_challenge_enabled, status, starts_at, ends_at, class_schedule, timezone, meeting_url, deleted_at";
 const GUARDIAN_COLS =
@@ -534,32 +536,85 @@ function trimAuditPayload(data) {
   return slim;
 }
 
-function mergeStudentRecords({ profiles, enrollments, cohorts, guardians, referrals }) {
+function mergeStudentRecords({
+  profiles,
+  enrollments,
+  cohorts,
+  bundles = [],
+  guardians,
+  referrals,
+}) {
   const cohortMap = new Map((cohorts ?? []).map((c) => [c.id, c]));
   const guardianMap = new Map((guardians ?? []).map((g) => [g.student_id, g]));
   const referralMap = new Map((referrals ?? []).map((r) => [r.user_id, r]));
-  const enrollmentByUser = new Map();
-  (enrollments ?? []).forEach((e) => {
-    if (!enrollmentByUser.has(e.user_id)) {
-      enrollmentByUser.set(e.user_id, e);
-    }
-  });
+  const bundleMap = new Map(
+    (bundles ?? []).filter((b) => !b.deleted_at).map((b) => [b.id, b])
+  );
+  const bundlesByUser = new Map();
+  (bundles ?? [])
+    .filter((b) => !b.deleted_at)
+    .forEach((b) => {
+      const arr = bundlesByUser.get(b.user_id) ?? [];
+      arr.push(b);
+      bundlesByUser.set(b.user_id, arr);
+    });
+
+  const enrollmentsByUser = new Map();
+  (enrollments ?? [])
+    .filter((e) => !e.deleted_at)
+    .forEach((e) => {
+      const arr = enrollmentsByUser.get(e.user_id) ?? [];
+      const cohort = e.cohort_id ? cohortMap.get(e.cohort_id) : null;
+      arr.push({
+        ...e,
+        cohort_code: cohort?.code ?? "",
+        cohort_name: cohort?.name ?? "Sem turma",
+        base_monthly_fee_cents: cohort?.base_monthly_fee_cents ?? 17000,
+        bundle: e.bundle_id ? (bundleMap.get(e.bundle_id) ?? null) : null,
+      });
+      enrollmentsByUser.set(e.user_id, arr);
+    });
 
   const merged = (profiles ?? [])
     .filter((prof) => prof.role !== "admin_master")
     .map((prof) => {
-      const enr = enrollmentByUser.get(prof.id);
+      const userEnrollments = enrollmentsByUser.get(prof.id) ?? [];
+      const userBundles = bundlesByUser.get(prof.id) ?? [];
+      const enr = userEnrollments[0] ?? null;
       const cohort = enr?.cohort_id ? cohortMap.get(enr.cohort_id) : null;
       const ref = referralMap.get(prof.id);
       const hasEnrollment = Boolean(enr);
+
+      // Soma mensalidade sem duplicar pacotes consolidados
+      const countedBundles = new Set();
+      let totalBaseCents = 0;
+      let totalDiscountCents = 0;
+      userEnrollments.forEach((item) => {
+        if (item.status !== "active") return;
+        if (item.bundle && item.bundle.status === "active") {
+          if (!countedBundles.has(item.bundle.id)) {
+            countedBundles.add(item.bundle.id);
+            totalBaseCents += Number(item.bundle.base_total_cents || 0);
+            totalDiscountCents += Number(item.bundle.discount_cents || 0);
+          }
+        } else {
+          totalBaseCents += Number(item.base_monthly_fee_cents || 0);
+          totalDiscountCents += Number(item.applied_discount_cents || 0);
+        }
+      });
 
       return {
         ...prof,
         enrollment_id: enr?.id ?? null,
         cohort_id: enr?.cohort_id ?? null,
-        cohort_name: cohort?.name ?? "Sem turma",
+        cohort_name:
+          userEnrollments.length > 1
+            ? `${cohort?.name ?? "Turma"} (+${userEnrollments.length - 1})`
+            : (cohort?.name ?? "Sem turma"),
+        enrollments: userEnrollments,
+        bundles: userBundles,
         base_monthly_fee_cents: hasEnrollment
-          ? (cohort?.base_monthly_fee_cents ?? 17000)
+          ? totalBaseCents || (cohort?.base_monthly_fee_cents ?? 17000)
           : 0,
         enrollment_status: hasEnrollment ? (enr.status ?? "active") : "unassigned",
         access_status: enr?.access_status ?? "active",
@@ -568,7 +623,9 @@ function mergeStudentRecords({ profiles, enrollments, cohorts, guardians, referr
         completed_main_bootcamp: Boolean(enr?.completed_main_bootcamp),
         platform_access_until: enr?.platform_access_until ?? null,
         has_extra_module: Boolean(enr?.has_extra_module),
-        applied_discount_cents: Number(enr?.applied_discount_cents ?? 0),
+        applied_discount_cents: hasEnrollment
+          ? totalDiscountCents
+          : Number(enr?.applied_discount_cents ?? 0),
         discount_notes: enr?.discount_notes ?? "",
         active_referred_count: Number(ref?.active_referred_count ?? 0),
         inactive_referred_count: Number(ref?.inactive_referred_count ?? 0),
@@ -635,9 +692,36 @@ export const adminService = {
   /** Consulta focada na página Alunos & Financeiro (sem buscar invite_keys) */
   async loadStudents({ isDevPreview = false } = {}) {
     if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const studentsWithMulti = devStore.students.map((s) => ({
+        ...s,
+        enrollments:
+          Array.isArray(s.enrollments) && s.enrollments.length > 0
+            ? s.enrollments
+            : [
+                {
+                  id: s.enrollment_id || `enr-${s.id}`,
+                  user_id: s.id,
+                  cohort_id: s.cohort_id,
+                  cohort_name: s.cohort_name,
+                  bundle_id: null,
+                  status: s.enrollment_status || "active",
+                  access_status: s.access_status,
+                  manual_access_override: s.manual_access_override,
+                  next_due_date: s.next_due_date,
+                  completed_main_bootcamp: s.completed_main_bootcamp,
+                  platform_access_until: s.platform_access_until,
+                  has_extra_module: s.has_extra_module,
+                  applied_discount_cents: s.applied_discount_cents,
+                  discount_notes: s.discount_notes,
+                  base_monthly_fee_cents: s.base_monthly_fee_cents,
+                },
+              ],
+        bundles: Array.isArray(s.bundles) ? s.bundles : [],
+      }));
       return {
         source: "dev_preview",
-        students: enrichStudents(devStore.students),
+        students: enrichStudents(studentsWithMulti),
+        cohorts: [...devStore.cohorts],
         auditLogs: [...devStore.auditLogs],
       };
     }
@@ -646,6 +730,7 @@ export const adminService = {
       { data: profiles },
       { data: enrollments },
       { data: cohorts },
+      { data: bundles },
       { data: guardians },
       { data: referrals },
       { data: auditLogs },
@@ -656,11 +741,18 @@ export const adminService = {
         .eq("role", "student")
         .order("created_at", { ascending: false })
         .limit(200),
-      supabase.from("enrollments").select(ENROLLMENT_COLS).limit(250),
+      supabase.from("enrollments").select(ENROLLMENT_COLS).limit(400),
       supabase
         .from("cohorts")
-        .select("id, code, name, base_monthly_fee_cents, deleted_at")
+        .select("id, journey_id, code, name, base_monthly_fee_cents, status, deleted_at")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false })
         .limit(100),
+      supabase
+        .from("billing_bundles")
+        .select(BUNDLE_COLS)
+        .is("deleted_at", null)
+        .limit(250),
       supabase.from("guardian_consents").select(GUARDIAN_COLS).limit(200),
       supabase.from("v_referral_eligibility").select(REFERRAL_COLS).limit(200),
       supabase
@@ -676,9 +768,11 @@ export const adminService = {
         profiles,
         enrollments,
         cohorts,
+        bundles,
         guardians,
         referrals,
       }),
+      cohorts: cohorts ?? [],
       auditLogs: auditLogs ?? [],
     };
   },
@@ -705,6 +799,7 @@ export const adminService = {
         { data: profiles },
         { data: enrollments },
         { data: cohorts },
+        { data: bundles },
         { data: guardians },
         { data: referrals },
       ] = await Promise.all([
@@ -714,12 +809,17 @@ export const adminService = {
           .eq("role", "student")
           .order("created_at", { ascending: false })
           .limit(200),
-        supabase.from("enrollments").select(ENROLLMENT_COLS).limit(250),
+        supabase.from("enrollments").select(ENROLLMENT_COLS).limit(400),
         supabase
           .from("cohorts")
           .select(COHORT_COLS)
           .order("created_at", { ascending: false })
           .limit(100),
+        supabase
+          .from("billing_bundles")
+          .select(BUNDLE_COLS)
+          .is("deleted_at", null)
+          .limit(250),
         supabase.from("guardian_consents").select(GUARDIAN_COLS).limit(200),
         supabase.from("v_referral_eligibility").select(REFERRAL_COLS).limit(200),
       ]);
@@ -728,6 +828,7 @@ export const adminService = {
         profiles,
         enrollments,
         cohorts,
+        bundles,
         guardians,
         referrals,
       });
@@ -763,9 +864,12 @@ export const adminService = {
     isDevPreview,
     adminId,
     student,
+    enrollmentId = null,
     patch,
     reason = "Alteração manual pelo Adm Master",
   }) {
+    const targetEnrollmentId = enrollmentId || student.enrollment_id;
+
     if (isDevPreview || !isSupabaseConfigured || !supabase) {
       devStore = {
         ...devStore,
@@ -778,9 +882,18 @@ export const adminService = {
                   verification_status: patch.guardian_verification_status,
                 }
               : s.guardian;
+          const nextEnrollments = Array.isArray(s.enrollments)
+            ? s.enrollments.map((enr) =>
+                enr.id === targetEnrollmentId ? { ...enr, ...patch } : enr
+              )
+            : s.enrollments;
           return {
             ...s,
-            ...patch,
+            ...(targetEnrollmentId === (s.enrollment_id || `enr-${s.id}`) ||
+            !targetEnrollmentId
+              ? patch
+              : {}),
+            enrollments: nextEnrollments,
             guardian: nextGuardian,
           };
         }),
@@ -788,7 +901,7 @@ export const adminService = {
           {
             id: `aud-${Date.now()}`,
             target_table: "enrollments",
-            target_id: student.id,
+            target_id: targetEnrollmentId || student.id,
             action: patch.applied_discount_cents !== undefined ? "discount" : "override",
             reason,
             created_at: new Date().toISOString(),
@@ -799,7 +912,7 @@ export const adminService = {
       return true;
     }
 
-    if (student.enrollment_id) {
+    if (targetEnrollmentId) {
       const enrollmentPatch = {};
       const allowedEnrollmentKeys = [
         "access_status",
@@ -810,6 +923,7 @@ export const adminService = {
         "has_extra_module",
         "applied_discount_cents",
         "discount_notes",
+        "bundle_id",
       ];
       allowedEnrollmentKeys.forEach((key) => {
         if (patch[key] !== undefined) enrollmentPatch[key] = patch[key];
@@ -822,7 +936,7 @@ export const adminService = {
         const { error } = await supabase
           .from("enrollments")
           .update(enrollmentPatch)
-          .eq("id", student.enrollment_id);
+          .eq("id", targetEnrollmentId);
         if (error) throw error;
       }
     }
@@ -1182,6 +1296,223 @@ export const adminService = {
       .delete()
       .eq("id", inviteId);
     if (error) throw error;
+    return true;
+  },
+
+  /** Matricula um estudante já cadastrado em uma nova trilha/turma (multi-trilha) */
+  async enrollStudentInCohort({
+    isDevPreview,
+    adminId,
+    userId,
+    cohortId,
+    nextDueDate = null,
+    reason = "Nova matrícula adicionada pelo Adm Master",
+  }) {
+    if (!userId || !cohortId) throw new Error("DADOS_OBRIGATÓRIOS");
+
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const cohort = devStore.cohorts.find((c) => c.id === cohortId);
+      const created = {
+        id: `enr-${Date.now()}`,
+        user_id: userId,
+        cohort_id: cohortId,
+        cohort_code: cohort?.code ?? "",
+        cohort_name: cohort?.name ?? "Turma",
+        base_monthly_fee_cents: cohort?.base_monthly_fee_cents ?? 17000,
+        bundle_id: null,
+        bundle: null,
+        status: "active",
+        access_status: "active",
+        manual_access_override: false,
+        next_due_date: nextDueDate || null,
+        completed_main_bootcamp: false,
+        platform_access_until: null,
+        has_extra_module: false,
+        applied_discount_cents: 0,
+        discount_notes: "",
+      };
+      devStore = {
+        ...devStore,
+        students: devStore.students.map((s) =>
+          s.id === userId
+            ? {
+                ...s,
+                enrollments: [...(s.enrollments ?? []), created],
+              }
+            : s
+        ),
+        auditLogs: [
+          {
+            id: `aud-${Date.now()}`,
+            target_table: "enrollments",
+            target_id: created.id,
+            action: "create",
+            reason,
+            created_at: new Date().toISOString(),
+          },
+          ...devStore.auditLogs,
+        ],
+      };
+      return created;
+    }
+
+    const { data, error } = await supabase
+      .from("enrollments")
+      .upsert(
+        {
+          user_id: userId,
+          cohort_id: cohortId,
+          status: "active",
+          access_status: "active",
+          next_due_date: nextDueDate || null,
+          deleted_at: null,
+        },
+        { onConflict: "user_id,cohort_id" }
+      )
+      .select(ENROLLMENT_COLS)
+      .single();
+    if (error) throw error;
+
+    await supabase.from("admin_audit_logs").insert({
+      admin_id: adminId,
+      target_table: "enrollments",
+      target_id: data.id,
+      action: "create",
+      after_data: trimAuditPayload({ user_id: userId, cohort_id: cohortId }),
+      reason,
+    });
+
+    return data;
+  },
+
+  /** Cria pacote/combo financeiro consolidado (desconto manual) mantendo bloqueio individual por matrícula */
+  async saveBillingBundle({
+    isDevPreview,
+    adminId,
+    userId,
+    bundle,
+    enrollmentIds = [],
+  }) {
+    if (!userId || !bundle?.name || enrollmentIds.length < 2) {
+      throw new Error("PACOTE_INVÁLIDO");
+    }
+
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const created = {
+        id: `bnd-${Date.now()}`,
+        user_id: userId,
+        name: bundle.name,
+        base_total_cents: bundle.base_total_cents,
+        discount_cents: bundle.discount_cents,
+        final_amount_cents: bundle.final_amount_cents,
+        due_day: bundle.due_day || 10,
+        status: "active",
+        notes: bundle.notes || "",
+        created_at: new Date().toISOString(),
+      };
+      devStore = {
+        ...devStore,
+        students: devStore.students.map((s) =>
+          s.id === userId
+            ? {
+                ...s,
+                bundles: [created, ...(s.bundles ?? [])],
+                enrollments: (s.enrollments ?? []).map((enr) =>
+                  enrollmentIds.includes(enr.id)
+                    ? { ...enr, bundle_id: created.id, bundle: created }
+                    : enr
+                ),
+              }
+            : s
+        ),
+      };
+      return created;
+    }
+
+    const { data, error } = await supabase
+      .from("billing_bundles")
+      .insert({
+        user_id: userId,
+        name: bundle.name,
+        base_total_cents: bundle.base_total_cents,
+        discount_cents: bundle.discount_cents,
+        final_amount_cents: bundle.final_amount_cents,
+        due_day: bundle.due_day || 10,
+        status: "active",
+        notes: bundle.notes || null,
+        created_by: adminId,
+      })
+      .select(BUNDLE_COLS)
+      .single();
+    if (error) throw error;
+
+    const { error: linkErr } = await supabase
+      .from("enrollments")
+      .update({ bundle_id: data.id })
+      .in("id", enrollmentIds)
+      .eq("user_id", userId);
+    if (linkErr) throw linkErr;
+
+    await supabase.from("admin_audit_logs").insert({
+      admin_id: adminId,
+      target_table: "billing_bundles",
+      target_id: data.id,
+      action: "discount",
+      after_data: trimAuditPayload({
+        name: data.name,
+        discount_cents: data.discount_cents,
+        final_amount_cents: data.final_amount_cents,
+        enrollment_count: enrollmentIds.length,
+      }),
+      reason: `Pacote financeiro "${data.name}" criado com desconto manual de ${formatCurrencyBrl(
+        data.discount_cents
+      )}`,
+    });
+
+    return data;
+  },
+
+  async deleteBillingBundle({ isDevPreview, adminId, userId, bundleId }) {
+    if (!bundleId) return true;
+
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      devStore = {
+        ...devStore,
+        students: devStore.students.map((s) =>
+          s.id === userId
+            ? {
+                ...s,
+                bundles: (s.bundles ?? []).filter((b) => b.id !== bundleId),
+                enrollments: (s.enrollments ?? []).map((enr) =>
+                  enr.bundle_id === bundleId
+                    ? { ...enr, bundle_id: null, bundle: null }
+                    : enr
+                ),
+              }
+            : s
+        ),
+      };
+      return true;
+    }
+
+    await supabase
+      .from("enrollments")
+      .update({ bundle_id: null })
+      .eq("bundle_id", bundleId);
+
+    const { error } = await supabase
+      .from("billing_bundles")
+      .update({ deleted_at: new Date().toISOString(), status: "cancelled" })
+      .eq("id", bundleId);
+    if (error) throw error;
+
+    await supabase.from("admin_audit_logs").insert({
+      admin_id: adminId,
+      target_table: "billing_bundles",
+      target_id: bundleId,
+      action: "soft_delete",
+      reason: "Pacote financeiro desfeito (matrículas mantidas individualmente)",
+    });
     return true;
   },
 };

@@ -49,8 +49,11 @@ function normalizeJourney(row) {
     name: row.name,
     subtitle: row.subtitle || "",
     description: row.description || "",
-    badge_label: row.badge_label || "JORNADA",
+    badge_label: row.badge_label || "TRILHA",
     icon_name: row.icon_name || "rocket",
+    level_label: row.level_label || "Full Stack",
+    monthly_price_cents: Number(row.monthly_price_cents ?? 17000),
+    prerequisites: row.prerequisites || "",
     ranks: normalizeJourneyRanks(row.ranks),
     is_default: Boolean(row.is_default),
     status: row.status === "draft" ? "draft" : "published",
@@ -202,7 +205,7 @@ export const contentService = {
     let query = supabase
       .from("journeys")
       .select(
-        "id, slug, name, subtitle, description, badge_label, icon_name, ranks, is_default, status, order_index"
+        "id, slug, name, subtitle, description, badge_label, icon_name, level_label, monthly_price_cents, prerequisites, ranks, is_default, status, order_index"
       )
       .is("deleted_at", null)
       .order("order_index", { ascending: true });
@@ -291,19 +294,31 @@ export const contentService = {
 
   async fetchTracks({
     journeyId = null,
+    journeyIds = null,
     includeDrafts = false,
     isDevPreview = false,
     force = false,
   } = {}) {
+    const normalizedIds = Array.isArray(journeyIds)
+      ? [...new Set(journeyIds.filter(Boolean))].sort()
+      : null;
+
     if (isDevPreview || !isSupabaseConfigured || !supabase) {
       const all = await getLocalFallbackTracks(includeDrafts);
-      const filtered = journeyId
-        ? all.filter((t) => !t.journeyId || t.journeyId === journeyId)
-        : all;
+      const filtered = normalizedIds
+        ? all.filter(
+            (t) => !t.journeyId || normalizedIds.includes(t.journeyId)
+          )
+        : journeyId
+          ? all.filter((t) => !t.journeyId || t.journeyId === journeyId)
+          : all;
       return { tracks: filtered, source: "local" };
     }
 
-    const cacheKey = `${includeDrafts ? "all_drafts" : "published"}::${journeyId || "all"}`;
+    const scopeKey = normalizedIds
+      ? `ids:${normalizedIds.join(",")}`
+      : journeyId || "all";
+    const cacheKey = `${includeDrafts ? "all_drafts" : "published"}::${scopeKey}`;
     if (!force) {
       const cached = getFresh(tracksCache, cacheKey);
       if (cached) return { tracks: cached, source: "supabase" };
@@ -317,7 +332,9 @@ export const contentService = {
       .is("deleted_at", null)
       .order("order_index", { ascending: true });
 
-    if (journeyId) {
+    if (normalizedIds && normalizedIds.length > 0) {
+      query = query.in("journey_id", normalizedIds);
+    } else if (journeyId) {
       query = query.eq("journey_id", journeyId);
     }
     if (!includeDrafts) {

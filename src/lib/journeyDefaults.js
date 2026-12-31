@@ -3,7 +3,7 @@ export const DEFAULT_JOURNEY_RANKS = [
     minPct: 0,
     code: "LVL.01",
     title: "CADETE_TERMINAL",
-    hint: "Conexão neural iniciada. Conclua as primeiras trilhas para acender o circuito.",
+    hint: "Conexão neural iniciada. Conclua as primeiras disciplinas para acender o circuito.",
   },
   {
     minPct: 15,
@@ -27,7 +27,7 @@ export const DEFAULT_JOURNEY_RANKS = [
     minPct: 100,
     code: "LVL.05",
     title: "PILOTO_NEON_MASTER",
-    hint: "Jornada Principal 100% sincronizada. Pronto para o Módulo Especial e vagas Full Stack.",
+    hint: "Trilha 100% sincronizada. Excelência consolidada e pronto para o próximo desafio.",
   },
 ];
 
@@ -37,9 +37,12 @@ export const DEFAULT_JOURNEY = {
   name: "Trilha Neon",
   subtitle: "Bootcamp Full Stack: do terminal ao deploy",
   description:
-    "Jornada carro-chefe da Escola Code Wave: Fundamentos, Front-end, Back-end e Módulo Especial com aulas ao vivo no Google Meet e projetos práticos no GitHub.",
+    "Trilha carro-chefe da Escola Code Wave: Fundamentos, Front-end, Back-end e Módulo Especial com aulas ao vivo no Google Meet e projetos práticos no GitHub.",
   badge_label: "CARRO-CHEFE",
   icon_name: "rocket",
+  level_label: "Do zero ao Full Stack",
+  monthly_price_cents: 17000,
+  prerequisites: "Sem pré-requisitos — comece do terminal ao deploy.",
   ranks: DEFAULT_JOURNEY_RANKS,
   is_default: true,
   status: "published",

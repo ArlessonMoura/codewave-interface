@@ -235,8 +235,8 @@ export function QuickSearchModal({ open, onClose }) {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Buscar aula, assunto ou tecnologia (ex.: JWT, Flexbox, Sequelize)..."
-            aria-label="Buscar aula, assunto ou tecnologia"
+            placeholder="Buscar aula, assunto ou disciplina (ex.: JWT, Flexbox, Sequelize)..."
+            aria-label="Buscar aula, assunto ou disciplina"
             className="w-full bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
           <button

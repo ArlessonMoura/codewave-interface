@@ -28,7 +28,16 @@ export function JourneyEditorForm({
     initialJourney?.description ?? ""
   );
   const [badgeLabel, setBadgeLabel] = useState(
-    initialJourney?.badge_label ?? "JORNADA"
+    initialJourney?.badge_label ?? "TRILHA"
+  );
+  const [levelLabel, setLevelLabel] = useState(
+    initialJourney?.level_label ?? "Full Stack"
+  );
+  const [monthlyPriceBrl, setMonthlyPriceBrl] = useState(() =>
+    String((Number(initialJourney?.monthly_price_cents ?? 17000) / 100).toFixed(2))
+  );
+  const [prerequisites, setPrerequisites] = useState(
+    initialJourney?.prerequisites ?? ""
   );
   const [iconName, setIconName] = useState(
     initialJourney?.icon_name ?? "rocket"
@@ -69,11 +78,20 @@ export function JourneyEditorForm({
   async function handleSubmit(e) {
     e.preventDefault();
     if (!name.trim()) return;
+    const parsedPrice = Number(String(monthlyPriceBrl).replace(",", "."));
+    const monthlyPriceCents =
+      Number.isFinite(parsedPrice) && parsedPrice >= 0
+        ? Math.round(parsedPrice * 100)
+        : 17000;
+
     await onSubmit({
       name: name.trim(),
       subtitle: subtitle.trim(),
       description: description.trim(),
-      badgeLabel: badgeLabel.trim() || "JORNADA",
+      badgeLabel: badgeLabel.trim() || "TRILHA",
+      levelLabel: levelLabel.trim() || "Full Stack",
+      monthlyPriceCents,
+      prerequisites: prerequisites.trim(),
       iconName,
       status,
       isDefault,
@@ -89,12 +107,12 @@ export function JourneyEditorForm({
       <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
         <span className="inline-flex items-center gap-1.5">
           <BlockIcon iconName={iconName} className="size-3.5 text-primary" />
-          {mode === "create" ? "NOVA_JORNADA" : "EDITAR_JORNADA"}
+          {mode === "create" ? "NOVA_TRILHA" : "EDITAR_TRILHA"}
         </span>
       </div>
 
       <Input
-        placeholder="Nome da jornada (ex.: Jornada IA & Automação)"
+        placeholder="Nome da trilha (ex.: Trilha Roughnecks — C)"
         value={name}
         onChange={(e) => setName(e.target.value)}
         className="ova-input-hud h-8 text-xs"
@@ -110,7 +128,7 @@ export function JourneyEditorForm({
 
       <textarea
         rows={2}
-        placeholder="Descrição exibida no Mapa da Jornada..."
+        placeholder="Descrição exibida na vitrine e no circuito da trilha..."
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         className="ova-input-hud w-full rounded-md p-2 text-xs text-foreground"
@@ -118,13 +136,13 @@ export function JourneyEditorForm({
 
       <div className="grid grid-cols-2 gap-1.5">
         <Input
-          placeholder="Selo (ex.: PRINCIPAL)"
+          placeholder="Selo (ex.: CARRO-CHEFE)"
           value={badgeLabel}
           onChange={(e) => setBadgeLabel(e.target.value)}
           className="ova-input-hud h-8 text-xs"
         />
         <select
-          aria-label="Status da jornada"
+          aria-label="Status da trilha"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className="ova-input-hud h-8 w-full rounded-md px-2 text-xs text-foreground"
@@ -134,10 +152,36 @@ export function JourneyEditorForm({
         </select>
       </div>
 
+      <div className="grid grid-cols-2 gap-1.5">
+        <Input
+          placeholder="Nível (ex.: Intermediário)"
+          value={levelLabel}
+          onChange={(e) => setLevelLabel(e.target.value)}
+          className="ova-input-hud h-8 text-xs"
+        />
+        <Input
+          type="number"
+          step="0.01"
+          min="0"
+          placeholder="Mensalidade R$"
+          title="Valor mensal de referência na vitrine (R$)"
+          value={monthlyPriceBrl}
+          onChange={(e) => setMonthlyPriceBrl(e.target.value)}
+          className="ova-input-hud h-8 text-xs"
+        />
+      </div>
+
+      <Input
+        placeholder="Pré-requisito recomendado (ex.: Lógica ou Trilha Neon)"
+        value={prerequisites}
+        onChange={(e) => setPrerequisites(e.target.value)}
+        className="ova-input-hud h-8 text-xs"
+      />
+
       {/* Ícone rápido da jornada */}
       <div className="space-y-1 rounded-md border border-secondary/20 bg-black/40 p-1.5">
         <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-secondary/90">
-          Ícone da jornada
+          Ícone da trilha
         </span>
         <div className="grid grid-cols-5 gap-1">
           {BLOCK_ICON_OPTIONS.slice(0, 10).map((opt) => {
@@ -148,7 +192,7 @@ export function JourneyEditorForm({
                 key={opt.key}
                 type="button"
                 title={opt.label}
-                aria-label={`Ícone jornada ${opt.label}`}
+                aria-label={`Ícone trilha ${opt.label}`}
                 aria-pressed={selected}
                 onClick={() => setIconName(opt.key)}
                 className={`flex h-7 items-center justify-center rounded border transition-colors ${
@@ -171,7 +215,7 @@ export function JourneyEditorForm({
           onChange={(e) => setIsDefault(e.target.checked)}
           className="size-3.5 accent-primary"
         />
-        <span>Definir como jornada padrão</span>
+        <span>Definir como trilha padrão</span>
       </label>
 
       {/* Editor expansível de Patentes (LVL.01..N) */}
@@ -181,7 +225,7 @@ export function JourneyEditorForm({
           onClick={() => setShowRanks((v) => !v)}
           className="flex w-full items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-secondary"
         >
-          <span>Patentes do Mapa ({ranks.length})</span>
+          <span>Patentes da Trilha ({ranks.length})</span>
           <span>{showRanks ? "Ocultar" : "Editar"}</span>
         </button>
 
@@ -263,8 +307,8 @@ export function JourneyEditorForm({
             disabled={!canDelete}
             title={
               canDelete
-                ? "Arquivar jornada"
-                : "Não é possível arquivar a única jornada ativa"
+                ? "Arquivar trilha"
+                : "Não é possível arquivar a única trilha ativa"
             }
             onClick={() => onDelete(initialJourney.id)}
             className="h-7 px-2 text-xs text-red-300 hover:bg-destructive/15 disabled:opacity-45"

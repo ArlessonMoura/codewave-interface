@@ -305,8 +305,8 @@ export default function AdminCohortsPage() {
         <div className="font-mono text-xs uppercase tracking-[0.24em] text-amber-300">
           GOV.03 // クラス・スケジュール // TURMAS & AGENDA
         </div>
-        <h1 className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em]">
-          TURMAS_BOOTCAMP
+        <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em]">
+          TURMAS_CODEWAVE
         </h1>
       </div>
 
@@ -370,7 +370,7 @@ export default function AdminCohortsPage() {
                   htmlFor="cohort-journey"
                   className="font-mono text-sm uppercase tracking-[0.14em] text-primary"
                 >
-                  jornada_da_turma (curso)
+                  trilha_da_turma
                 </Label>
                 <select
                   id="cohort-journey"

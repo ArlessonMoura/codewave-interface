@@ -19,6 +19,7 @@ const CompleteProfilePage = lazy(() => import("@/pages/CompleteProfilePage"));
 const BlockedAccessPage = lazy(() => import("@/pages/BlockedAccessPage"));
 const TrackDetailPage = lazy(() => import("@/pages/TrackDetailPage"));
 const LessonPage = lazy(() => import("@/pages/LessonPage"));
+const ExploreJourneysPage = lazy(() => import("@/pages/ExploreJourneysPage"));
 const JourneyMapPage = lazy(() => import("@/pages/JourneyMapPage"));
 const MeetQuestionsPage = lazy(() => import("@/pages/MeetQuestionsPage"));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
@@ -93,7 +94,15 @@ function App() {
             <Route element={<AccessStatusGuard />}>
               <Route element={<DashboardLayout />}>
                 <Route path="/home" element={<HomePage />} />
-                <Route path="/mapa" element={<JourneyMapPage />} />
+                <Route path="/trilhas" element={<ExploreJourneysPage />} />
+                <Route
+                  path="/trilhas/:journeySlug"
+                  element={<JourneyMapPage />}
+                />
+                <Route
+                  path="/mapa"
+                  element={<Navigate to="/trilhas" replace />}
+                />
                 <Route path="/duvidas" element={<MeetQuestionsPage />} />
                 <Route path="/trilha/:slug" element={<TrackDetailPage />} />
                 <Route

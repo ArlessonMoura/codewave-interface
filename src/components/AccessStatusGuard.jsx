@@ -9,9 +9,13 @@ import { useAuth } from "@/context/AuthContext";
  * Respeita automaticamente manual_access_override e nunca bloqueia Adm Master.
  */
 export default function AccessStatusGuard() {
-  const { isAdminMaster, accessState } = useAuth();
+  const { isAdminMaster, accessState, multiAccess } = useAuth();
+  const globallyBlocked =
+    multiAccess !== undefined
+      ? Boolean(multiAccess?.allBlocked)
+      : Boolean(accessState?.isBlocked);
 
-  if (!isAdminMaster && accessState?.isBlocked) {
+  if (!isAdminMaster && globallyBlocked) {
     return <Navigate to="/acesso-bloqueado" replace />;
   }
 

@@ -254,7 +254,7 @@ export function StudioExplorer({
           <div className="flex items-center justify-between gap-1.5">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
               <Orbit className="size-3.5" />
-              JORNADA // ルート
+              TRILHA // ルート
             </span>
             <div className="flex items-center gap-1">
               {onUpdateJourney && activeJourney && (
@@ -262,8 +262,8 @@ export function StudioExplorer({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  title="Editar nome, descrição e patentes desta jornada"
-                  aria-label="Editar jornada ativa"
+                  title="Editar nome, descrição e patentes desta trilha"
+                  aria-label="Editar trilha ativa"
                   onClick={() => {
                     setShowEditJourney((v) => !v);
                     setShowNewJourney(false);
@@ -285,14 +285,14 @@ export function StudioExplorer({
                   className="h-7 border-primary/45 bg-primary/10 px-2 font-mono text-[10px] uppercase text-primary hover:bg-primary/20"
                 >
                   <Plus className="size-3" />
-                  Jornada
+                  Trilha
                 </Button>
               )}
             </div>
           </div>
 
           <select
-            aria-label="Selecionar jornada no Studio"
+            aria-label="Selecionar trilha no Studio"
             value={activeJourney?.id || ""}
             onChange={(e) => {
               setShowEditJourney(false);
@@ -379,7 +379,7 @@ export function StudioExplorer({
             className="h-8 border-secondary/45 bg-secondary/10 px-2 font-mono text-[11px] uppercase text-secondary hover:bg-secondary/20"
           >
             <Plus className="size-3.5" />
-            Trilha
+            Disciplina
           </Button>
         </div>
       </div>
@@ -407,10 +407,10 @@ export function StudioExplorer({
           className="space-y-2.5 border-b border-secondary/25 bg-black/50 p-3"
         >
           <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-secondary">
-            NOVO_CARD_DE_TECNOLOGIA
+            NOVA_DISCIPLINA
           </div>
           <Input
-            placeholder="Nome da tecnologia (ex.: Docker)"
+            placeholder="Nome da disciplina (ex.: Docker ou Algoritmos)"
             value={newTrackName}
             onChange={(e) => setNewTrackName(e.target.value)}
             className="ova-input-hud h-9 text-sm"
@@ -517,7 +517,7 @@ export function StudioExplorer({
       <div className="flex-1 space-y-3 overflow-y-auto p-2.5">
         {blocks.length === 0 ? (
           <div className="rounded-xl border border-dashed border-amber-400/35 bg-black/35 p-4 text-center text-xs text-muted-foreground">
-            Esta jornada ainda não possui blocos. Clique em{" "}
+            Esta trilha ainda não possui blocos. Clique em{" "}
             <strong className="text-amber-300">+ Bloco</strong> acima para criar
             o primeiro setor (ex.: Fundamentos, IA, Deploy).
           </div>

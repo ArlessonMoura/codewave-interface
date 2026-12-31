@@ -28,7 +28,20 @@ import {
 import { contentService } from "@/services/contentService";
 
 export default function MeetQuestionsPage() {
-  const { user, profile, cohort, isAdminMaster, isDevPreview } = useAuth();
+  const { user, profile, cohort, cohorts, isAdminMaster, isDevPreview } =
+    useAuth();
+  const availableCohorts = useMemo(
+    () =>
+      Array.isArray(cohorts) && cohorts.length > 0
+        ? cohorts
+        : cohort
+          ? [cohort]
+          : [],
+    [cohorts, cohort]
+  );
+  const [selectedCohortId, setSelectedCohortId] = useState(
+    () => cohort?.id ?? null
+  );
   const [questions, setQuestions] = useState([]);
   const [tracks, setTracks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +56,12 @@ export default function MeetQuestionsPage() {
   const [codeSnippet, setCodeSnippet] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const cohortId = cohort?.id ?? null;
+  const cohortId =
+    (selectedCohortId &&
+      availableCohorts.some((c) => c.id === selectedCohortId) &&
+      selectedCohortId) ||
+    availableCohorts[0]?.id ||
+    null;
   const userId = user?.id ?? null;
 
   const reload = useCallback(async () => {
@@ -138,7 +156,7 @@ export default function MeetQuestionsPage() {
           profile?.full_name,
           user?.email
         ),
-        cohortId: cohort?.id ?? null,
+        cohortId: cohortId ?? null,
         trackSlug,
         lessonTitle,
         title,
@@ -198,7 +216,7 @@ export default function MeetQuestionsPage() {
               <span className="ova-led size-1.5 text-secondary" />
               <span>MEET.01 // ライブ・キュー</span>
             </div>
-            <CardTitle className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
+            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
               DÚVIDAS_PARA_O_MEET
             </CardTitle>
             <CardDescription className="text-sm text-foreground/80">
@@ -206,6 +224,27 @@ export default function MeetQuestionsPage() {
               <strong className="text-secondary">+1</strong> nas dúvidas da
               turma — as mais votadas entram primeiro na próxima aula ao vivo.
             </CardDescription>
+            {availableCohorts.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                  TURMA:
+                </span>
+                {availableCohorts.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setSelectedCohortId(c.id)}
+                    className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+                      cohortId === c.id
+                        ? "border-secondary bg-secondary/20 text-secondary"
+                        : "border-secondary/25 bg-black/40 text-muted-foreground hover:border-secondary/50"
+                    }`}
+                  >
+                    {c.journey?.name ? `${c.journey.name} (${c.code})` : c.code}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <Button

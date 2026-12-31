@@ -80,7 +80,7 @@ export default function BlockedAccessPage() {
             </Badge>
           </div>
 
-          <CardTitle className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em]">
+          <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em]">
             ACESSO_SUSPENSO
           </CardTitle>
           <CardDescription className="text-sm leading-relaxed text-foreground/85">

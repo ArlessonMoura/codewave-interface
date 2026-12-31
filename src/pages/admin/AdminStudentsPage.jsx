@@ -10,6 +10,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  StudentDirectMessagesPanel,
+  StudentEnrollmentsAndBundlesPanel,
+} from "@/components/admin/AdminStudentExtras";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,6 +54,7 @@ export default function AdminStudentsPage() {
   const [selectedId, setSelectedId] = useState(
     () => searchParams.get("aluno") || null
   );
+  const [selectedEnrollmentId, setSelectedEnrollmentId] = useState(null);
   const [activeTab, setActiveTab] = useState("access");
 
   const [discountInputBrl, setDiscountInputBrl] = useState("0");
@@ -78,20 +83,51 @@ export default function AdminStudentsPage() {
     [snapshot, selectedId]
   );
 
+  const activeEnrollmentRecord = useMemo(() => {
+    if (!selectedStudent) return null;
+    const list = selectedStudent.enrollments ?? [];
+    return (
+      (selectedEnrollmentId &&
+        list.find((e) => e.id === selectedEnrollmentId)) ||
+      list[0] ||
+      null
+    );
+  }, [selectedStudent, selectedEnrollmentId]);
+
   function openStudent(student) {
+    const firstEnr = student.enrollments?.[0] ?? null;
     setSelectedId(student.id);
+    setSelectedEnrollmentId(firstEnr?.id ?? student.enrollment_id ?? null);
     setActiveTab("access");
     setDiscountInputBrl(
-      String(((student.applied_discount_cents ?? 0) / 100).toFixed(2))
+      String(
+        (
+          (firstEnr?.applied_discount_cents ??
+            student.applied_discount_cents ??
+            0) / 100
+        ).toFixed(2)
+      )
     );
-    setDiscountNotes(student.discount_notes ?? "");
+    setDiscountNotes(firstEnr?.discount_notes ?? student.discount_notes ?? "");
     setHardDeleteConfirm("");
     setAuditReason("");
     setSearchParams({ aluno: student.id }, { replace: true });
   }
 
+  function handleSwitchEnrollment(enrId) {
+    setSelectedEnrollmentId(enrId);
+    const enr = selectedStudent?.enrollments?.find((e) => e.id === enrId);
+    if (enr) {
+      setDiscountInputBrl(
+        String((Number(enr.applied_discount_cents ?? 0) / 100).toFixed(2))
+      );
+      setDiscountNotes(enr.discount_notes ?? "");
+    }
+  }
+
   function closeDrawer() {
     setSelectedId(null);
+    setSelectedEnrollmentId(null);
     setSearchParams({}, { replace: true });
   }
 
@@ -103,6 +139,7 @@ export default function AdminStudentsPage() {
         isDevPreview,
         adminId: user?.id,
         student: selectedStudent,
+        enrollmentId: activeEnrollmentRecord?.id ?? selectedStudent.enrollment_id,
         patch,
         reason: reason || auditReason || "Alteração pelo Adm Master",
       });
@@ -203,7 +240,7 @@ export default function AdminStudentsPage() {
           <div className="font-mono text-sm uppercase tracking-[0.2em] text-amber-300">
             GESTÃO.02 // ユーザー管理 // ESTUDANTES & FINANCEIRO
           </div>
-          <h1 className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.1em] sm:text-4xl">
+          <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.1em] sm:text-4xl">
             ALUNOS_E_FINANCEIRO
           </h1>
         </div>
@@ -409,13 +446,14 @@ export default function AdminStudentsPage() {
               <div
                 role="tablist"
                 aria-label="Seções de gerenciamento do aluno"
-                className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+                className="grid grid-cols-2 gap-2.5 sm:grid-cols-5"
               >
                 {[
                   { id: "access", label: "Situação" },
                   { id: "finance", label: "Desconto" },
+                  { id: "messages", label: "Mensagens" },
                   { id: "profile", label: "Cadastro" },
-                  { id: "danger", label: "Histórico / Excluir" },
+                  { id: "danger", label: "Histórico" },
                 ].map((tab) => (
                   <Button
                     key={tab.id}
@@ -426,8 +464,8 @@ export default function AdminStudentsPage() {
                     onClick={() => setActiveTab(tab.id)}
                     className={
                       activeTab === tab.id
-                        ? "ova-btn-cyber min-h-12 px-3 font-mono text-sm font-bold uppercase tracking-[0.08em]"
-                        : "min-h-12 border-secondary/40 bg-black/45 px-3 font-mono text-sm uppercase tracking-[0.08em] text-foreground/85 hover:border-secondary hover:text-secondary"
+                        ? "ova-btn-cyber min-h-12 px-2.5 font-mono text-xs font-bold uppercase tracking-[0.08em]"
+                        : "min-h-12 border-secondary/40 bg-black/45 px-2.5 font-mono text-xs uppercase tracking-[0.08em] text-foreground/85 hover:border-secondary hover:text-secondary"
                     }
                   >
                     {tab.label}
@@ -435,26 +473,46 @@ export default function AdminStudentsPage() {
                 ))}
               </div>
 
-              {/* ABA 1: SITUAÇÃO DE ACESSO E LIBERAÇÕES */}
+              {/* ABA 1: SITUAÇÃO DE ACESSO E LIBERAÇÕES (INDIVIDUAL POR TRILHA) */}
               {activeTab === "access" && (
                 <div className="space-y-6">
+                  <StudentEnrollmentsAndBundlesPanel
+                    student={selectedStudent}
+                    cohorts={snapshot?.cohorts ?? []}
+                    selectedEnrollmentId={
+                      activeEnrollmentRecord?.id ?? selectedStudent.enrollment_id
+                    }
+                    onSelectEnrollment={handleSwitchEnrollment}
+                    adminId={user?.id}
+                    isDevPreview={isDevPreview}
+                    onReload={reload}
+                  />
+
                   <div className="grid gap-2.5">
                     <Label
                       htmlFor="adm-access-status"
                       className="font-mono text-sm font-bold uppercase tracking-[0.14em] text-secondary"
                     >
-                      Situação de acesso na plataforma
+                      Situação de acesso —{" "}
+                      {activeEnrollmentRecord?.cohort_name ||
+                        selectedStudent.cohort_name}
                     </Label>
                     <select
                       id="adm-access-status"
                       disabled={saving}
-                      value={selectedStudent.access_status}
+                      value={
+                        activeEnrollmentRecord?.access_status ??
+                        selectedStudent.access_status
+                      }
                       onChange={(e) =>
                         applyPatch(
                           { access_status: e.target.value },
                           `Situação de acesso alterada para ${getAccessStatusLabel(
                             e.target.value
-                          )}`
+                          )} (${
+                            activeEnrollmentRecord?.cohort_name ||
+                            selectedStudent.cohort_name
+                          })`
                         )
                       }
                       className="ova-input-hud h-13 rounded-lg px-4 text-base text-foreground"
@@ -693,7 +751,16 @@ export default function AdminStudentsPage() {
                 </form>
               )}
 
-              {/* ABA 3: CADASTRO & LEGALIZAÇÃO MENOR (< 18) */}
+              {/* ABA 3: MENSAGENS DIRETAS PARA ESTE ALUNO */}
+              {activeTab === "messages" && (
+                <StudentDirectMessagesPanel
+                  student={selectedStudent}
+                  adminId={user?.id}
+                  isDevPreview={isDevPreview}
+                />
+              )}
+
+              {/* ABA 4: CADASTRO & LEGALIZAÇÃO MENOR (< 18) */}
               {activeTab === "profile" && (
                 <div className="space-y-5 text-base">
                   <div className="space-y-2.5 rounded-xl border border-secondary/35 bg-black/40 p-5">

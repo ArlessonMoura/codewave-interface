@@ -24,6 +24,7 @@ import {
   COURSE_META,
   getTechnologyChecklistIds,
 } from "@/lib/catalogConstants";
+import { toTerminalTitle } from "@/lib/terminalText";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
@@ -39,7 +40,8 @@ const WHATSAPP_EXTRA_URL =
 
 export default function TrackDetailPage() {
   const { slug } = useParams();
-  const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
+  const { user, isAdminMaster, isDevPreview, accessState, getJourneyAccess } =
+    useAuth();
   const [tech, setTech] = useState(null);
   const [loading, setLoading] = useState(true);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
@@ -77,7 +79,7 @@ export default function TrackDetailPage() {
     return (
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-8 text-center">
         <p className="font-mono text-sm uppercase tracking-[0.2em] text-secondary">
-          CARREGANDO_TRILHA_DO_BANCO...
+          CARREGANDO_DISCIPLINA_DO_BANCO...
         </p>
       </Card>
     );
@@ -88,11 +90,11 @@ export default function TrackDetailPage() {
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
         <div className="ova-hazard-strip" aria-hidden="true" />
         <CardHeader className="space-y-2 p-6 text-center">
-          <CardTitle className="ova-chromatic-title font-mono text-3xl tracking-widest">
-            TRILHA_NÃO_ENCONTRADA
+          <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl tracking-widest">
+            DISCIPLINA_NÃO_ENCONTRADA
           </CardTitle>
           <CardDescription>
-            O módulo solicitado não existe no catálogo atual da Trilha Neon.
+            A disciplina solicitada não existe no catálogo atual da Code Wave.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center pb-6">
@@ -110,11 +112,19 @@ export default function TrackDetailPage() {
     );
   }
 
-  const isLockedExtra = Boolean(tech.extra && !accessState?.canAccessExtra);
-  const canRequestExtra = Boolean(tech.extra && accessState?.canRequestExtra);
+  const journeyAccess = getJourneyAccess
+    ? getJourneyAccess(tech.journeyId)
+    : { isEnrolled: true, isAllowed: true, isBlocked: false, accessState };
+  const effectiveAccess = journeyAccess.accessState ?? accessState;
+  const isJourneyRestricted = !isAdminMaster && !journeyAccess.isAllowed;
+  const isLockedExtra = Boolean(tech.extra && !effectiveAccess?.canAccessExtra);
+  const canRequestExtra = Boolean(
+    tech.extra && !isJourneyRestricted && effectiveAccess?.canRequestExtra
+  );
+  const isLocked = isJourneyRestricted || isLockedExtra;
 
   async function toggleItem(itemId, lessonId = null) {
-    if (isLockedExtra) return;
+    if (isLocked) return;
     const nextIds = await syncToggleCompletedTopic({
       userId: user?.id,
       trackSlug: tech.slug,
@@ -153,7 +163,31 @@ export default function TrackDetailPage() {
           </Button>
 
           <div className="flex items-center gap-2">
-            {tech.extra && (
+            {isJourneyRestricted && (
+          <div
+            role="note"
+            className="flex flex-col gap-3 rounded-xl border border-destructive/50 bg-destructive/12 px-4 py-3.5 text-sm text-red-100 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-start gap-3">
+              <Lock className="mt-0.5 size-4 shrink-0 text-destructive" />
+              <p>
+                {journeyAccess.isBlocked
+                  ? journeyAccess.accessState?.blockReason ||
+                    "O acesso a esta trilha está temporariamente suspenso. Regularize apenas esta trilha sem afetar suas demais trilhas ativas."
+                  : "Esta disciplina pertence a uma trilha em que você ainda não está matriculado. Você pode visualizar a ementa e solicitar matrícula pela página Explorar Trilhas."}
+              </p>
+            </div>
+            <Button
+              asChild
+              size="sm"
+              className="ova-btn-cyber shrink-0 font-mono text-xs uppercase tracking-[0.14em]"
+            >
+              <Link to="/trilhas">VER_TRILHAS</Link>
+            </Button>
+          </div>
+        )}
+
+        {tech.extra && (
               <Badge
                 variant="outline"
                 className="gap-1 border-amber-400/50 bg-amber-500/12 font-mono text-xs uppercase tracking-[0.18em] text-amber-300"
@@ -196,11 +230,11 @@ export default function TrackDetailPage() {
               </span>
             </div>
             <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-              {tech.name.toUpperCase()}
+              {toTerminalTitle(tech.name)}
             </CardTitle>
 
             {/* Barra de progresso HUD */}
-            {!isLockedExtra && (
+            {!isLocked && (
               <div className="max-w-md space-y-1.5 pt-1">
                 <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
@@ -220,6 +254,30 @@ export default function TrackDetailPage() {
             )}
           </div>
         </div>
+
+        {isJourneyRestricted && (
+          <div
+            role="note"
+            className="flex flex-col gap-3 rounded-xl border border-destructive/50 bg-destructive/12 px-4 py-3.5 text-sm text-red-100 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-start gap-3">
+              <Lock className="mt-0.5 size-4 shrink-0 text-destructive" />
+              <p>
+                {journeyAccess.isBlocked
+                  ? journeyAccess.accessState?.blockReason ||
+                    "O acesso a esta trilha está temporariamente suspenso. Regularize apenas esta trilha sem afetar suas demais trilhas ativas."
+                  : "Esta disciplina pertence a uma trilha em que você ainda não está matriculado. Você pode visualizar a ementa e solicitar matrícula pela página Explorar Trilhas."}
+              </p>
+            </div>
+            <Button
+              asChild
+              size="sm"
+              className="ova-btn-cyber shrink-0 font-mono text-xs uppercase tracking-[0.14em]"
+            >
+              <Link to="/trilhas">VER_TRILHAS</Link>
+            </Button>
+          </div>
+        )}
 
         {tech.extra && (
           <div
@@ -321,13 +379,13 @@ export default function TrackDetailPage() {
                     const lessonSlug =
                       remoteLesson?.slug || buildTopicLessonSlug(mod.id, tIdx);
                     const isDone =
-                      !isLockedExtra && completedIds.includes(itemId);
+                      !isLocked && completedIds.includes(itemId);
 
                     return (
                       <li key={itemId}>
                         <div
                           className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 transition-all ${
-                            isLockedExtra
+                            isLocked
                               ? "border-border/35 bg-background/35 text-muted-foreground opacity-80"
                               : isDone
                                 ? "border-[#c4ff00]/50 bg-[#c4ff00]/10 text-[#c4ff00]"
@@ -336,7 +394,7 @@ export default function TrackDetailPage() {
                         >
                           <button
                             type="button"
-                            disabled={isLockedExtra}
+                            disabled={isLocked}
                             onClick={() =>
                               toggleItem(itemId, remoteLesson?.id ?? null)
                             }
@@ -345,14 +403,14 @@ export default function TrackDetailPage() {
                               isDone ? "não concluído" : "concluído"
                             }`}
                             className={`flex size-7 shrink-0 items-center justify-center rounded-md ${
-                              isLockedExtra
+                              isLocked
                                 ? "cursor-not-allowed text-amber-300/75"
                                 : isDone
                                   ? "cursor-pointer text-[#c4ff00]"
                                   : "cursor-pointer text-secondary/75 hover:text-secondary"
                             }`}
                           >
-                            {isLockedExtra ? (
+                            {isLocked ? (
                               <Lock className="size-3.5" />
                             ) : isDone ? (
                               <CheckCircle2 className="size-4" />
@@ -365,7 +423,7 @@ export default function TrackDetailPage() {
                             {String(tIdx + 1).padStart(2, "0")}
                           </span>
 
-                          {isLockedExtra ? (
+                          {isLocked ? (
                             <span className="flex-1 text-sm font-medium">
                               {topic}
                             </span>

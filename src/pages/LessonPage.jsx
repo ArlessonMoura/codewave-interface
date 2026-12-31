@@ -25,6 +25,7 @@ import { useAuth } from "@/context/AuthContext";
 import { buildTopicLessonSlug } from "@/lib/catalogConstants";
 import { extractLessonOutline } from "@/lib/lessonOutline";
 import { sanitizeLessonHtml } from "@/lib/sanitizeHtml";
+import { toTerminalTitle } from "@/lib/terminalText";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
@@ -89,7 +90,7 @@ function buildDefaultLessonHtml(tech, lesson) {
 
   return `
     <h1>${safeTitle}</h1>
-    <p>Esta aula integra o módulo <strong>${safeMod}</strong> da trilha <strong>${safeTech}</strong> (Bloco <u>${tech.block}</u>).</p>
+    <p>Esta aula integra o módulo <strong>${safeMod}</strong> da disciplina <strong>${safeTech}</strong> (Bloco <u>${tech.block}</u>).</p>
     ${descBlock}
     <div class="cw-callout-tip" data-cw-callout="tip">
       <strong>Material padronizado em preparação no Studio Code Wave:</strong> assim que o Adm Master publicar o conteúdo completo desta aula no Studio Code Wave, textos, links de projetos no GitHub, blocos de código e exercícios aparecerão automaticamente aqui.
@@ -106,7 +107,8 @@ function buildDefaultLessonHtml(tech, lesson) {
 
 export default function LessonPage() {
   const { slug, lessonSlug } = useParams();
-  const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
+  const { user, isAdminMaster, isDevPreview, accessState, getJourneyAccess } =
+    useAuth();
   const [tech, setTech] = useState(null);
   const [loading, setLoading] = useState(true);
   const [lessonContentHtml, setLessonContentHtml] = useState(null);
@@ -154,7 +156,15 @@ export default function LessonPage() {
       : null;
 
   const activeLessonId = currentLesson?.lessonId ?? null;
-  const isLockedExtra = Boolean(tech?.extra && !accessState?.canAccessExtra);
+  const journeyAccess = getJourneyAccess
+    ? getJourneyAccess(tech?.journeyId)
+    : { isEnrolled: true, isAllowed: true, isBlocked: false, accessState };
+  const effectiveAccess = journeyAccess.accessState ?? accessState;
+  const isJourneyRestricted = Boolean(
+    tech && !isAdminMaster && !journeyAccess.isAllowed
+  );
+  const isLockedExtra = Boolean(tech?.extra && !effectiveAccess?.canAccessExtra);
+  const isLocked = isJourneyRestricted || isLockedExtra;
 
   // Sincroniza estado de favorito e registra última aula visitada ("Continuar de onde parei")
   useEffect(() => {
@@ -162,7 +172,7 @@ export default function LessonPage() {
       setBookmarked(isLessonBookmarked(user?.id, slug, lessonSlug));
     });
 
-    if (tech && currentLesson && !isLockedExtra) {
+    if (tech && currentLesson && !isLocked) {
       saveLastVisitedLesson(user?.id, {
         trackSlug: tech.slug,
         trackName: tech.name,
@@ -171,7 +181,7 @@ export default function LessonPage() {
         moduleTitle: currentLesson.moduleTitle,
       });
     }
-  }, [user?.id, slug, lessonSlug, tech, currentLesson, isLockedExtra]);
+  }, [user?.id, slug, lessonSlug, tech, currentLesson, isLocked]);
 
   useEffect(() => {
     if (!activeLessonId || isDevPreview) {
@@ -236,11 +246,11 @@ export default function LessonPage() {
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
         <div className="ova-hazard-strip" aria-hidden="true" />
         <CardHeader className="space-y-2 p-6 text-center">
-          <CardTitle className="ova-chromatic-title font-mono text-3xl tracking-widest">
+          <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl tracking-widest">
             AULA_NÃO_ENCONTRADA
           </CardTitle>
           <CardDescription>
-            Não encontramos esta aula na trilha selecionada.
+            Não encontramos esta aula na disciplina selecionada.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center pb-6">
@@ -258,6 +268,45 @@ export default function LessonPage() {
     );
   }
 
+  if (isJourneyRestricted) {
+    return (
+      <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
+        <div className="ova-hazard-strip" aria-hidden="true" />
+        <CardHeader className="space-y-3 p-6 text-center">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-destructive/55 bg-destructive/15 text-destructive">
+            <Lock className="size-7" />
+          </div>
+          <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl tracking-widest">
+            {journeyAccess.isBlocked
+              ? "TRILHA_TEMPORARIAMENTE_SUSPENSA"
+              : "TRILHA_NÃO_MATRICULADA"}
+          </CardTitle>
+          <CardDescription className="mx-auto max-w-lg text-sm text-foreground/85">
+            {journeyAccess.isBlocked
+              ? journeyAccess.accessState?.blockReason ||
+                "O acesso a esta trilha está suspenso individualmente. Suas demais trilhas pagas continuam liberadas normalmente."
+              : `Esta aula de ${tech.name} pertence a uma trilha em que você ainda não está matriculado.`}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap justify-center gap-3 pb-6">
+          <Button
+            asChild
+            className="ova-btn-cyber font-mono text-xs uppercase tracking-[0.2em]"
+          >
+            <Link to="/trilhas">EXPLORAR_TRILHAS</Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            className="border-secondary/40 font-mono text-xs uppercase tracking-[0.18em] text-secondary"
+          >
+            <Link to="/home">VOLTAR_À_VISÃO_GERAL</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (isLockedExtra) {
     return (
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
@@ -266,7 +315,7 @@ export default function LessonPage() {
           <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-amber-400/50 bg-amber-500/15 text-amber-300">
             <Lock className="size-7" />
           </div>
-          <CardTitle className="ova-chromatic-title font-mono text-3xl tracking-widest">
+          <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl tracking-widest">
             AULA_MÓDULO_EXTRA_BLOQUEADA
           </CardTitle>
           <CardDescription className="mx-auto max-w-lg text-sm text-foreground/85">
@@ -390,8 +439,8 @@ export default function LessonPage() {
               {tech.name} // {currentLesson.moduleTitle}
             </span>
           </div>
-          <CardTitle className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.1em] sm:text-4xl">
-            {currentLesson.title}
+          <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.1em] sm:text-4xl">
+            {toTerminalTitle(currentLesson.title)}
           </CardTitle>
         </div>
       </CardHeader>

@@ -77,7 +77,7 @@ export default function RegisterPage() {
           NOVO_PERFIL
         </CardTitle>
         <CardDescription className="font-mono text-base uppercase tracking-[0.2em] text-muted-foreground">
-          Inicie_sua_jornada_na_Trilha_Neon
+          Inicie_sua_jornada_na_Code_Wave
         </CardDescription>
       </CardHeader>
 

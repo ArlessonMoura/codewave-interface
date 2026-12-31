@@ -25,6 +25,7 @@ import {
   normalizeEmbedUrl,
   sanitizeLessonHtml,
 } from "@/lib/sanitizeHtml";
+import { toTerminalTitle } from "@/lib/terminalText";
 import { buildTrackSvgPrompt } from "@/lib/trackIconPrompt";
 import {
   cohortEngagementService,
@@ -47,6 +48,7 @@ import {
 import {
   calculateAge,
   evaluateAccessState,
+  evaluateMultiEnrollmentAccess,
   isMinorFromBirthDate,
 } from "@/services/profileService";
 
@@ -705,5 +707,91 @@ describe("Grade Flexível de Turmas, Cálculo Automático de Horas e Google Cale
       { isDevPreview: true }
     );
     expect(afterDelete.find((j) => j.id === iaJourney.id)).toBeUndefined();
+  });
+
+  it("aplica bloqueio individual multi-trilha, formata títulos terminal, cria pacotes consolidados e envia mensagens diretas", async () => {
+    expect(toTerminalTitle("Trilha Neon")).toBe("TRILHA_NEON");
+    expect(toTerminalTitle("HTML & CSS")).toBe("HTML_E_CSS");
+    expect(toTerminalTitle("Node.js")).toBe("NODE.JS");
+
+    const multi = evaluateMultiEnrollmentAccess({
+      isAdmin: false,
+      enrollments: [
+        {
+          id: "enr-neon",
+          access_status: "blocked_overdue",
+          manual_access_override: false,
+          next_due_date: "2025-01-01",
+          cohort: {
+            id: "coh-neon",
+            journey_id: "jrn-neon",
+            name: "T01 Neon",
+            journey: { id: "jrn-neon", name: "Trilha Neon" },
+          },
+        },
+        {
+          id: "enr-roughnecks",
+          access_status: "active",
+          manual_access_override: false,
+          next_due_date: null,
+          cohort: {
+            id: "coh-c",
+            journey_id: "jrn-roughnecks",
+            name: "T01 Roughnecks",
+            journey: { id: "jrn-roughnecks", name: "Trilha Roughnecks" },
+          },
+        },
+      ],
+    });
+
+    expect(multi.allBlocked).toBe(false);
+    expect(multi.byJourneyId["jrn-neon"].accessState.isBlocked).toBe(true);
+    expect(multi.byJourneyId["jrn-roughnecks"].accessState.isBlocked).toBe(false);
+    expect(multi.activeEnrollments).toHaveLength(1);
+    expect(multi.blockedEnrollments).toHaveLength(1);
+
+    const allBlocked = evaluateMultiEnrollmentAccess({
+      isAdmin: false,
+      enrollments: [
+        {
+          id: "enr-1",
+          access_status: "blocked_manual",
+          cohort: { id: "c1", journey_id: "j1" },
+        },
+      ],
+    });
+    expect(allBlocked.allBlocked).toBe(true);
+
+    const sent = await cohortEngagementService.sendStudentMessage({
+      isDevPreview: true,
+      adminId: "adm-1",
+      userId: "stu-direct-test",
+      cohortId: "dev-cohort-1",
+      kind: "alert",
+      title: "Revisar exercício de ponteiros",
+      body: "Enviei comentários no seu PR.",
+    });
+    expect(sent.is_read).toBe(false);
+
+    const inbox = await cohortEngagementService.loadMyDirectMessages({
+      userId: "stu-direct-test",
+      isDevPreview: true,
+    });
+    expect(inbox.some((m) => m.id === sent.id)).toBe(true);
+
+    await cohortEngagementService.markDirectMessageRead({
+      messageId: sent.id,
+      isDevPreview: true,
+    });
+    const inboxAfterRead = await cohortEngagementService.loadMyDirectMessages({
+      userId: "stu-direct-test",
+      isDevPreview: true,
+    });
+    expect(inboxAfterRead.find((m) => m.id === sent.id)?.is_read).toBe(true);
+
+    await cohortEngagementService.deleteStudentMessage({
+      messageId: sent.id,
+      isDevPreview: true,
+    });
   });
 });

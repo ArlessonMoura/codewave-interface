@@ -229,10 +229,10 @@ export default function AdminStudioPage() {
       setSelected(null);
       setLessonTitle("");
       setLessonHtml("");
-      toast.success(`JORNADA_${created.name.toUpperCase()}_CRIADA`);
+      toast.success(`TRILHA_${created.name.toUpperCase()}_CRIADA`);
       return created;
     } catch {
-      toast.error("ERRO_AO_CRIAR_JORNADA");
+      toast.error("ERRO_AO_CRIAR_TRILHA");
       return null;
     }
   }
@@ -246,9 +246,9 @@ export default function AdminStudioPage() {
         { isDevPreview }
       );
       setJourneys(nextJourneys);
-      toast.success("JORNADA_ATUALIZADA");
+      toast.success("TRILHA_ATUALIZADA");
     } catch {
-      toast.error("ERRO_AO_ATUALIZAR_JORNADA");
+      toast.error("ERRO_AO_ATUALIZAR_TRILHA");
     }
   }
 
@@ -262,12 +262,12 @@ export default function AdminStudioPage() {
       setJourneys(nextJourneys);
       const nextActive = nextJourneys[0]?.id ?? null;
       handleSelectJourney(nextActive);
-      toast.success("JORNADA_ARQUIVADA");
+      toast.success("TRILHA_ARQUIVADA");
     } catch (err) {
       toast.error(
         err?.message === "ÚLTIMA_JORNADA_ATIVA"
-          ? "MANTENHA_AO_MENOS_UMA_JORNADA_ATIVA"
-          : "ERRO_AO_ARQUIVAR_JORNADA"
+          ? "MANTENHA_AO_MENOS_UMA_TRILHA_ATIVA"
+          : "ERRO_AO_ARQUIVAR_TRILHA"
       );
     }
   }
@@ -692,8 +692,8 @@ export default function AdminStudioPage() {
                 SELECIONE_OU_CRIE_UMA_AULA_NO_EXPLORADOR
               </p>
               <p className="max-w-md text-sm text-muted-foreground">
-                Use o seletor de Jornadas no topo do Explorador para alternar ou
-                criar novas jornadas, configurar patentes, blocos, trilhas,
+                Use o seletor de Trilhas no topo do Explorador para alternar ou
+                criar novas trilhas, configurar patentes, blocos, disciplinas,
                 módulos e publicar aulas.
               </p>
             </div>

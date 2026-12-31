@@ -2,6 +2,26 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 const DEV_MISSIONS_KEY = "codewave_dev_missions_v1";
 const DEV_QUESTIONS_KEY = "codewave_dev_meet_questions_v1";
+const DEV_DIRECT_MESSAGES_KEY = "codewave_dev_direct_messages_v1";
+
+function buildDefaultDevDirectMessages() {
+  return [
+    {
+      id: "dev-dm-1",
+      user_id: "dev-preview-student",
+      cohort_id: "dev-cohort-1",
+      kind: "notice",
+      title: "Feedback do professor sobre sua última entrega",
+      body: "Excelente organização nas rotas! Antes da próxima aula ao vivo, dê uma olhada no tratamento de erros assíncronos no Express.",
+      action_label: "Revisar Express",
+      action_url: "/trilha/express",
+      is_read: false,
+      read_at: null,
+      is_active: true,
+      created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+    },
+  ];
+}
 
 function buildDefaultDevMissions() {
   const nextThu = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
@@ -153,11 +173,21 @@ export function sortMeetQuestions(list = []) {
 export const cohortEngagementService = {
   // ---------------- MISSÕES DA SEMANA & MURAL DE AVISOS ----------------
 
-  async loadStudentMissions({ cohortId = null, isDevPreview = false } = {}) {
+  async loadStudentMissions({
+    cohortId = null,
+    cohortIds = null,
+    isDevPreview = false,
+  } = {}) {
+    const ids = Array.isArray(cohortIds)
+      ? [...new Set(cohortIds.filter(Boolean))]
+      : cohortId
+        ? [cohortId]
+        : [];
+
     if (isDevPreview || !isSupabaseConfigured || !supabase) {
       const list = readDevList(DEV_MISSIONS_KEY, buildDefaultDevMissions);
       return list.filter(
-        (m) => m.is_active && (!m.cohort_id || m.cohort_id === cohortId)
+        (m) => m.is_active && (!m.cohort_id || ids.includes(m.cohort_id))
       );
     }
 
@@ -168,10 +198,10 @@ export const cohortEngagementService = {
       )
       .eq("is_active", true)
       .order("created_at", { ascending: false })
-      .limit(12);
+      .limit(30);
 
-    if (cohortId) {
-      query = query.or(`cohort_id.is.null,cohort_id.eq.${cohortId}`);
+    if (ids.length > 0) {
+      query = query.or(`cohort_id.is.null,cohort_id.in.(${ids.join(",")})`);
     } else {
       query = query.is("cohort_id", null);
     }
@@ -179,6 +209,153 @@ export const cohortEngagementService = {
     const { data, error } = await query;
     if (error) throw error;
     return data ?? [];
+  },
+
+  // ---------------- MENSAGENS DIRETAS PARA UM ALUNO ESPECÍFICO ----------------
+
+  async loadMyDirectMessages({ userId = null, isDevPreview = false } = {}) {
+    if (!userId) return [];
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const list = readDevList(
+        DEV_DIRECT_MESSAGES_KEY,
+        buildDefaultDevDirectMessages
+      );
+      return list.filter((m) => m.is_active && m.user_id === userId);
+    }
+
+    const { data, error } = await supabase
+      .from("student_messages")
+      .select(
+        "id, user_id, cohort_id, kind, title, body, action_label, action_url, is_read, read_at, is_active, created_at"
+      )
+      .eq("user_id", userId)
+      .eq("is_active", true)
+      .order("is_read", { ascending: true })
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (error) throw error;
+    return data ?? [];
+  },
+
+  async markDirectMessageRead({ messageId, isDevPreview = false } = {}) {
+    if (!messageId) return;
+    const nowIso = new Date().toISOString();
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const list = readDevList(
+        DEV_DIRECT_MESSAGES_KEY,
+        buildDefaultDevDirectMessages
+      );
+      writeDevList(
+        DEV_DIRECT_MESSAGES_KEY,
+        list.map((m) =>
+          m.id === messageId ? { ...m, is_read: true, read_at: nowIso } : m
+        )
+      );
+      return;
+    }
+
+    const { error } = await supabase
+      .from("student_messages")
+      .update({ is_read: true, read_at: nowIso })
+      .eq("id", messageId);
+    if (error) throw error;
+  },
+
+  async loadAdminStudentMessages({ userId, isDevPreview = false } = {}) {
+    if (!userId) return [];
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const list = readDevList(
+        DEV_DIRECT_MESSAGES_KEY,
+        buildDefaultDevDirectMessages
+      );
+      return list.filter((m) => m.user_id === userId);
+    }
+
+    const { data, error } = await supabase
+      .from("student_messages")
+      .select(
+        "id, user_id, cohort_id, kind, title, body, action_label, action_url, is_read, read_at, is_active, created_at"
+      )
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) throw error;
+    return data ?? [];
+  },
+
+  async sendStudentMessage({
+    isDevPreview = false,
+    adminId = null,
+    userId,
+    cohortId = null,
+    kind = "notice",
+    title,
+    body = "",
+    actionLabel = "",
+    actionUrl = "",
+  }) {
+    const cleanTitle = String(title || "").trim();
+    if (!userId || !cleanTitle) throw new Error("DADOS_OBRIGATÓRIOS");
+
+    const row = {
+      user_id: userId,
+      cohort_id: cohortId || null,
+      kind: ["notice", "mission", "alert"].includes(kind) ? kind : "notice",
+      title: cleanTitle,
+      body: String(body || "").trim(),
+      action_label: String(actionLabel || "").trim() || null,
+      action_url: String(actionUrl || "").trim() || null,
+      is_read: false,
+      is_active: true,
+      created_by: adminId,
+    };
+
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const list = readDevList(
+        DEV_DIRECT_MESSAGES_KEY,
+        buildDefaultDevDirectMessages
+      );
+      const created = {
+        id: `dev-dm-${Date.now()}`,
+        ...row,
+        read_at: null,
+        created_at: new Date().toISOString(),
+      };
+      writeDevList(DEV_DIRECT_MESSAGES_KEY, [created, ...list]);
+      return created;
+    }
+
+    const { data, error } = await supabase
+      .from("student_messages")
+      .insert(row)
+      .select(
+        "id, user_id, cohort_id, kind, title, body, action_label, action_url, is_read, read_at, is_active, created_at"
+      )
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async deleteStudentMessage({ messageId, isDevPreview = false } = {}) {
+    if (!messageId) return;
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const list = readDevList(
+        DEV_DIRECT_MESSAGES_KEY,
+        buildDefaultDevDirectMessages
+      );
+      writeDevList(
+        DEV_DIRECT_MESSAGES_KEY,
+        list.filter((m) => m.id !== messageId)
+      );
+      return;
+    }
+
+    const { error } = await supabase
+      .from("student_messages")
+      .delete()
+      .eq("id", messageId);
+    if (error) throw error;
   },
 
   async loadAdminMissions({ isDevPreview = false } = {}) {

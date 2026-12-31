@@ -1,10 +1,6 @@
 import { useMemo } from "react";
 import { Link, useLocation } from "react-router";
-import {
-  HelpCircle,
-  LayoutDashboard,
-  Orbit,
-} from "lucide-react";
+import { HelpCircle, LayoutDashboard } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import {
   Sidebar,
@@ -20,13 +16,39 @@ import {
 } from "@/components/ui/sidebar";
 import { NavMain } from "@/components/dashboard/NavMain";
 import { NavUser } from "@/components/dashboard/NavUser";
-import { useActiveJourney } from "@/hooks/useActiveJourney";
+import { useAuth } from "@/context/AuthContext";
 import { useTrackBlocks } from "@/hooks/useTrackBlocks";
 
 export function AppSidebar(props) {
   const location = useLocation();
-  const { journeys, activeJourney, setActiveJourneyId } = useActiveJourney();
-  const blocks = useTrackBlocks(activeJourney?.id);
+  const { isAdminMaster, multiAccess } = useAuth();
+  const allBlocks = useTrackBlocks(null);
+
+  const visibleBlocks = useMemo(() => {
+    const allowedJourneyIds = isAdminMaster
+      ? null
+      : new Set(
+          (multiAccess?.activeEnrollments ?? [])
+            .map((e) => e.cohort?.journey_id)
+            .filter(Boolean)
+        );
+
+    const scoped =
+      allowedJourneyIds && allowedJourneyIds.size > 0
+        ? allBlocks.filter(
+            (b) => !b.journey_id || allowedJourneyIds.has(b.journey_id)
+          )
+        : allBlocks;
+
+    // Deduplica blocos de mesmo slug entre múltiplas trilhas matriculadas
+    const bySlug = new Map();
+    for (const block of scoped) {
+      if (!bySlug.has(block.slug)) {
+        bySlug.set(block.slug, block);
+      }
+    }
+    return [...bySlug.values()];
+  }, [allBlocks, isAdminMaster, multiAccess?.activeEnrollments]);
 
   const navMainItems = useMemo(() => {
     const overview = {
@@ -38,7 +60,7 @@ export function AppSidebar(props) {
       icon: LayoutDashboard,
     };
 
-    const dynamicBlocks = blocks.map((block, idx) => ({
+    const dynamicBlocks = visibleBlocks.map((block, idx) => ({
       id: block.id || block.slug,
       title: block.label || block.name,
       code: String(idx + 1).padStart(2, "0"),
@@ -49,7 +71,7 @@ export function AppSidebar(props) {
     }));
 
     return [overview, ...dynamicBlocks];
-  }, [blocks]);
+  }, [visibleBlocks]);
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -71,7 +93,7 @@ export function AppSidebar(props) {
                   </span>
                   <span className="flex items-center gap-1.5 truncate font-mono text-[11px] uppercase tracking-[0.18em] text-secondary/85">
                     <span className="ova-led size-1.5 text-[#c4ff00]" />
-                    {activeJourney?.name || "Trilha Neon"} // ネオン
+                    ESCOLA_DEV // コード
                   </span>
                 </div>
               </Link>
@@ -79,22 +101,6 @@ export function AppSidebar(props) {
           </SidebarMenuItem>
         </SidebarMenu>
         <div className="ova-laser-line mt-1 opacity-75" aria-hidden="true" />
-        {journeys.length > 1 && (
-          <div className="px-1.5 pt-2 group-data-[collapsible=icon]:hidden">
-            <select
-              aria-label="Alternar jornada"
-              value={activeJourney?.id || ""}
-              onChange={(e) => setActiveJourneyId(e.target.value)}
-              className="ova-input-hud h-8 w-full rounded-md px-2 font-mono text-xs text-foreground"
-            >
-              {journeys.map((j) => (
-                <option key={j.id} value={j.id}>
-                  {j.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
       </SidebarHeader>
 
       <SidebarContent>
@@ -107,26 +113,6 @@ export function AppSidebar(props) {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  tooltip="Mapa da Jornada Neon"
-                  isActive={location.pathname === "/mapa"}
-                  className="h-9 rounded-lg border border-transparent transition-all duration-200 hover:border-secondary/35 hover:bg-secondary/10 hover:text-secondary"
-                >
-                  <Link to="/mapa">
-                    <Orbit
-                      className={
-                        location.pathname === "/mapa"
-                          ? "size-4 text-secondary drop-shadow-[0_0_8px_rgba(0,245,255,0.9)]"
-                          : "size-4 text-muted-foreground"
-                      }
-                    />
-                    <span className="flex-1 truncate">Mapa da Jornada</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild

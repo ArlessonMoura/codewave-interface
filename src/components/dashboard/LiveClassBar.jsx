@@ -11,43 +11,83 @@ import {
 
 /**
  * Faixa compacta HUD no topo do dashboard do estudante com:
- * - Próxima aula ao vivo calculada automaticamente da grade da turma
+ * - Radar multi-turma: escolhe automaticamente a próxima aula mais próxima no relógio
+ *   entre todas as turmas ativas do estudante (ou a aula ao vivo agora)
  * - Botão direto para a sala do Google Meet
- * - Exportação universal .ics (Apple Calendar, Outlook, Samsung, Google) + atalho Google opcional
- * Não exige conta Gmail do estudante.
+ * - Exportação universal .ics (sem exigir Gmail) + atalho Google opcional
  */
 export function LiveClassBar() {
-  const { cohort } = useAuth();
+  const { cohort, cohorts } = useAuth();
 
-  const hasSchedule =
-    Array.isArray(cohort?.class_schedule) && cohort.class_schedule.length > 0;
-  const hasMeet = Boolean(cohort?.meeting_url?.trim());
+  const candidateCohorts = useMemo(() => {
+    const list =
+      Array.isArray(cohorts) && cohorts.length > 0
+        ? cohorts
+        : cohort
+          ? [cohort]
+          : [];
+    return list.filter(
+      (c) =>
+        (Array.isArray(c?.class_schedule) && c.class_schedule.length > 0) ||
+        Boolean(c?.meeting_url?.trim())
+    );
+  }, [cohort, cohorts]);
 
-  const nextClass = useMemo(
-    () => (hasSchedule ? getNextClassOccurrence(cohort.class_schedule) : null),
-    [cohort, hasSchedule]
-  );
+  const selectedEntry = useMemo(() => {
+    if (candidateCohorts.length === 0) return null;
+
+    const evaluated = candidateCohorts.map((c) => {
+      const hasSchedule =
+        Array.isArray(c.class_schedule) && c.class_schedule.length > 0;
+      const nextClass = hasSchedule
+        ? getNextClassOccurrence(c.class_schedule)
+        : null;
+      return { cohort: c, hasSchedule, nextClass };
+    });
+
+    evaluated.sort((a, b) => {
+      if (a.nextClass?.isLiveNow && !b.nextClass?.isLiveNow) return -1;
+      if (!a.nextClass?.isLiveNow && b.nextClass?.isLiveNow) return 1;
+      const aTime = a.nextClass?.startDate?.getTime?.() ?? Number.MAX_SAFE_INTEGER;
+      const bTime = b.nextClass?.startDate?.getTime?.() ?? Number.MAX_SAFE_INTEGER;
+      return aTime - bTime;
+    });
+
+    return evaluated[0];
+  }, [candidateCohorts]);
+
+  const activeCohort = selectedEntry?.cohort ?? null;
+  const hasSchedule = Boolean(selectedEntry?.hasSchedule);
+  const nextClass = selectedEntry?.nextClass ?? null;
+  const hasMeet = Boolean(activeCohort?.meeting_url?.trim());
 
   const scheduleSummary = useMemo(
-    () => (hasSchedule ? formatScheduleSummary(cohort.class_schedule) : ""),
-    [cohort, hasSchedule]
+    () =>
+      hasSchedule && activeCohort
+        ? formatScheduleSummary(activeCohort.class_schedule)
+        : "",
+    [activeCohort, hasSchedule]
   );
 
   const googleLinks = useMemo(
-    () => (hasSchedule ? buildGoogleCalendarLinks(cohort) : []),
-    [cohort, hasSchedule]
+    () =>
+      hasSchedule && activeCohort
+        ? buildGoogleCalendarLinks(activeCohort)
+        : [],
+    [activeCohort, hasSchedule]
   );
 
-  if (!cohort || (!hasSchedule && !hasMeet)) {
+  if (!activeCohort || (!hasSchedule && !hasMeet)) {
     return null;
   }
 
   function handleDownloadIcs() {
-    downloadCohortIcs(cohort);
+    downloadCohortIcs(activeCohort);
     toast.success("AGENDA_ICS_BAIXADA — ABRA_NO_SEU_CALENDÁRIO");
   }
 
   const isLive = Boolean(nextClass?.isLiveNow);
+  const journeyName = activeCohort.journey?.name || "";
 
   return (
     <div
@@ -84,13 +124,15 @@ export function LiveClassBar() {
           </span>
         ) : (
           <span className="font-mono text-xs text-foreground">
-            {cohort.name || cohort.code}
+            {activeCohort.name || activeCohort.code}
           </span>
         )}
 
-        {cohort.code && (
+        {(journeyName || activeCohort.code) && (
           <span className="hidden rounded border border-secondary/30 bg-secondary/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-secondary sm:inline-block">
-            {cohort.code}
+            {journeyName && candidateCohorts.length > 1
+              ? `${journeyName} • ${activeCohort.code}`
+              : activeCohort.code || journeyName}
           </span>
         )}
 
@@ -107,7 +149,7 @@ export function LiveClassBar() {
       <div className="flex flex-wrap items-center gap-1.5">
         {hasMeet && (
           <a
-            href={cohort.meeting_url}
+            href={activeCohort.meeting_url}
             target="_blank"
             rel="noopener noreferrer"
             className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors ${

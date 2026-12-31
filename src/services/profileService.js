@@ -181,10 +181,139 @@ export function evaluateAccessState({ enrollment, isAdmin = false }) {
   };
 }
 
+/**
+ * Avalia individualmente o acesso de múltiplas matrículas/trilhas de um mesmo estudante.
+ * Regra crítica multi-trilha:
+ * - Cada matrícula (trilha/turma) tem bloqueio independente.
+ * - O bloqueio global da plataforma só ocorre quando o aluno possui >= 1 matrícula
+ *   e TODAS estão bloqueadas (nunca para admin_master).
+ */
+export function evaluateMultiEnrollmentAccess({
+  enrollments = [],
+  isAdmin = false,
+} = {}) {
+  if (isAdmin) {
+    const adminState = evaluateAccessState({ enrollment: null, isAdmin: true });
+    return {
+      byEnrollmentId: {},
+      byJourneyId: {},
+      activeEnrollments: [],
+      blockedEnrollments: [],
+      softLockAlerts: [],
+      allBlocked: false,
+      primaryState: adminState,
+    };
+  }
+
+  const list = Array.isArray(enrollments) ? enrollments.filter(Boolean) : [];
+  if (list.length === 0) {
+    const neutralState = evaluateAccessState({
+      enrollment: null,
+      isAdmin: false,
+    });
+    return {
+      byEnrollmentId: {},
+      byJourneyId: {},
+      activeEnrollments: [],
+      blockedEnrollments: [],
+      softLockAlerts: [],
+      allBlocked: false,
+      primaryState: neutralState,
+    };
+  }
+
+  const byEnrollmentId = {};
+  const byJourneyId = {};
+  const activeEnrollments = [];
+  const blockedEnrollments = [];
+  const softLockAlerts = [];
+
+  for (const enr of list) {
+    const state = evaluateAccessState({ enrollment: enr, isAdmin: false });
+    byEnrollmentId[enr.id] = state;
+
+    if (state.isBlocked) {
+      blockedEnrollments.push(enr);
+    } else {
+      activeEnrollments.push(enr);
+    }
+
+    if (
+      state.softLockLevel === "notice" ||
+      state.softLockLevel === "warning"
+    ) {
+      softLockAlerts.push({
+        enrollment: enr,
+        journeyId: enr.cohort?.journey_id ?? null,
+        journeyName:
+          enr.cohort?.journey?.name || enr.cohort?.name || "Trilha Code Wave",
+        bundleName: enr.bundle?.name || null,
+        accessState: state,
+      });
+    }
+
+    const journeyId = enr.cohort?.journey_id ?? null;
+    if (journeyId) {
+      const existing = byJourneyId[journeyId];
+      // Se houver mais de 1 matrícula na mesma trilha, prioriza a matrícula ativa (não bloqueada)
+      if (!existing || (existing.accessState.isBlocked && !state.isBlocked)) {
+        byJourneyId[journeyId] = {
+          enrollment: enr,
+          cohort: enr.cohort ?? null,
+          accessState: state,
+        };
+      }
+    }
+  }
+
+  const allBlocked =
+    list.length > 0 && activeEnrollments.length === 0 && blockedEnrollments.length > 0;
+
+  const primaryEnrollment = activeEnrollments[0] ?? blockedEnrollments[0];
+  const primaryBase = byEnrollmentId[primaryEnrollment.id];
+
+  const worstSoftLock =
+    softLockAlerts.find((a) => a.accessState.softLockLevel === "warning") ??
+    softLockAlerts[0] ??
+    null;
+
+  const primaryState = {
+    ...primaryBase,
+    isBlocked: allBlocked,
+    canAccessExtra: activeEnrollments.some(
+      (e) => byEnrollmentId[e.id]?.canAccessExtra
+    ),
+    canRequestExtra: activeEnrollments.some(
+      (e) => byEnrollmentId[e.id]?.canRequestExtra
+    ),
+    softLockLevel: allBlocked
+      ? "blocked"
+      : worstSoftLock
+        ? worstSoftLock.accessState.softLockLevel
+        : "none",
+    daysOverdue: worstSoftLock
+      ? worstSoftLock.accessState.daysOverdue
+      : primaryBase.daysOverdue,
+    daysRemainingBeforeBlock: worstSoftLock
+      ? worstSoftLock.accessState.daysRemainingBeforeBlock
+      : primaryBase.daysRemainingBeforeBlock,
+  };
+
+  return {
+    byEnrollmentId,
+    byJourneyId,
+    activeEnrollments,
+    blockedEnrollments,
+    softLockAlerts,
+    allBlocked,
+    primaryState,
+  };
+}
+
 export const profileService = {
   async fetchUserContext(userId) {
     if (!isSupabaseConfigured || !supabase || !userId) {
-      return { profile: null, enrollment: null };
+      return { profile: null, enrollment: null, enrollments: [], bundles: [] };
     }
 
     const { data: profile, error: profileError } = await supabase
@@ -197,23 +326,38 @@ export const profileService = {
       .maybeSingle();
 
     if (profileError) {
-      return { profile: null, enrollment: null };
+      return { profile: null, enrollment: null, enrollments: [], bundles: [] };
     }
 
-    const { data: enrollment } = await supabase
-      .from("enrollments")
-      .select(
-        "id, cohort_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, completed_at, platform_access_until, has_extra_module, extra_access_until, applied_discount_cents, cohort:cohorts(id, journey_id, code, name, starts_at, ends_at, min_duration_months, weekly_hours, class_schedule, timezone, meeting_url, status)"
-      )
-      .eq("user_id", userId)
-      .is("deleted_at", null)
-      .order("enrolled_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const [enrollmentsRes, bundlesRes] = await Promise.all([
+      supabase
+        .from("enrollments")
+        .select(
+          "id, cohort_id, bundle_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, completed_at, platform_access_until, has_extra_module, extra_access_until, applied_discount_cents, discount_notes, enrolled_at, cohort:cohorts(id, journey_id, code, name, starts_at, ends_at, min_duration_months, weekly_hours, base_monthly_fee_cents, class_schedule, timezone, meeting_url, status, journey:journeys(id, slug, name, subtitle, badge_label, icon_name, level_label, monthly_price_cents, ranks)), bundle:billing_bundles(id, name, base_total_cents, discount_cents, final_amount_cents, due_day, status, notes)"
+        )
+        .eq("user_id", userId)
+        .is("deleted_at", null)
+        .order("enrolled_at", { ascending: false }),
+      supabase
+        .from("billing_bundles")
+        .select(
+          "id, name, base_total_cents, discount_cents, final_amount_cents, due_day, status, notes, created_at"
+        )
+        .eq("user_id", userId)
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false }),
+    ]);
+
+    const enrollments = Array.isArray(enrollmentsRes.data)
+      ? enrollmentsRes.data
+      : [];
+    const bundles = Array.isArray(bundlesRes.data) ? bundlesRes.data : [];
 
     return {
       profile: profile ?? null,
-      enrollment: enrollment ?? null,
+      enrollment: enrollments[0] ?? null,
+      enrollments,
+      bundles,
     };
   },
 

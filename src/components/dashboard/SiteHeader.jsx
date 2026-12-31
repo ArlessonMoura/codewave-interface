@@ -27,6 +27,7 @@ export function SiteHeader() {
   const navigate = useNavigate();
   const trackMatch = useMatch("/trilha/:slug");
   const lessonMatch = useMatch("/trilha/:slug/aula/:lessonSlug");
+  const journeyMatch = useMatch("/trilhas/:journeySlug");
   const [searchParams] = useSearchParams();
   const { user, isDevPreview, isAdminMaster, role, setViewAsStudent } = useAuth();
   const blocks = useTrackBlocks();
@@ -70,8 +71,10 @@ export function SiteHeader() {
   let currentPageLabel = "Visão Geral";
   if (location.pathname === "/perfil") {
     currentPageLabel = "Editar Perfil";
-  } else if (location.pathname === "/mapa") {
-    currentPageLabel = "Mapa da Jornada";
+  } else if (location.pathname === "/trilhas") {
+    currentPageLabel = "Explorar Trilhas";
+  } else if (journeyMatch?.params?.journeySlug) {
+    currentPageLabel = journeyMatch.params.journeySlug.replace(/-/g, " ");
   } else if (location.pathname === "/duvidas") {
     currentPageLabel = "Dúvidas do Meet";
   } else if (lessonMatch && activeTrack) {

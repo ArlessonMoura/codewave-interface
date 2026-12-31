@@ -123,7 +123,7 @@ export default function AdminDashboardPage() {
           <div className="font-mono text-xs uppercase tracking-[0.24em] text-amber-300">
             BI.01 // ダッシュボード // PAINEL_EXECUTIVO
           </div>
-          <h1 className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em]">
+          <h1 className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em]">
             VISÃO_EXECUTIVA
           </h1>
         </div>

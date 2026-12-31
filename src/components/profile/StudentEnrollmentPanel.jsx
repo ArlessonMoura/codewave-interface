@@ -4,7 +4,9 @@ import {
   CalendarClock,
   Gift,
   GraduationCap,
+  Layers,
   MessageCircle,
+  Package,
   ShieldCheck,
   Sparkles,
   Users,
@@ -41,7 +43,15 @@ function formatCentsBrl(cents = 0) {
 }
 
 export function StudentEnrollmentPanel() {
-  const { profile, enrollment, cohort, accessState, isDevPreview } = useAuth();
+  const {
+    profile,
+    enrollment,
+    enrollments,
+    bundles,
+    accessState,
+    multiAccess,
+    isDevPreview,
+  } = useAuth();
   const [referrals, setReferrals] = useState({
     total_referred: 0,
     active_referred: 0,
@@ -63,36 +73,46 @@ export function StudentEnrollmentPanel() {
 
   if (!profile) return null;
 
+  const list =
+    Array.isArray(enrollments) && enrollments.length > 0
+      ? enrollments
+      : enrollment
+        ? [enrollment]
+        : [];
+  const activeBundles = Array.isArray(bundles)
+    ? bundles.filter((b) => b.status === "active")
+    : [];
+
   const activeReferred = referrals.active_referred;
   const remainderToNextBatch = activeReferred % COURSE_META.referralBatchSize;
   const neededForNext =
     remainderToNextBatch === 0
       ? COURSE_META.referralBatchSize
       : COURSE_META.referralBatchSize - remainderToNextBatch;
-  const appliedDiscountCents = Number(enrollment?.applied_discount_cents ?? 0);
 
   const studentName = profile.full_name?.trim() || "um estudante";
   const referralShareText = encodeURIComponent(
-    `Olá! Sou ${studentName}, estudante da Trilha Neon (CodeWave), e quero indicar um amigo para o Bootcamp Full Stack (${COURSE_META.sourceUrl}). Segue o nome e contato do indicado: `
+    `Olá! Sou ${studentName}, estudante da Code Wave, e quero indicar um amigo para as trilhas de formação (${COURSE_META.sourceUrl}). Segue o nome e contato do indicado: `
   );
   const whatsappReferralUrl = `https://wa.me/${COURSE_META.whatsappNumber}?text=${referralShareText}`;
 
   return (
     <div className="space-y-5">
-      {/* Card 1: Dados do Estudante + Matrícula & Acesso */}
+      {/* Card 1: Resumo de Todas as Matrículas / Trilhas do Estudante */}
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
         <div className="ova-hazard-strip" aria-hidden="true" />
         <CardHeader className="flex flex-col gap-2 px-6 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="font-mono text-xs uppercase tracking-[0.22em] text-secondary/85">
-              CAD.01 // ステータス // MATRÍCULA & ACESSO
+              CAD.01 // ステータス // MATRÍCULAS_E_ACESSO
             </div>
             <CardTitle className="font-mono text-2xl tracking-wider text-foreground">
               {profile.full_name || "Estudante"}
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
               {profile.phone || "Telefone não informado"}{" "}
-              {profile.has_whatsapp ? "• WhatsApp ativo" : ""}
+              {profile.has_whatsapp ? "• WhatsApp ativo" : ""} • {list.length}{" "}
+              {list.length === 1 ? "trilha matriculada" : "trilhas matriculadas"}
             </CardDescription>
           </div>
           <Button
@@ -105,95 +125,176 @@ export function StudentEnrollmentPanel() {
           </Button>
         </CardHeader>
 
-        <CardContent className="grid grid-cols-1 gap-4 border-t border-secondary/20 px-6 py-5 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          <div className="space-y-1 rounded-xl border border-secondary/20 bg-black/35 p-3">
-            <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              <GraduationCap className="size-3.5 text-secondary" />
-              Turma Atual
-            </span>
-            <p className="font-mono text-sm font-bold text-foreground">
-              {cohort ? `${cohort.code} — ${cohort.name}` : "A definir"}
-            </p>
-            {cohort?.class_schedule?.length > 0 && (
-              <p className="text-xs text-secondary/90">
-                {formatScheduleSummary(cohort.class_schedule)}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-1 rounded-xl border border-secondary/20 bg-black/35 p-3">
-            <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              <ShieldCheck className="size-3.5 text-[#c4ff00]" />
-              Situação do Acesso
-            </span>
-            <p className="font-mono text-sm font-bold text-[#c4ff00]">
-              {getAccessStatusLabel(accessState?.status)}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Próximo vencimento:{" "}
-              <strong className="text-foreground">
-                {formatDateBr(enrollment?.next_due_date)}
-              </strong>
-            </p>
-          </div>
-
-          <div className="space-y-1 rounded-xl border border-secondary/20 bg-black/35 p-3">
-            <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              <Gift className="size-3.5 text-primary" />
-              Desconto Aplicado
-            </span>
-            <p className="font-mono text-sm font-bold text-primary">
-              {appliedDiscountCents > 0
-                ? `- ${formatCentsBrl(appliedDiscountCents)} / mês`
-                : "Sem desconto ativo"}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Avaliado e aplicado manualmente pela coordenação.
-            </p>
-          </div>
-
-          <div className="space-y-1 rounded-xl border border-secondary/20 bg-black/35 p-3">
-            <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              <CalendarClock className="size-3.5 text-secondary" />
-              Acesso Pós-Conclusão (+1 ano)
-            </span>
-            <p className="font-mono text-sm font-bold text-foreground">
-              {enrollment?.completed_main_bootcamp &&
-              enrollment?.platform_access_until
-                ? `Até ${formatDateBr(enrollment.platform_access_until)}`
-                : "+1 ano após concluir o curso"}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Tolerância máxima de atraso: 10 dias.
-            </p>
-          </div>
-
-          <div className="space-y-1 rounded-xl border border-secondary/20 bg-black/35 p-3 sm:col-span-2">
-            <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              <Sparkles className="size-3.5 text-amber-300" />
-              Módulo Especial (Extra)
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge
-                variant="outline"
-                className={
-                  accessState?.canAccessExtra
-                    ? "border-[#c4ff00]/60 bg-[#c4ff00]/14 font-mono text-xs text-[#c4ff00]"
-                    : "border-amber-400/50 bg-amber-500/12 font-mono text-xs text-amber-300"
-                }
-              >
-                {accessState?.canAccessExtra
-                  ? "HABILITADO"
-                  : accessState?.canRequestExtra
-                    ? "ELEGÍVEL PARA AQUISIÇÃO"
-                    : "VITRINE (LIBERA APÓS 100% DO PRINCIPAL)"}
-              </Badge>
+        <CardContent className="space-y-4 border-t border-secondary/20 px-6 py-5 text-sm">
+          {/* Pacotes / Combos Financeiros ativos, se houver */}
+          {activeBundles.length > 0 && (
+            <div className="space-y-2">
+              {activeBundles.map((bundle) => (
+                <div
+                  key={bundle.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/45 bg-primary/10 px-4 py-3"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <Package className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <div>
+                      <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-primary">
+                        PACOTE_CONSOLIDADO: {bundle.name}
+                      </p>
+                      <p className="text-xs text-foreground/85">
+                        Valor final:{" "}
+                        <strong>{formatCentsBrl(bundle.final_amount_cents)}</strong>
+                        {bundle.discount_cents > 0 && (
+                          <>
+                            {" "}
+                            (desconto de{" "}
+                            {formatCentsBrl(bundle.discount_cents)})
+                          </>
+                        )}{" "}
+                        • Vencimento dia {bundle.due_day}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className="border-primary/50 font-mono text-[11px] text-primary"
+                  >
+                    BLOQUEIO_INDIVIDUAL_POR_TRILHA
+                  </Badge>
+                </div>
+              ))}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Electron.js, React Native e AWS — aquisição opcional após concluir
-              o bootcamp principal.
-            </p>
-          </div>
+          )}
+
+          {list.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-secondary/35 bg-black/30 p-5 text-center">
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
+                Nenhuma matrícula ativa vinculada ainda.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {list.map((enr) => {
+                const enrCohort = enr.cohort ?? null;
+                const enrState =
+                  multiAccess?.byEnrollmentId?.[enr.id] ?? accessState;
+                const appliedDiscountCents = Number(
+                  enr.applied_discount_cents ?? 0
+                );
+                const journeyTitle =
+                  enrCohort?.journey?.name ||
+                  enrCohort?.name ||
+                  "Trilha Code Wave";
+
+                return (
+                  <div
+                    key={enr.id}
+                    className={`space-y-3 rounded-xl border p-4 ${
+                      enrState?.isBlocked
+                        ? "border-destructive/50 bg-destructive/8"
+                        : "border-secondary/25 bg-black/35"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-secondary/15 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <Layers className="size-4 text-secondary" />
+                        <span className="font-mono text-base font-bold text-foreground">
+                          {journeyTitle}
+                        </span>
+                        {enr.bundle?.name && (
+                          <Badge
+                            variant="outline"
+                            className="border-primary/45 bg-primary/12 font-mono text-[10px] text-primary"
+                          >
+                            {enr.bundle.name}
+                          </Badge>
+                        )}
+                      </div>
+                      <Badge
+                        variant="outline"
+                        className={
+                          enrState?.isBlocked
+                            ? "border-destructive/60 bg-destructive/15 font-mono text-[11px] text-red-200"
+                            : "border-[#c4ff00]/60 bg-[#c4ff00]/12 font-mono text-[11px] text-[#c4ff00]"
+                        }
+                      >
+                        {getAccessStatusLabel(enrState?.status)}
+                      </Badge>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      <div className="space-y-1 rounded-lg border border-secondary/15 bg-black/35 p-3">
+                        <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                          <GraduationCap className="size-3.5 text-secondary" />
+                          Turma & Grade
+                        </span>
+                        <p className="font-mono text-xs font-bold text-foreground">
+                          {enrCohort
+                            ? `${enrCohort.code} — ${enrCohort.name}`
+                            : "A definir"}
+                        </p>
+                        {enrCohort?.class_schedule?.length > 0 && (
+                          <p className="text-xs text-secondary/90">
+                            {formatScheduleSummary(enrCohort.class_schedule)}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-1 rounded-lg border border-secondary/15 bg-black/35 p-3">
+                        <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                          <ShieldCheck className="size-3.5 text-[#c4ff00]" />
+                          Vencimento
+                        </span>
+                        <p className="font-mono text-xs font-bold text-foreground">
+                          {formatDateBr(enr.next_due_date)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Tolerância: 10 dias por trilha.
+                        </p>
+                      </div>
+
+                      <div className="space-y-1 rounded-lg border border-secondary/15 bg-black/35 p-3">
+                        <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                          <Gift className="size-3.5 text-primary" />
+                          Desconto Individual
+                        </span>
+                        <p className="font-mono text-xs font-bold text-primary">
+                          {appliedDiscountCents > 0
+                            ? `- ${formatCentsBrl(appliedDiscountCents)} / mês`
+                            : enr.bundle
+                              ? "No pacote consolidado"
+                              : "Sem desconto ativo"}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Aplicação manual pelo Adm.
+                        </p>
+                      </div>
+
+                      <div className="space-y-1 rounded-lg border border-secondary/15 bg-black/35 p-3">
+                        <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                          <CalendarClock className="size-3.5 text-secondary" />
+                          Pós-Conclusão (+1 ano)
+                        </span>
+                        <p className="font-mono text-xs font-bold text-foreground">
+                          {enr.completed_main_bootcamp &&
+                          enr.platform_access_until
+                            ? `Até ${formatDateBr(enr.platform_access_until)}`
+                            : "+1 ano após concluir"}
+                        </p>
+                        <div className="flex items-center gap-1 pt-0.5 text-[11px] text-amber-300">
+                          <Sparkles className="size-3" />
+                          {enrState?.canAccessExtra
+                            ? "Extra habilitado"
+                            : enrState?.canRequestExtra
+                              ? "Extra liberável"
+                              : "Extra: após 100%"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -211,7 +312,7 @@ export function StudentEnrollmentPanel() {
             <CardDescription className="text-xs text-foreground/80">
               A cada <strong>2 amigos com matrícula ativa</strong> indicados por
               você, você fica elegível a análise manual de desconto pela
-              coordenação.
+              coordenação da Code Wave.
             </CardDescription>
           </div>
 
@@ -263,7 +364,7 @@ export function StudentEnrollmentPanel() {
             <p className="mt-1 text-xs leading-relaxed text-foreground/85">
               Quando seu amigo fizer o cadastro pelo convite, basta informar seu
               nome. Se algum indicado sair do curso, a elegibilidade é
-              reavaliada pela coordenação.
+              reavaliada manualmente pela coordenação.
             </p>
           </div>
         </CardContent>

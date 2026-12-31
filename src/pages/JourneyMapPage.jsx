@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useParams } from "react-router";
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Cpu,
   Layers,
   Lock,
+  MessageCircle,
   Sparkles,
   Zap,
 } from "lucide-react";
 import { BlockIcon } from "@/components/BlockIcon";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,8 +24,12 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useActiveJourney } from "@/hooks/useActiveJourney";
 import { useTrackBlocks } from "@/hooks/useTrackBlocks";
-import { getTechnologyChecklistIds } from "@/lib/catalogConstants";
+import {
+  COURSE_META,
+  getTechnologyChecklistIds,
+} from "@/lib/catalogConstants";
 import { resolveJourneyRank } from "@/lib/journeyDefaults";
+import { toTerminalTitle } from "@/lib/terminalText";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
@@ -30,9 +37,40 @@ import {
 } from "@/services/progressService";
 
 export default function JourneyMapPage() {
-  const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
-  const { activeJourney } = useActiveJourney();
-  const blocks = useTrackBlocks(activeJourney?.id);
+  const { journeySlug } = useParams();
+  const {
+    user,
+    profile,
+    isAdminMaster,
+    isDevPreview,
+    accessState,
+    getJourneyAccess,
+  } = useAuth();
+  const { journeys, activeJourney, setActiveJourneyId } = useActiveJourney();
+
+  const targetJourney = useMemo(() => {
+    if (journeySlug) {
+      return (
+        journeys.find((j) => j.slug === journeySlug) ||
+        activeJourney
+      );
+    }
+    return activeJourney;
+  }, [journeySlug, journeys, activeJourney]);
+
+  useEffect(() => {
+    if (targetJourney?.id && journeySlug) {
+      setActiveJourneyId(targetJourney.id);
+    }
+  }, [targetJourney?.id, journeySlug, setActiveJourneyId]);
+
+  const journeyAccess = getJourneyAccess
+    ? getJourneyAccess(targetJourney?.id)
+    : { isEnrolled: true, isAllowed: true, isBlocked: false, accessState };
+  const effectiveAccess = journeyAccess.accessState ?? accessState;
+  const isJourneyRestricted = !isAdminMaster && !journeyAccess.isAllowed;
+
+  const blocks = useTrackBlocks(targetJourney?.id);
   const [tracks, setTracks] = useState([]);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
   const [loading, setLoading] = useState(true);
@@ -41,7 +79,7 @@ export default function JourneyMapPage() {
     let active = true;
     contentService
       .fetchTracks({
-        journeyId: activeJourney?.id ?? null,
+        journeyId: targetJourney?.id ?? null,
         includeDrafts: isAdminMaster,
         isDevPreview,
       })
@@ -57,7 +95,7 @@ export default function JourneyMapPage() {
     return () => {
       active = false;
     };
-  }, [activeJourney?.id, isAdminMaster, isDevPreview]);
+  }, [targetJourney?.id, isAdminMaster, isDevPreview]);
 
   useEffect(() => {
     let active = true;
@@ -90,7 +128,10 @@ export default function JourneyMapPage() {
           const total = ids.length;
           const done = ids.filter((id) => completedSet.has(id)).length;
           const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-          const isLocked = Boolean(trk.extra && !accessState?.canAccessExtra);
+          const isLocked = Boolean(
+            isJourneyRestricted ||
+              (trk.extra && !effectiveAccess?.canAccessExtra)
+          );
           const isComplete = total > 0 && done >= total;
           const inProgress = !isComplete && done > 0;
 
@@ -132,6 +173,7 @@ export default function JourneyMapPage() {
 
     const mainPct = mainTotal > 0 ? Math.round((mainDone / mainTotal) * 100) : 0;
     const remainingMain = Math.max(0, mainTotal - mainDone);
+    const hasExtraBlock = blocks.some((b) => Boolean(b.is_extra));
 
     return {
       sectors,
@@ -139,13 +181,20 @@ export default function JourneyMapPage() {
       mainDone,
       mainPct,
       remainingMain,
+      hasExtraBlock,
       tracksCompleted,
       totalMainTracks: tracks.filter((t) => !t.extra).length,
       nextRecommendedTrack,
     };
-  }, [blocks, tracks, completedSet, accessState?.canAccessExtra]);
+  }, [blocks, tracks, completedSet, effectiveAccess?.canAccessExtra, isJourneyRestricted]);
 
-  const rank = resolveJourneyRank(activeJourney?.ranks, journeyStats.mainPct);
+  const rank = resolveJourneyRank(targetJourney?.ranks, journeyStats.mainPct);
+  const studentName = profile?.full_name?.trim() || "um estudante";
+  const whatsappUrl = `https://wa.me/${COURSE_META.whatsappNumber}?text=${encodeURIComponent(
+    journeyAccess.isBlocked
+      ? `Olá! Sou ${studentName} da Code Wave e gostaria de regularizar minha matrícula na trilha "${targetJourney?.name || "Trilha"}".`
+      : `Olá! Sou ${studentName} da Code Wave e quero me matricular na trilha "${targetJourney?.name || "Trilha"}".`
+  )}`;
 
   return (
     <div className="space-y-6">
@@ -153,22 +202,43 @@ export default function JourneyMapPage() {
       <Card className="ova-glass-panel ova-hud-frame overflow-hidden rounded-2xl p-0">
         <div className="ova-hazard-strip" aria-hidden="true" />
         <CardHeader className="space-y-4 px-6 pt-5 pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="border-secondary/40 bg-secondary/8 font-mono text-xs uppercase tracking-[0.18em] text-secondary hover:bg-secondary/18"
+            >
+              <Link to="/trilhas">
+                <ArrowLeft className="size-3.5" />
+                TODAS_AS_TRILHAS
+              </Link>
+            </Button>
+
+            {journeyAccess.cohort && (
+              <Badge
+                variant="outline"
+                className="border-secondary/45 bg-secondary/10 font-mono text-xs text-secondary"
+              >
+                TURMA: {journeyAccess.cohort.code}
+              </Badge>
+            )}
+          </div>
+
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
                 <span className="ova-led size-1.5 text-secondary" />
                 <span>
-                  SYS.MAP // ネオン・ルート
-                  {activeJourney?.subtitle ? ` // ${activeJourney.subtitle}` : ""}
+                  SYS.TRILHA // ネオン・ルート
+                  {targetJourney?.subtitle ? ` // ${targetJourney.subtitle}` : ""}
                 </span>
               </div>
-              <CardTitle className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-                {activeJourney?.name
-                  ? activeJourney.name.toUpperCase()
-                  : "MAPA_DA_JORNADA_NEON"}
+              <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
+                {toTerminalTitle(targetJourney?.name || "TRILHA_CODEWAVE")}
               </CardTitle>
               <CardDescription className="text-sm text-foreground/80">
-                {rank.hint || activeJourney?.description}
+                {rank.hint || targetJourney?.description}
               </CardDescription>
             </div>
 
@@ -187,17 +257,43 @@ export default function JourneyMapPage() {
             </div>
           </div>
 
+          {isJourneyRestricted && (
+            <div
+              role="note"
+              className="flex flex-col gap-3 rounded-xl border border-destructive/50 bg-destructive/12 px-4 py-3.5 text-sm text-red-100 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-2.5">
+                <Lock className="mt-0.5 size-4 shrink-0 text-destructive" />
+                <p>
+                  {journeyAccess.isBlocked
+                    ? journeyAccess.accessState?.blockReason ||
+                      "Esta trilha está com acesso suspenso individualmente. Regularize para retomar suas aulas."
+                    : "Você ainda não está matriculado nesta trilha. Explore a ementa abaixo e solicite sua matrícula."}
+                </p>
+              </div>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ova-btn-cyber inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em]"
+              >
+                <MessageCircle className="size-3.5" />
+                {journeyAccess.isBlocked ? "REGULARIZAR" : "SOLICITAR_MATRÍCULA"}
+              </a>
+            </div>
+          )}
+
           {/* Barra energética de progresso geral */}
           <div className="space-y-2 rounded-xl border border-secondary/30 bg-black/45 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
               <span className="uppercase tracking-[0.18em] text-secondary">
-                SINCRONIZAÇÃO_BOOTCAMP_PRINCIPAL
+                SINCRONIZAÇÃO
               </span>
               <span className="text-sm font-bold text-[#c4ff00]">
                 {journeyStats.mainPct}% ({journeyStats.mainDone}/
                 {journeyStats.mainTotal} tópicos •{" "}
                 {journeyStats.tracksCompleted}/{journeyStats.totalMainTracks}{" "}
-                trilhas)
+                disciplinas)
               </span>
             </div>
 
@@ -209,14 +305,23 @@ export default function JourneyMapPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="size-3.5 text-amber-300" />
-                {journeyStats.remainingMain === 0
-                  ? "Bootcamp principal 100% concluído — elegível para o Módulo Especial!"
-                  : `Faltam ${journeyStats.remainingMain} tópicos no curso principal para liberar o Módulo Especial.`}
-              </span>
+              {journeyStats.hasExtraBlock ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="size-3.5 text-amber-300" />
+                  {journeyStats.remainingMain === 0
+                    ? "Núcleo da trilha 100% concluído — elegível para o Módulo Especial!"
+                    : `Faltam ${journeyStats.remainingMain} tópicos no núcleo desta trilha para liberar o Módulo Especial.`}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="size-3.5 text-secondary" />
+                  {journeyStats.remainingMain === 0
+                    ? "Trilha 100% sincronizada!"
+                    : `Faltam ${journeyStats.remainingMain} tópicos para concluir esta trilha.`}
+                </span>
+              )}
 
-              {journeyStats.nextRecommendedTrack && (
+              {!isJourneyRestricted && journeyStats.nextRecommendedTrack && (
                 <Link
                   to={`/trilha/${journeyStats.nextRecommendedTrack.slug}`}
                   className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-[0.14em] text-secondary hover:underline"
@@ -319,7 +424,7 @@ export default function JourneyMapPage() {
                   <CardContent className="p-5">
                     {sector.tracks.length === 0 ? (
                       <p className="text-xs italic text-muted-foreground">
-                        Nenhuma trilha cadastrada neste setor ainda.
+                        Nenhuma disciplina cadastrada neste setor ainda.
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

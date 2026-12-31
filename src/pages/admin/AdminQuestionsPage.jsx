@@ -151,7 +151,7 @@ export default function AdminQuestionsPage() {
             <div className="font-mono text-xs uppercase tracking-[0.22em] text-amber-300">
               ADM.06 // ライブ質問 // PAUTA_AULA_AO_VIVO
             </div>
-            <CardTitle className="ova-chromatic-title font-mono text-3xl tracking-[0.12em]">
+            <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl tracking-[0.12em]">
               FILA_DE_DÚVIDAS_DO_MEET
             </CardTitle>
             <CardDescription className="text-sm text-foreground/80">

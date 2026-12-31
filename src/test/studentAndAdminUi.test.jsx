@@ -202,9 +202,9 @@ describe("UI Studio Code Wave: Explorer CRUD, Upload e Prompt IA (RF-024)", () =
       />
     );
 
-    await user.click(screen.getByRole("button", { name: /^Trilha$/i }));
+    await user.click(screen.getByRole("button", { name: /^Disciplina$/i }));
     await user.type(
-      screen.getByPlaceholderText(/Nome da tecnologia/i),
+      screen.getByPlaceholderText(/Nome da disciplina/i),
       "Docker"
     );
 
@@ -262,7 +262,7 @@ describe("UI Studio Code Wave: Explorer CRUD, Upload e Prompt IA (RF-024)", () =
     });
   });
 
-  it("StudioExplorer permite criar nova Jornada com nome e subtítulo", async () => {
+  it("StudioExplorer permite criar nova Trilha com nome e subtítulo", async () => {
     const user = userEvent.setup();
     const onCreateJourney = vi.fn().mockResolvedValue({ id: "jrn-ia" });
 
@@ -279,17 +279,17 @@ describe("UI Studio Code Wave: Explorer CRUD, Upload e Prompt IA (RF-024)", () =
       />
     );
 
-    await user.click(screen.getByRole("button", { name: /^Jornada$/i }));
+    await user.click(screen.getByRole("button", { name: /^Trilha$/i }));
     await user.type(
-      screen.getByPlaceholderText(/Nome da jornada/i),
-      "Jornada IA"
+      screen.getByPlaceholderText(/Nome da trilha/i),
+      "Trilha Roughnecks"
     );
     await user.click(screen.getByRole("button", { name: /^Criar$/i }));
 
     await waitFor(() => {
       expect(onCreateJourney).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: "Jornada IA",
+          name: "Trilha Roughnecks",
           status: "published",
         })
       );
