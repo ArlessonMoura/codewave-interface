@@ -88,11 +88,11 @@ export default function AuthLayout() {
             <span className="ova-led text-[#c4ff00]" />
             <BrandLogo className="size-5 shrink-0" />
             <span className="font-mono text-sm uppercase tracking-[0.24em] text-secondary">
-              trilha_neon_v_2.0
+              code_wave // v2.0
             </span>
           </div>
-          <p className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground">
-            CodeWave Interface // ネオン
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
+            Escola Code Wave • Trilha Neon // ネオン
           </p>
         </header>
 

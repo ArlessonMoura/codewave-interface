@@ -1,5 +1,7 @@
 export const COURSE_META = {
-  title: "Bootcamp Full Stack: do terminal ao deploy",
+  schoolName: "Code Wave",
+  flagshipJourney: "Trilha Neon",
+  title: "Trilha Neon — Bootcamp Full Stack: do terminal ao deploy",
   sourceUrl: "https://bootcampjs.netlify.app/",
   whatsappNumber: "5581998909050",
   minDurationMonths: 10,

@@ -8,6 +8,20 @@
 
 ---
 
+## 2026-12-31 — Alinhamento de Marca: Escola Code Wave + Jornada Carro-Chefe Trilha Neon + Studio Code Wave
+
+### Contexto
+Padronização clara da hierarquia de marca em toda a plataforma e no banco remoto: **Code Wave** é a escola de cursos, **Trilha Neon** é a jornada Full Stack carro-chefe (`bootcamp-full-stack`), e o editor do painel administrativo chama-se **Studio Code Wave**.
+
+### Alterações
+- `supabase/migrations/012_brand_naming_code_wave.sql` (aplicada remotamente): atualizada a jornada `bootcamp-full-stack` para `name = 'Trilha Neon'`, `subtitle = 'Bootcamp Full Stack: do terminal ao deploy'`, `badge_label = 'CARRO-CHEFE'`.
+- Atualizados `AppSidebar.jsx` (`CODE_WAVE` + nome dinâmico da jornada ativa), `AdminLayout.jsx` (`CODE_WAVE` / `ADM_MASTER` + item `Studio Code Wave`), `AuthLayout.jsx`, `SiteHeader.jsx` (`code_wave`), `TechCatalog.jsx` (título dinâmico `CATÁLOGO_<JORNADA>`), `HomePage.jsx`, `journeyDefaults.js`, `catalogConstants.js`, `index.html`, `public/site.webmanifest` e `AdminStudioPage.jsx` (`STUDIO_CODE_WAVE`).
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`41/41` aprovados) e `npm run build` (`0` avisos) aprovados.
+
+---
+
 ## 2026-12-31 — Múltiplas Jornadas/Cursos e Controle Total no Studio (Patentes, Blocos, Trilhas, Módulos, Aulas e Reordenação)
 
 ### Contexto

@@ -106,11 +106,11 @@ export default function AdminLayout() {
                   </div>
                   <div className="grid flex-1 text-left leading-tight">
                     <span className="ova-chromatic-title truncate font-mono text-lg font-bold tracking-[0.14em]">
-                      ADM_MASTER
+                      CODE_WAVE
                     </span>
                     <span className="flex items-center gap-1.5 truncate font-mono text-[11px] tracking-[0.2em] text-amber-300/85">
                       <span className="ova-led size-1.5 text-amber-300" />
-                      TRILHA_NEON // マスター
+                      ADM_MASTER // マスター
                     </span>
                   </div>
                 </Link>

@@ -16,6 +16,7 @@ import {
 } from "@/lib/catalogConstants";
 
 export function TechCatalog({
+  journeyName = "Trilha Neon",
   technologies,
   activeCategoryId,
   activeCategoryLabel,
@@ -38,7 +39,11 @@ export function TechCatalog({
             <span>SYS.01 // ネオン・カタログ</span>
           </div>
           <CardTitle className="ova-chromatic-title ova-cursor font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-            CATÁLOGO_TRILHA_NEON
+            CATÁLOGO_
+            {String(journeyName || "Trilha Neon")
+              .trim()
+              .toUpperCase()
+              .replace(/\s+/g, "_")}
           </CardTitle>
           <CardDescription className="text-sm text-muted-foreground">
             Exibindo{" "}
@@ -201,6 +206,7 @@ export function TechCatalog({
 }
 
 TechCatalog.propTypes = {
+  journeyName: PropTypes.string,
   technologies: PropTypes.arrayOf(
     PropTypes.shape({
       slug: PropTypes.string.isRequired,

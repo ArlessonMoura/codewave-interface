@@ -118,7 +118,7 @@ export function SiteHeader() {
                     to="/home"
                     className="font-mono text-sm uppercase tracking-[0.2em] text-secondary/85 hover:text-secondary"
                   >
-                    trilha_neon
+                    code_wave
                   </Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>

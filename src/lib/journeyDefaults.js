@@ -34,11 +34,11 @@ export const DEFAULT_JOURNEY_RANKS = [
 export const DEFAULT_JOURNEY = {
   id: "jrn-bootcamp-full-stack",
   slug: "bootcamp-full-stack",
-  name: "Bootcamp Full Stack",
-  subtitle: "Do terminal ao deploy",
+  name: "Trilha Neon",
+  subtitle: "Bootcamp Full Stack: do terminal ao deploy",
   description:
-    "Trilha prática completa de Fundamentos, Front-end, Back-end e Módulo Especial com aulas ao vivo e projetos no GitHub.",
-  badge_label: "PRINCIPAL",
+    "Jornada carro-chefe da Escola Code Wave: Fundamentos, Front-end, Back-end e Módulo Especial com aulas ao vivo no Google Meet e projetos práticos no GitHub.",
+  badge_label: "CARRO-CHEFE",
   icon_name: "rocket",
   ranks: DEFAULT_JOURNEY_RANKS,
   is_default: true,

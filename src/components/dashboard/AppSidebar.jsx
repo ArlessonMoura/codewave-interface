@@ -67,11 +67,11 @@ export function AppSidebar(props) {
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
                   <span className="ova-chromatic-title truncate font-mono text-lg font-bold tracking-[0.14em]">
-                    TRILHA_NEON
+                    CODE_WAVE
                   </span>
-                  <span className="flex items-center gap-1.5 truncate font-mono text-[11px] tracking-[0.2em] text-secondary/80">
+                  <span className="flex items-center gap-1.5 truncate font-mono text-[11px] uppercase tracking-[0.18em] text-secondary/85">
                     <span className="ova-led size-1.5 text-[#c4ff00]" />
-                    CODEWAVE // ネオン
+                    {activeJourney?.name || "Trilha Neon"} // ネオン
                   </span>
                 </div>
               </Link>

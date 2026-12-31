@@ -1,7 +1,7 @@
 {
-  "name": "Trilha Neon — CodeWave Interface",
-  "short_name": "Trilha Neon",
-  "description": "Plataforma oficial do Bootcamp Full Stack CodeWave: resumos técnicos, mapa da jornada, aulas ao vivo e projetos práticos no GitHub.",
+  "name": "Code Wave — Trilha Neon",
+  "short_name": "Code Wave",
+  "description": "Escola de Programação Code Wave — plataforma oficial da Trilha Neon (Bootcamp Full Stack: do terminal ao deploy) e demais jornadas práticas.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

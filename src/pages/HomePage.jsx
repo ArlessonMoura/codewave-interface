@@ -73,6 +73,7 @@ export default function HomePage() {
 
   return (
     <TechCatalog
+      journeyName={activeJourney?.name || "Trilha Neon"}
       technologies={categoryFiltered}
       activeCategoryId={activeCategoryId}
       activeCategoryLabel={activeCategoryLabel}
