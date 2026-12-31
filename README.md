@@ -37,24 +37,24 @@
 
 A **Code Wave** nasceu de uma convicção simples: desenvolvedores não se formam assistindo horas passivas de gravações, mas **codando todos os dias com acompanhamento ao vivo**.
 
-Enquanto as aulas acontecem ao vivo no **Google Meet**, a plataforma funciona como o **cockpit tático do estudante** — rápida, imersiva, direta ao ponto e projetada sob uma identidade visual inspirada nos HUDs holográficos de **animes OVA clássicos dos anos 80 e 90** (*Akira*, *MADOX-01*, *Evangelion*).
+Enquanto as aulas acontecem ao vivo no **Google Meet**, a plataforma funciona como o **cockpit tático do estudante** — rápida, imersiva, direta ao ponto e projetada sob uma identidade visual inspirada nos HUDs holográficos de **animes OVA clássicos dos anos 80 e 90** (_Akira_, _MADOX-01_, _Evangelion_).
 
 <div align="center">
-  <img src="src/assets/img/opening-mecha-poster.webp" alt="Abertura cinematográfica OVA 80s–90s da plataforma Code Wave" width="88%" />
+  <img src="src/assets/img/opening-mecha-poster.png" alt="Abertura cinematográfica OVA 80s–90s da plataforma Code Wave" width="88%" />
   <br />
   <sub><em>Tela de entrada da plataforma: abertura cinematográfica leve em WebM (380 KB), respeitando economia de dados e acessibilidade de movimento.</em></sub>
 </div>
 
 ### Experiência pensada para manter o aluno no ritmo do mercado
 
-| Recurso na Experiência do Aluno | O que entrega na prática |
-| :--- | :--- |
-| **Catálogo Vivo (`CATÁLOGO_TRILHA_NEON`)** | Trilhas organizadas por setores dinâmicos (Fundamentos, Front-end, Back-end e Módulo Especial) com emblemas neon de alto contraste e acesso imediato aos resumos técnicos, mnemônicos, docs oficiais e repositórios no GitHub. |
-| **Próxima Aula ao Vivo (`LiveClassBar`)** | Exibe automaticamente o próximo encontro da turma, com entrada direta no **Google Meet**, download universal **`.ics`** (sem exigir conta Google) e atalho para o **Google Calendar**. |
-| **Missão da Semana & Mural da Turma** | Direciona exatamente o que construir e praticar entre uma aula ao vivo e outra. |
-| **Fila de Dúvidas para o Meet (`/duvidas`)** | Estudantes enviam dúvidas com trecho de código e votam **`+1`** nas prioridades da turma; após resolvidas ao vivo, viram FAQ pesquisável. |
-| **Mapa da Jornada (`/mapa`)** | Circuito visual conectado dos blocos do bootcamp com sistema progressivo de **Patentes OVA** (`LVL.01` → `LVL.N`) que torna a evolução tangível nos meses mais intensos. |
-| **Leitura Técnica de Alta Velocidade** | Busca instantânea **`Ctrl+K`** (sem acento), atalho *Continuar de onde parei*, índice automático (`H2`/`H3`), marcação para revisão, cópia de código em **1 clique** e blocos práticos (quiz, checklist e entrega de projeto). |
+| Recurso na Experiência do Aluno              | O que entrega na prática                                                                                                                                                                                                       |
+| :------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Catálogo Vivo (`CATÁLOGO_TRILHA_NEON`)**   | Trilhas organizadas por setores dinâmicos (Fundamentos, Front-end, Back-end e Módulo Especial) com emblemas neon de alto contraste e acesso imediato aos resumos técnicos, mnemônicos, docs oficiais e repositórios no GitHub. |
+| **Próxima Aula ao Vivo (`LiveClassBar`)**    | Exibe automaticamente o próximo encontro da turma, com entrada direta no **Google Meet**, download universal **`.ics`** (sem exigir conta Google) e atalho para o **Google Calendar**.                                         |
+| **Missão da Semana & Mural da Turma**        | Direciona exatamente o que construir e praticar entre uma aula ao vivo e outra.                                                                                                                                                |
+| **Fila de Dúvidas para o Meet (`/duvidas`)** | Estudantes enviam dúvidas com trecho de código e votam **`+1`** nas prioridades da turma; após resolvidas ao vivo, viram FAQ pesquisável.                                                                                      |
+| **Mapa da Jornada (`/mapa`)**                | Circuito visual conectado dos blocos do bootcamp com sistema progressivo de **Patentes OVA** (`LVL.01` → `LVL.N`) que torna a evolução tangível nos meses mais intensos.                                                       |
+| **Leitura Técnica de Alta Velocidade**       | Busca instantânea **`Ctrl+K`** (sem acento), atalho _Continuar de onde parei_, índice automático (`H2`/`H3`), marcação para revisão, cópia de código em **1 clique** e blocos práticos (quiz, checklist e entrega de projeto). |
 
 ---
 
