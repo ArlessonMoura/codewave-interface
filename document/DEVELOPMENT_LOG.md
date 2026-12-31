@@ -8,6 +8,36 @@
 
 ---
 
+## 2026-12-31 — Novo `README.md` Vitrine (Curso/UI/UX + Portfólio Técnico para Recrutadores)
+
+### Contexto
+Reescrita do `README.md` como apresentação altiva, direta e visualmente atraente para dois públicos: futuros alunos/clientes (destacando a proposta prática e a UI/UX OVA da **Code Wave / Trilha Neon**) e recrutadores/lideranças técnicas (evidenciando maturidade arquitetural, segurança RLS/LGPD, CMS próprio e qualidade).
+
+### Alterações
+- Reescrito `README.md` ilustrado com os assets reais gerados para o produto: `public/og-image.jpg` (hero banner), `public/icon-512.png` (emblema HUD), `src/assets/img/opening-mecha-poster.webp` (abertura OVA) e `document/architecture-overview.webp` (mapa arquitetural renderizado a partir de `document/codewave-trilha-neon.excalidraw`).
+
+### Resultado
+`README.md` pronto para exibição nativa no GitHub, com todos os caminhos de imagens conferidos e documentação enxuta com links diretos para `document/`.
+
+---
+
+## 2026-12-31 — Atualização do Mapa Visual da Arquitetura (`codewave-trilha-neon.excalidraw`)
+
+### Contexto
+Sincronização completa do diagrama arquitetural [document/codewave-trilha-neon.excalidraw](file:///home/arlesson-moura/Documentos/projetos/codewave-interface/document/codewave-trilha-neon.excalidraw) com o estado real entregue da plataforma **Code Wave** (`Trilha Neon` v2.0).
+
+### Alterações
+- Atualizado `document/codewave-trilha-neon.excalidraw` (`173` elementos Excalidraw v2) cobrindo:
+  - Identidade **Code Wave** (Escola) + **Trilha Neon** (Jornada carro-chefe) + Emblema HUD `< ~ >` + `og-image.jpg` (`1200×630`).
+  - Experiência completa do Estudante: `LiveClassBar` (Meet + `.ics` + Google), `CohortMissionsBanner`, `QuickSearchModal` (`Ctrl+K`), `/mapa` (patentes dinâmicas), `/duvidas` (Fila do Meet + `+1`), `/perfil` (Avatar + `StudentEnrollmentPanel` + RPC LGPD) e `LessonPage` (índice `H2`/`H3`, favoritos, cópia 1-clique).
+  - Gestão Adm Master e **Studio Code Wave** (`/admin/studio`): árvore editável de 5 níveis (`Jornadas + Patentes` → `Blocos + Ícones` → `Trilhas + Prompt IA SVG` → `Módulos` → `Aulas` com reordenação `↑`/`↓`), `/admin/duvidas` e ciclo de vida de turmas + grade flexível + Google Calendar.
+  - Camada de infraestrutura real: Supabase Cloud (`sa-east-1`, Postgres 17, 12 migrations, 18 tabelas RLS, 3 buckets, Edge Function `admin-delete-user`, RPCs), Netlify (`https://trilha-neon.netlify.app`), `supabase-keepalive.yml` e referência ao roadmap futuro em `ideias/AVALIADOR_AUTOMATICO_PRS_GITHUB.md`.
+
+### Resultado
+JSON Excalidraw v2 validado e layout conferido visualmente sem sobreposições ou cortes de texto.
+
+---
+
 ## 2026-12-31 — Reformulação Semiótica da Marca (Opção B): Emblema HUD Holográfico `< ~ >` e Novo Banner Open Graph
 
 ### Contexto
