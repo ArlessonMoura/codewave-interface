@@ -42,7 +42,7 @@ const ADMIN_NAV = [
   },
   { title: "Turmas", code: "03", to: "/admin/turmas", icon: GraduationCap },
   { title: "Convites", code: "04", to: "/admin/convites", icon: KeyRound },
-  { title: "Studio VS Code", code: "05", to: "/admin/studio", icon: Code2 },
+  { title: "Studio Code Wave", code: "05", to: "/admin/studio", icon: Code2 },
   { title: "Dúvidas Meet", code: "06", to: "/admin/duvidas", icon: HelpCircle },
 ];
 

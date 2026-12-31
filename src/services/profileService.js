@@ -203,7 +203,7 @@ export const profileService = {
     const { data: enrollment } = await supabase
       .from("enrollments")
       .select(
-        "id, cohort_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, completed_at, platform_access_until, has_extra_module, extra_access_until, applied_discount_cents, cohort:cohorts(id, code, name, starts_at, ends_at, min_duration_months, weekly_hours, class_schedule, timezone, meeting_url, status)"
+        "id, cohort_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, completed_at, platform_access_until, has_extra_module, extra_access_until, applied_discount_cents, cohort:cohorts(id, journey_id, code, name, starts_at, ends_at, min_duration_months, weekly_hours, class_schedule, timezone, meeting_url, status)"
       )
       .eq("user_id", userId)
       .is("deleted_at", null)

@@ -20,11 +20,13 @@ import {
 } from "@/components/ui/sidebar";
 import { NavMain } from "@/components/dashboard/NavMain";
 import { NavUser } from "@/components/dashboard/NavUser";
+import { useActiveJourney } from "@/hooks/useActiveJourney";
 import { useTrackBlocks } from "@/hooks/useTrackBlocks";
 
 export function AppSidebar(props) {
   const location = useLocation();
-  const blocks = useTrackBlocks();
+  const { journeys, activeJourney, setActiveJourneyId } = useActiveJourney();
+  const blocks = useTrackBlocks(activeJourney?.id);
 
   const navMainItems = useMemo(() => {
     const overview = {
@@ -77,6 +79,22 @@ export function AppSidebar(props) {
           </SidebarMenuItem>
         </SidebarMenu>
         <div className="ova-laser-line mt-1 opacity-75" aria-hidden="true" />
+        {journeys.length > 1 && (
+          <div className="px-1.5 pt-2 group-data-[collapsible=icon]:hidden">
+            <select
+              aria-label="Alternar jornada"
+              value={activeJourney?.id || ""}
+              onChange={(e) => setActiveJourneyId(e.target.value)}
+              className="ova-input-hud h-8 w-full rounded-md px-2 font-mono text-xs text-foreground"
+            >
+              {journeys.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </SidebarHeader>
 
       <SidebarContent>

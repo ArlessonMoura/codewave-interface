@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { TechCatalog } from "@/components/dashboard/TechCatalog";
 import { useAuth } from "@/context/AuthContext";
+import { useActiveJourney } from "@/hooks/useActiveJourney";
 import { useTrackBlocks } from "@/hooks/useTrackBlocks";
 import { contentService } from "@/services/contentService";
 import {
@@ -12,7 +13,8 @@ import {
 export default function HomePage() {
   const [searchParams] = useSearchParams();
   const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
-  const blocks = useTrackBlocks();
+  const { activeJourney } = useActiveJourney();
+  const blocks = useTrackBlocks(activeJourney?.id);
   const [tracks, setTracks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
@@ -21,7 +23,11 @@ export default function HomePage() {
     let active = true;
 
     contentService
-      .fetchTracks({ includeDrafts: isAdminMaster, isDevPreview })
+      .fetchTracks({
+        journeyId: activeJourney?.id ?? null,
+        includeDrafts: isAdminMaster,
+        isDevPreview,
+      })
       .then(({ tracks: nextTracks }) => {
         if (active) {
           setTracks(Array.isArray(nextTracks) ? nextTracks : []);
@@ -35,7 +41,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [isAdminMaster, isDevPreview]);
+  }, [activeJourney?.id, isAdminMaster, isDevPreview]);
 
   useEffect(() => {
     let active = true;

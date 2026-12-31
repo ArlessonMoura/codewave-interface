@@ -168,7 +168,7 @@ describe("UI Estudante: Catálogo, Menor (< 18), Bloqueio e Renderização de Au
   });
 });
 
-describe("UI Studio VS Code: Explorer CRUD, Upload e Prompt IA (RF-024)", () => {
+describe("UI Studio Code Wave: Explorer CRUD, Upload e Prompt IA (RF-024)", () => {
   it("StudioExplorer cria nova trilha e copia prompt de arte SVG para IA", async () => {
     const user = userEvent.setup();
     const writeSpy = vi.spyOn(navigator.clipboard, "writeText");
@@ -259,6 +259,40 @@ describe("UI Studio VS Code: Explorer CRUD, Upload e Prompt IA (RF-024)", () => 
         iconUrl: "",
         isExtra: false,
       });
+    });
+  });
+
+  it("StudioExplorer permite criar nova Jornada com nome e subtítulo", async () => {
+    const user = userEvent.setup();
+    const onCreateJourney = vi.fn().mockResolvedValue({ id: "jrn-ia" });
+
+    render(
+      <StudioExplorer
+        tree={[]}
+        selectedLessonId={null}
+        onSelectLesson={vi.fn()}
+        onCreateJourney={onCreateJourney}
+        onCreateTrack={vi.fn()}
+        onCreateModule={vi.fn()}
+        onCreateLesson={vi.fn()}
+        onDeleteLesson={vi.fn()}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: /^Jornada$/i }));
+    await user.type(
+      screen.getByPlaceholderText(/Nome da jornada/i),
+      "Jornada IA"
+    );
+    await user.click(screen.getByRole("button", { name: /^Criar$/i }));
+
+    await waitFor(() => {
+      expect(onCreateJourney).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "Jornada IA",
+          status: "published",
+        })
+      );
     });
   });
 });

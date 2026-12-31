@@ -1,12 +1,17 @@
 import { DEFAULT_TRACK_BLOCKS } from "@/lib/blockIcons";
 import { buildTopicLessonSlug } from "@/lib/catalogConstants";
 import { minifySvgFile, optimizeImageToWebp } from "@/lib/imageOptimizer";
+import {
+  DEFAULT_JOURNEY,
+  normalizeJourneyRanks,
+} from "@/lib/journeyDefaults";
 import { sanitizeLessonHtml } from "@/lib/sanitizeHtml";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { invalidateContentCache } from "@/services/contentService";
 
 export const STUDIO_LOCAL_STORAGE_KEY = "codewave_studio_cms_v1";
 export const STUDIO_BLOCKS_LOCAL_KEY = "codewave_studio_blocks_v1";
+export const STUDIO_JOURNEYS_LOCAL_KEY = "codewave_studio_journeys_v1";
 
 export function slugify(text = "") {
   return (
@@ -19,9 +24,26 @@ export function slugify(text = "") {
   );
 }
 
+function normalizeJourneyRow(row) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    subtitle: row.subtitle || "",
+    description: row.description || "",
+    badge_label: row.badge_label || "JORNADA",
+    icon_name: row.icon_name || "rocket",
+    ranks: normalizeJourneyRanks(row.ranks),
+    is_default: Boolean(row.is_default),
+    status: row.status === "draft" ? "draft" : "published",
+    order_index: row.order_index ?? 0,
+  };
+}
+
 function normalizeBlockRow(row) {
   return {
     id: row.id,
+    journey_id: row.journey_id || DEFAULT_JOURNEY.id,
     slug: row.slug,
     name: row.name,
     label: row.label || row.name,
@@ -51,6 +73,7 @@ async function buildInitialTreeFromSeed() {
     );
     return {
       id: `trk-${tech.slug}`,
+      journeyId: DEFAULT_JOURNEY.id,
       slug: tech.slug,
       name: tech.name,
       blockId: matchedBlock?.id || null,
@@ -69,6 +92,7 @@ async function buildInitialTreeFromSeed() {
         tag: mod.tag ?? "",
         desc: mod.desc ?? "",
         project: mod.project ?? "",
+        isGroupProject: Boolean(mod.isGroupProject),
         order_index: modIdx + 1,
         status: "published",
         lessons:
@@ -113,7 +137,7 @@ function writeLocalStudioTree(tree) {
   try {
     window.localStorage.setItem(STUDIO_LOCAL_STORAGE_KEY, JSON.stringify(tree));
   } catch {
-    // ignora indisponibilidade de localStorage
+    // ignora
   }
 }
 
@@ -135,41 +159,78 @@ function writeLocalStudioBlocks(blocks) {
       JSON.stringify(blocks)
     );
   } catch {
-    // ignora indisponibilidade de localStorage
+    // ignora
+  }
+}
+
+export function readLocalStudioJourneys() {
+  try {
+    const raw = window.localStorage.getItem(STUDIO_JOURNEYS_LOCAL_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalStudioJourneys(journeys) {
+  try {
+    window.localStorage.setItem(
+      STUDIO_JOURNEYS_LOCAL_KEY,
+      JSON.stringify(journeys)
+    );
+  } catch {
+    // ignora
   }
 }
 
 export const studioService = {
   /**
-   * Carrega os blocos e a árvore leve do Explorador (SEM `content_json`/`content_html`).
-   * O conteúdo de cada aula é carregado sob demanda em `loadLessonContent()`.
+   * Carrega Jornadas, Blocos e Árvore leve do Explorador (SEM content_json/content_html).
    */
   async loadTree({ isDevPreview = false } = {}) {
     if (!isDevPreview && isSupabaseConfigured && supabase) {
-      const [blocksRes, tracksRes] = await Promise.all([
+      const [journeysRes, blocksRes, tracksRes] = await Promise.all([
+        supabase
+          .from("journeys")
+          .select(
+            "id, slug, name, subtitle, description, badge_label, icon_name, ranks, is_default, status, order_index"
+          )
+          .is("deleted_at", null)
+          .order("order_index", { ascending: true }),
         supabase
           .from("track_blocks")
           .select(
-            "id, slug, name, label, icon_name, icon_url, is_extra, order_index"
+            "id, journey_id, slug, name, label, icon_name, icon_url, is_extra, order_index"
           )
           .is("deleted_at", null)
           .order("order_index", { ascending: true }),
         supabase
           .from("tracks")
           .select(
-            "id, slug, name, block_id, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
+            "id, journey_id, slug, name, block_id, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, is_group_project, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
           )
           .is("deleted_at", null)
           .order("order_index", { ascending: true }),
       ]);
 
+      if (journeysRes.error) throw journeysRes.error;
       if (blocksRes.error) throw blocksRes.error;
       if (tracksRes.error) throw tracksRes.error;
 
-      const blocks = (blocksRes.data ?? []).map(normalizeBlockRow);
+      const journeys = (journeysRes.data ?? []).map(normalizeJourneyRow);
+      const fallbackJourneyId = journeys[0]?.id ?? null;
+      const blocks = (blocksRes.data ?? []).map((b) =>
+        normalizeBlockRow({
+          ...b,
+          journey_id: b.journey_id || fallbackJourneyId,
+        })
+      );
 
       const remoteTree = (tracksRes.data ?? []).map((trk) => ({
         id: trk.id,
+        journeyId: trk.journey_id || fallbackJourneyId,
         slug: trk.slug,
         name: trk.name,
         blockId: trk.block_id || null,
@@ -191,6 +252,7 @@ export const studioService = {
             tag: m.tag ?? "",
             desc: m.description ?? "",
             project: m.project_prompt ?? "",
+            isGroupProject: Boolean(m.is_group_project),
             order_index: m.order_index,
             status: m.status,
             lessons: (m.lessons ?? [])
@@ -198,40 +260,244 @@ export const studioService = {
               .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)),
           })),
       }));
-      return { tree: remoteTree, blocks, source: "supabase" };
+      return { journeys, blocks, tree: remoteTree, source: "supabase" };
     }
+
+    const cachedJourneys = readLocalStudioJourneys();
+    const journeys = cachedJourneys
+      ? cachedJourneys.map(normalizeJourneyRow)
+      : [normalizeJourneyRow(DEFAULT_JOURNEY)];
+    if (!cachedJourneys) writeLocalStudioJourneys(journeys);
 
     const cachedBlocks = readLocalStudioBlocks();
     const blocks = cachedBlocks
       ? cachedBlocks.map(normalizeBlockRow)
-      : DEFAULT_TRACK_BLOCKS.map(normalizeBlockRow);
+      : DEFAULT_TRACK_BLOCKS.map((b) =>
+          normalizeBlockRow({ ...b, journey_id: journeys[0].id })
+        );
     if (!cachedBlocks) writeLocalStudioBlocks(blocks);
 
     const cached = readLocalStudioTree();
-    if (cached) return { tree: cached, blocks, source: "local" };
+    if (cached) {
+      const patched = cached.map((t) => ({
+        ...t,
+        journeyId: t.journeyId || journeys[0].id,
+      }));
+      return { journeys, blocks, tree: patched, source: "local" };
+    }
 
     const initial = await buildInitialTreeFromSeed();
     writeLocalStudioTree(initial);
-    return { tree: initial, blocks, source: "local" };
+    return { journeys, blocks, tree: initial, source: "local" };
   },
+
+  // ---------------- CRUD DE JORNADAS ----------------
+
+  async createJourney(
+    journeys,
+    {
+      name,
+      subtitle = "",
+      description = "",
+      badgeLabel = "JORNADA",
+      iconName = "rocket",
+      ranks,
+      status = "published",
+      isDefault = false,
+    },
+    { isDevPreview = false }
+  ) {
+    const trimmedName = String(name || "").trim();
+    if (!trimmedName) throw new Error("NOME_OBRIGATÓRIO");
+
+    const baseSlug = slugify(trimmedName);
+    const slugExists = journeys.some((j) => j.slug === baseSlug);
+    const slug = slugExists
+      ? `${baseSlug}-${String(Date.now()).slice(-4)}`
+      : baseSlug;
+    const orderIndex =
+      journeys.reduce((max, j) => Math.max(max, j.order_index ?? 0), 0) + 1;
+
+    const normalizedRanks = normalizeJourneyRanks(ranks);
+    const created = normalizeJourneyRow({
+      id: `jrn-${slug}-${Date.now()}`,
+      slug,
+      name: trimmedName,
+      subtitle: subtitle.trim(),
+      description: description.trim(),
+      badge_label: badgeLabel.trim() || "JORNADA",
+      icon_name: iconName || "rocket",
+      ranks: normalizedRanks,
+      is_default: Boolean(isDefault),
+      status: status === "draft" ? "draft" : "published",
+      order_index: orderIndex,
+    });
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      if (created.is_default) {
+        await supabase
+          .from("journeys")
+          .update({ is_default: false })
+          .eq("is_default", true);
+      }
+
+      const { data, error } = await supabase
+        .from("journeys")
+        .insert({
+          slug: created.slug,
+          name: created.name,
+          subtitle: created.subtitle,
+          description: created.description,
+          badge_label: created.badge_label,
+          icon_name: created.icon_name,
+          ranks: created.ranks,
+          is_default: created.is_default,
+          status: created.status,
+          order_index: created.order_index,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      created.id = data.id;
+    }
+
+    const baseList = created.is_default
+      ? journeys.map((j) => ({ ...j, is_default: false }))
+      : journeys;
+    const nextJourneys = [...baseList, created].sort(
+      (a, b) => a.order_index - b.order_index
+    );
+
+    if (isDevPreview) writeLocalStudioJourneys(nextJourneys);
+    invalidateContentCache();
+    return { journeys: nextJourneys, created };
+  },
+
+  async updateJourney(
+    journeys,
+    journeyId,
+    {
+      name,
+      subtitle = "",
+      description = "",
+      badgeLabel = "JORNADA",
+      iconName = "rocket",
+      ranks,
+      status = "published",
+      isDefault = false,
+    },
+    { isDevPreview = false }
+  ) {
+    const trimmedName = String(name || "").trim();
+    if (!trimmedName) throw new Error("NOME_OBRIGATÓRIO");
+
+    const normalizedRanks = normalizeJourneyRanks(ranks);
+    const nowIso = new Date().toISOString();
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      if (isDefault) {
+        await supabase
+          .from("journeys")
+          .update({ is_default: false, updated_at: nowIso })
+          .neq("id", journeyId)
+          .eq("is_default", true);
+      }
+
+      const { error } = await supabase
+        .from("journeys")
+        .update({
+          name: trimmedName,
+          subtitle: subtitle.trim(),
+          description: description.trim(),
+          badge_label: badgeLabel.trim() || "JORNADA",
+          icon_name: iconName || "rocket",
+          ranks: normalizedRanks,
+          status: status === "draft" ? "draft" : "published",
+          is_default: Boolean(isDefault),
+          updated_at: nowIso,
+        })
+        .eq("id", journeyId);
+      if (error) throw error;
+    }
+
+    const nextJourneys = journeys.map((j) => {
+      if (j.id === journeyId) {
+        return {
+          ...j,
+          name: trimmedName,
+          subtitle: subtitle.trim(),
+          description: description.trim(),
+          badge_label: badgeLabel.trim() || "JORNADA",
+          icon_name: iconName || "rocket",
+          ranks: normalizedRanks,
+          status: status === "draft" ? "draft" : "published",
+          is_default: Boolean(isDefault),
+        };
+      }
+      return isDefault ? { ...j, is_default: false } : j;
+    });
+
+    if (isDevPreview) writeLocalStudioJourneys(nextJourneys);
+    invalidateContentCache();
+    return nextJourneys;
+  },
+
+  async deleteJourney(journeys, journeyId, { isDevPreview = false }) {
+    if (journeys.length <= 1) {
+      throw new Error("ÚLTIMA_JORNADA_ATIVA");
+    }
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      const nowIso = new Date().toISOString();
+      const { error } = await supabase
+        .from("journeys")
+        .update({ deleted_at: nowIso, is_default: false, updated_at: nowIso })
+        .eq("id", journeyId);
+      if (error) throw error;
+    }
+
+    const nextJourneys = journeys.filter((j) => j.id !== journeyId);
+    if (
+      nextJourneys.length > 0 &&
+      !nextJourneys.some((j) => j.is_default)
+    ) {
+      nextJourneys[0] = { ...nextJourneys[0], is_default: true };
+    }
+
+    if (isDevPreview) writeLocalStudioJourneys(nextJourneys);
+    invalidateContentCache();
+    return nextJourneys;
+  },
+
+  // ---------------- CRUD DE BLOCOS ----------------
 
   async createBlock(
     blocks,
-    { name, label = "", iconName = "layers", iconUrl = "", isExtra = false },
+    {
+      journeyId = DEFAULT_JOURNEY.id,
+      name,
+      label = "",
+      iconName = "layers",
+      iconUrl = "",
+      isExtra = false,
+    },
     { isDevPreview = false }
   ) {
     const trimmedName = name.trim();
     const trimmedLabel = (label || trimmedName).trim();
     const baseSlug = slugify(trimmedName);
-    const slugExists = blocks.some((b) => b.slug === baseSlug);
+    const sameJourneyBlocks = blocks.filter((b) => b.journey_id === journeyId);
+    const slugExists = sameJourneyBlocks.some((b) => b.slug === baseSlug);
     const slug = slugExists
       ? `${baseSlug}-${String(Date.now()).slice(-4)}`
       : baseSlug;
     const orderIndex =
-      blocks.reduce((max, b) => Math.max(max, b.order_index ?? 0), 0) + 1;
+      sameJourneyBlocks.reduce((max, b) => Math.max(max, b.order_index ?? 0), 0) +
+      1;
 
     const newBlock = normalizeBlockRow({
       id: `blk-${slug}-${Date.now()}`,
+      journey_id: journeyId,
       slug,
       name: trimmedName,
       label: trimmedLabel,
@@ -245,6 +511,7 @@ export const studioService = {
       const { data, error } = await supabase
         .from("track_blocks")
         .insert({
+          journey_id: newBlock.journey_id,
           slug: newBlock.slug,
           name: newBlock.name,
           label: newBlock.label,
@@ -297,7 +564,6 @@ export const studioService = {
         .eq("id", blockId);
       if (error) throw error;
 
-      // Sincroniza todas as trilhas vinculadas a este bloco
       const { error: syncErr } = await supabase
         .from("tracks")
         .update({
@@ -308,6 +574,7 @@ export const studioService = {
           is_extra: nextIsExtra,
           updated_at: nowIso,
         })
+        .eq("journey_id", existing.journey_id)
         .or(`block_id.eq.${blockId},category.eq.${existing.slug}`);
       if (syncErr) throw syncErr;
     }
@@ -326,10 +593,15 @@ export const studioService = {
     );
 
     const nextTree = tree.map((trk) => {
+      const sameJourney =
+        !existing.journey_id ||
+        !trk.journeyId ||
+        trk.journeyId === existing.journey_id;
       const belongs =
-        trk.blockId === blockId ||
-        trk.category === existing.slug ||
-        trk.block === existing.name;
+        sameJourney &&
+        (trk.blockId === blockId ||
+          trk.category === existing.slug ||
+          trk.block === existing.name);
       return belongs
         ? {
             ...trk,
@@ -351,23 +623,30 @@ export const studioService = {
   },
 
   async reorderBlock(blocks, blockId, direction, { isDevPreview = false }) {
-    const sorted = [...blocks].sort((a, b) => a.order_index - b.order_index);
-    const idx = sorted.findIndex((b) => b.id === blockId);
+    const target = blocks.find((b) => b.id === blockId);
+    if (!target) return blocks;
+
+    const sameJourney = blocks
+      .filter((b) => b.journey_id === target.journey_id)
+      .sort((a, b) => a.order_index - b.order_index);
+    const others = blocks.filter((b) => b.journey_id !== target.journey_id);
+
+    const idx = sameJourney.findIndex((b) => b.id === blockId);
     const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (idx < 0 || targetIdx < 0 || targetIdx >= sorted.length) {
-      return sorted;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= sameJourney.length) {
+      return blocks;
     }
 
-    const copy = [...sorted];
+    const copy = [...sameJourney];
     const [moved] = copy.splice(idx, 1);
     copy.splice(targetIdx, 0, moved);
 
-    const nextBlocks = copy.map((b, i) => ({ ...b, order_index: i + 1 }));
+    const reordered = copy.map((b, i) => ({ ...b, order_index: i + 1 }));
 
     if (!isDevPreview && isSupabaseConfigured && supabase) {
       const nowIso = new Date().toISOString();
       await Promise.all(
-        nextBlocks.map((b) =>
+        reordered.map((b) =>
           supabase
             .from("track_blocks")
             .update({ order_index: b.order_index, updated_at: nowIso })
@@ -376,6 +655,7 @@ export const studioService = {
       );
     }
 
+    const nextBlocks = [...others, ...reordered];
     if (isDevPreview) writeLocalStudioBlocks(nextBlocks);
     invalidateContentCache();
     return nextBlocks;
@@ -387,9 +667,12 @@ export const studioService = {
 
     const hasTracks = tree.some(
       (trk) =>
-        trk.blockId === blockId ||
-        trk.category === target.slug ||
-        trk.block === target.name
+        (!target.journey_id ||
+          !trk.journeyId ||
+          trk.journeyId === target.journey_id) &&
+        (trk.blockId === blockId ||
+          trk.category === target.slug ||
+          trk.block === target.name)
     );
     if (hasTracks) {
       throw new Error("BLOCO_COM_TRILHAS");
@@ -411,6 +694,8 @@ export const studioService = {
     invalidateContentCache();
     return nextBlocks;
   },
+
+  // ---------------- CONTEÚDO & UPLOAD ----------------
 
   async loadLessonContent(lessonId, { isDevPreview = false } = {}) {
     if (!lessonId || isDevPreview || !isSupabaseConfigured || !supabase) {
@@ -487,15 +772,30 @@ export const studioService = {
     });
   },
 
+  // ---------------- CRUD & ORDENAÇÃO DE TRILHAS ----------------
+
   async createTrack(
     tree,
-    { name, blockId = "", block = "", img = "", blocks = DEFAULT_TRACK_BLOCKS },
+    {
+      journeyId = DEFAULT_JOURNEY.id,
+      name,
+      blockId = "",
+      block = "",
+      img = "",
+      blocks = DEFAULT_TRACK_BLOCKS,
+    },
     { isDevPreview }
   ) {
     const meta = resolveBlockMeta(blocks, { blockId, block });
-    const slug = slugify(name);
+    const baseSlug = slugify(name);
+    const slugExists = tree.some((t) => t.slug === baseSlug);
+    const slug = slugExists
+      ? `${baseSlug}-${String(Date.now()).slice(-4)}`
+      : baseSlug;
+    const resolvedJourneyId = meta.journey_id || journeyId;
     const newTrack = {
       id: `trk-${slug}-${Date.now()}`,
+      journeyId: resolvedJourneyId,
       slug,
       name: name.trim(),
       blockId: meta.id,
@@ -513,6 +813,7 @@ export const studioService = {
       const { data, error } = await supabase
         .from("tracks")
         .insert({
+          journey_id: resolvedJourneyId,
           slug: newTrack.slug,
           name: newTrack.name,
           block_id: newTrack.blockId,
@@ -551,6 +852,7 @@ export const studioService = {
         .from("tracks")
         .update({
           name: trimmedName,
+          journey_id: meta.journey_id || undefined,
           block_id: meta.id,
           block: meta.name,
           category: meta.slug,
@@ -568,6 +870,7 @@ export const studioService = {
       t.id === trackId
         ? {
             ...t,
+            journeyId: meta.journey_id || t.journeyId,
             name: trimmedName,
             blockId: meta.id,
             block: meta.name,
@@ -582,6 +885,63 @@ export const studioService = {
     return nextTree;
   },
 
+  async reorderTrack(tree, trackId, direction, { isDevPreview = false }) {
+    const target = tree.find((t) => t.id === trackId);
+    if (!target) return tree;
+
+    const siblings = tree.filter(
+      (t) =>
+        t.journeyId === target.journeyId &&
+        (t.blockId === target.blockId || t.category === target.category)
+    );
+    const idx = siblings.findIndex((t) => t.id === trackId);
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= siblings.length) return tree;
+
+    const neighbor = siblings[targetIdx];
+    const indexA = tree.findIndex((t) => t.id === target.id);
+    const indexB = tree.findIndex((t) => t.id === neighbor.id);
+    const copy = [...tree];
+    const tmp = copy[indexA];
+    copy[indexA] = copy[indexB];
+    copy[indexB] = tmp;
+
+    const nextTree = copy.map((t, i) => ({ ...t, order_index: i + 1 }));
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      const nowIso = new Date().toISOString();
+      await Promise.all([
+        supabase
+          .from("tracks")
+          .update({ order_index: nextTree[indexA].order_index, updated_at: nowIso })
+          .eq("id", nextTree[indexA].id),
+        supabase
+          .from("tracks")
+          .update({ order_index: nextTree[indexB].order_index, updated_at: nowIso })
+          .eq("id", nextTree[indexB].id),
+      ]);
+      invalidateContentCache();
+    }
+
+    if (isDevPreview) writeLocalStudioTree(nextTree);
+    return nextTree;
+  },
+
+  async deleteTrack(tree, trackId, { isDevPreview }) {
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      await supabase
+        .from("tracks")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("id", trackId);
+      invalidateContentCache();
+    }
+    const nextTree = tree.filter((t) => t.id !== trackId);
+    if (isDevPreview) writeLocalStudioTree(nextTree);
+    return nextTree;
+  },
+
+  // ---------------- CRUD & ORDENAÇÃO DE MÓDULOS ----------------
+
   async createModule(tree, trackId, { title }, { isDevPreview }) {
     const slug = `${slugify(title)}-${String(Date.now()).slice(-4)}`;
     const targetTrack = tree.find((t) => t.id === trackId);
@@ -594,6 +954,7 @@ export const studioService = {
       tag: "",
       desc: "",
       project: "",
+      isGroupProject: false,
       order_index: orderIndex,
       status: "published",
       lessons: [],
@@ -622,6 +983,126 @@ export const studioService = {
     if (isDevPreview) writeLocalStudioTree(nextTree);
     return { tree: nextTree, created: newModule };
   },
+
+  async updateModule(
+    tree,
+    trackId,
+    moduleId,
+    {
+      title,
+      meta = "",
+      tag = "",
+      desc = "",
+      project = "",
+      isGroupProject = false,
+      status = "published",
+    },
+    { isDevPreview = false }
+  ) {
+    const cleanTitle = String(title || "").trim();
+    if (!cleanTitle) throw new Error("TÍTULO_OBRIGATÓRIO");
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from("modules")
+        .update({
+          title: cleanTitle,
+          meta: meta.trim() || null,
+          tag: tag.trim() || null,
+          description: desc.trim() || null,
+          project_prompt: project.trim() || null,
+          is_group_project: Boolean(isGroupProject),
+          status: status === "draft" ? "draft" : "published",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", moduleId);
+      if (error) throw error;
+      invalidateContentCache();
+    }
+
+    const nextTree = tree.map((t) =>
+      t.id === trackId
+        ? {
+            ...t,
+            modules: t.modules.map((m) =>
+              m.id === moduleId
+                ? {
+                    ...m,
+                    title: cleanTitle,
+                    meta: meta.trim(),
+                    tag: tag.trim(),
+                    desc: desc.trim(),
+                    project: project.trim(),
+                    isGroupProject: Boolean(isGroupProject),
+                    status: status === "draft" ? "draft" : "published",
+                  }
+                : m
+            ),
+          }
+        : t
+    );
+    if (isDevPreview) writeLocalStudioTree(nextTree);
+    return nextTree;
+  },
+
+  async reorderModule(
+    tree,
+    trackId,
+    moduleId,
+    direction,
+    { isDevPreview = false }
+  ) {
+    const targetTrack = tree.find((t) => t.id === trackId);
+    if (!targetTrack) return tree;
+    const mods = [...targetTrack.modules];
+    const idx = mods.findIndex((m) => m.id === moduleId);
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= mods.length) return tree;
+
+    const [moved] = mods.splice(idx, 1);
+    mods.splice(targetIdx, 0, moved);
+    const reordered = mods.map((m, i) => ({ ...m, order_index: i + 1 }));
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      const nowIso = new Date().toISOString();
+      await Promise.all(
+        reordered.map((m) =>
+          supabase
+            .from("modules")
+            .update({ order_index: m.order_index, updated_at: nowIso })
+            .eq("id", m.id)
+        )
+      );
+      invalidateContentCache();
+    }
+
+    const nextTree = tree.map((t) =>
+      t.id === trackId ? { ...t, modules: reordered } : t
+    );
+    if (isDevPreview) writeLocalStudioTree(nextTree);
+    return nextTree;
+  },
+
+  async deleteModule(tree, trackId, moduleId, { isDevPreview = false }) {
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from("modules")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("id", moduleId);
+      if (error) throw error;
+      invalidateContentCache();
+    }
+
+    const nextTree = tree.map((t) =>
+      t.id === trackId
+        ? { ...t, modules: t.modules.filter((m) => m.id !== moduleId) }
+        : t
+    );
+    if (isDevPreview) writeLocalStudioTree(nextTree);
+    return nextTree;
+  },
+
+  // ---------------- CRUD & ORDENAÇÃO DE AULAS ----------------
 
   async createLesson(tree, trackId, moduleId, { title }, { isDevPreview }) {
     const targetTrack = tree.find((t) => t.id === trackId);
@@ -672,6 +1153,54 @@ export const studioService = {
     );
     if (isDevPreview) writeLocalStudioTree(nextTree);
     return { tree: nextTree, created: newLesson };
+  },
+
+  async reorderLesson(
+    tree,
+    trackId,
+    moduleId,
+    lessonId,
+    direction,
+    { isDevPreview = false }
+  ) {
+    const targetTrack = tree.find((t) => t.id === trackId);
+    const targetMod = targetTrack?.modules?.find((m) => m.id === moduleId);
+    if (!targetMod) return tree;
+
+    const lessons = [...targetMod.lessons];
+    const idx = lessons.findIndex((l) => l.id === lessonId);
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= lessons.length) return tree;
+
+    const [moved] = lessons.splice(idx, 1);
+    lessons.splice(targetIdx, 0, moved);
+    const reordered = lessons.map((l, i) => ({ ...l, order_index: i + 1 }));
+
+    if (!isDevPreview && isSupabaseConfigured && supabase) {
+      const nowIso = new Date().toISOString();
+      await Promise.all(
+        reordered.map((l) =>
+          supabase
+            .from("lessons")
+            .update({ order_index: l.order_index, updated_at: nowIso })
+            .eq("id", l.id)
+        )
+      );
+      invalidateContentCache();
+    }
+
+    const nextTree = tree.map((t) =>
+      t.id === trackId
+        ? {
+            ...t,
+            modules: t.modules.map((m) =>
+              m.id === moduleId ? { ...m, lessons: reordered } : m
+            ),
+          }
+        : t
+    );
+    if (isDevPreview) writeLocalStudioTree(nextTree);
+    return nextTree;
   },
 
   async saveLesson(
@@ -754,19 +1283,6 @@ export const studioService = {
     return nextTree;
   },
 
-  async deleteTrack(tree, trackId, { isDevPreview }) {
-    if (!isDevPreview && isSupabaseConfigured && supabase) {
-      await supabase
-        .from("tracks")
-        .update({ deleted_at: new Date().toISOString() })
-        .eq("id", trackId);
-      invalidateContentCache();
-    }
-    const nextTree = tree.filter((t) => t.id !== trackId);
-    if (isDevPreview) writeLocalStudioTree(nextTree);
-    return nextTree;
-  },
-
   async uploadLessonMedia(file, { isDevPreview }) {
     if (!file) return null;
 
@@ -795,7 +1311,7 @@ export const studioService = {
 
       if (error) throw error;
 
-      const { data } = await supabase.storage
+      const { data } = supabase.storage
         .from("lesson-media")
         .createSignedUrl(filePath, 60 * 60 * 24 * 365);
 

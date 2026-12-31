@@ -1,6 +1,6 @@
 # CodeWave Interface — `Trilha Neon` v2.0
 
-Plataforma educacional e de gestão do **Bootcamp Full Stack: do terminal ao deploy**, construída com estética **Vaporwave / Cyberpunk OVA 80s–90s** + Glassmorphism, dois caminhos pós-login (**Estudante** e **Adm Master**), **Studio de Conteúdo estilo VS Code** e backend completo em **Supabase** (Postgres 17, RLS estrito, Storage e Edge Functions).
+Plataforma educacional e de gestão do **Bootcamp Full Stack: do terminal ao deploy**, construída com estética **Vaporwave / Cyberpunk OVA 80s–90s** + Glassmorphism, dois caminhos pós-login (**Estudante** e **Adm Master**), **Studio Code Wave** e backend completo em **Supabase** (Postgres 17, RLS estrito, Storage e Edge Functions).
 
 ---
 
@@ -20,7 +20,7 @@ Plataforma educacional e de gestão do **Bootcamp Full Stack: do terminal ao dep
 - **Visão Executiva / BI (`/admin`):** KPIs de alunos, turmas, MRR previsto vs. realizado, descontos manuais, inadimplência, risco de evasão (> 14 dias), funil do Módulo Especial e Central de Pendências clicável.
 - **Alunos & Financeiro (`/admin/alunos`):** painel lateral acessível (`100%` no celular retrato / `>= 50%` no PC) com controle soberano de estados, aprovação de responsáveis legais, **descontos por indicação 100% manuais** (alertas de ganho/perda de 2 indicações ativas sem cálculo automático), auditoria imutável (`admin_audit_logs`), arquivamento reversível e exclusão definitiva via Edge Function `admin-delete-user`.
 - **Turmas (`/admin/turmas`) e Convites (`/admin/convites`):** CRUD de turmas e geração criptográfica segura em lote (1–30 chaves).
-- **Studio estilo VS Code (`/admin/studio`):** IDE em 3 painéis (Explorador CRUD com upload de imagem do card + botão **Copiar prompt IA (SVG)**, editor Tiptap intuitivo com presets padronizados + upload WebP + whitelist de iframes + Forms interativos e Live Preview PC/Celular/HTML com `Ctrl+S`).
+- **Studio Code Wave (`/admin/studio`):** IDE em 3 painéis (Explorador completo de Jornadas, Blocos, Trilhas, Módulos e Aulas com upload de imagem do card + botão **Copiar prompt IA (SVG)**, editor Tiptap intuitivo com presets padronizados + upload WebP + whitelist de iframes + Forms interativos e Live Preview PC/Celular/HTML com `Ctrl+S`).
 
 ---
 

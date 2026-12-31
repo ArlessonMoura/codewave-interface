@@ -19,58 +19,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
+import { useActiveJourney } from "@/hooks/useActiveJourney";
 import { useTrackBlocks } from "@/hooks/useTrackBlocks";
 import { getTechnologyChecklistIds } from "@/lib/catalogConstants";
+import { resolveJourneyRank } from "@/lib/journeyDefaults";
 import { contentService } from "@/services/contentService";
 import {
   getCompletedTopicIds,
   loadUserCompletedTopicIds,
 } from "@/services/progressService";
 
-function resolvePilotRank(pct) {
-  if (pct >= 100) {
-    return {
-      code: "LVL.05",
-      title: "PILOTO_NEON_MASTER",
-      accent: "text-[#c4ff00] border-[#c4ff00]/65 bg-[#c4ff00]/14",
-      hint: "Bootcamp Principal 100% sincronizado. Pronto para o Módulo Especial e vagas Full Stack.",
-    };
-  }
-  if (pct >= 70) {
-    return {
-      code: "LVL.04",
-      title: "ENGENHEIRO_FULLSTACK",
-      accent: "text-secondary border-secondary/65 bg-secondary/14",
-      hint: "Reta final: consolidando back-end, banco de dados e projetos integrados.",
-    };
-  }
-  if (pct >= 40) {
-    return {
-      code: "LVL.03",
-      title: "PILOTO_DE_INTERFACE",
-      accent: "text-primary border-primary/65 bg-primary/14",
-      hint: "Sistemas front-end ativos — hora de conectar estado, APIs e back-end.",
-    };
-  }
-  if (pct >= 15) {
-    return {
-      code: "LVL.02",
-      title: "OPERADOR_DE_BASE",
-      accent: "text-cyan-200 border-cyan-400/55 bg-cyan-500/12",
-      hint: "Base sólida em construção. Consistência no código destrava a próxima fase.",
-    };
-  }
-  return {
-    code: "LVL.01",
-    title: "CADETE_TERMINAL",
-    accent: "text-amber-300 border-amber-400/55 bg-amber-500/12",
-    hint: "Conexão neural iniciada. Conclua as primeiras trilhas de Fundamentos para acender o circuito.",
-  };
-}
-
 export default function JourneyMapPage() {
   const { user, isAdminMaster, isDevPreview, accessState } = useAuth();
-  const blocks = useTrackBlocks();
+  const { activeJourney } = useActiveJourney();
+  const blocks = useTrackBlocks(activeJourney?.id);
   const [tracks, setTracks] = useState([]);
   const [completedIds, setCompletedIds] = useState(getCompletedTopicIds);
   const [loading, setLoading] = useState(true);
@@ -78,7 +40,11 @@ export default function JourneyMapPage() {
   useEffect(() => {
     let active = true;
     contentService
-      .fetchTracks({ includeDrafts: isAdminMaster, isDevPreview })
+      .fetchTracks({
+        journeyId: activeJourney?.id ?? null,
+        includeDrafts: isAdminMaster,
+        isDevPreview,
+      })
       .then(({ tracks: loaded }) => {
         if (active) {
           setTracks(Array.isArray(loaded) ? loaded : []);
@@ -91,7 +57,7 @@ export default function JourneyMapPage() {
     return () => {
       active = false;
     };
-  }, [isAdminMaster, isDevPreview]);
+  }, [activeJourney?.id, isAdminMaster, isDevPreview]);
 
   useEffect(() => {
     let active = true;
@@ -179,7 +145,7 @@ export default function JourneyMapPage() {
     };
   }, [blocks, tracks, completedSet, accessState?.canAccessExtra]);
 
-  const rank = resolvePilotRank(journeyStats.mainPct);
+  const rank = resolveJourneyRank(activeJourney?.ranks, journeyStats.mainPct);
 
   return (
     <div className="space-y-6">
@@ -191,13 +157,18 @@ export default function JourneyMapPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary/85">
                 <span className="ova-led size-1.5 text-secondary" />
-                <span>SYS.MAP // ネオン・ルート</span>
+                <span>
+                  SYS.MAP // ネオン・ルート
+                  {activeJourney?.subtitle ? ` // ${activeJourney.subtitle}` : ""}
+                </span>
               </div>
               <CardTitle className="ova-chromatic-title font-mono text-3xl font-bold tracking-[0.12em] sm:text-4xl">
-                MAPA_DA_JORNADA_NEON
+                {activeJourney?.name
+                  ? activeJourney.name.toUpperCase()
+                  : "MAPA_DA_JORNADA_NEON"}
               </CardTitle>
               <CardDescription className="text-sm text-foreground/80">
-                {rank.hint}
+                {rank.hint || activeJourney?.description}
               </CardDescription>
             </div>
 

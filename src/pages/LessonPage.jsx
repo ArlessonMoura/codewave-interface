@@ -92,7 +92,7 @@ function buildDefaultLessonHtml(tech, lesson) {
     <p>Esta aula integra o módulo <strong>${safeMod}</strong> da trilha <strong>${safeTech}</strong> (Bloco <u>${tech.block}</u>).</p>
     ${descBlock}
     <div class="cw-callout-tip" data-cw-callout="tip">
-      <strong>Material padronizado em preparação no Studio:</strong> assim que o Adm Master publicar o conteúdo completo desta aula no Studio VS Code, textos, links de projetos no GitHub, blocos de código e exercícios aparecerão automaticamente aqui.
+      <strong>Material padronizado em preparação no Studio Code Wave:</strong> assim que o Adm Master publicar o conteúdo completo desta aula no Studio Code Wave, textos, links de projetos no GitHub, blocos de código e exercícios aparecerão automaticamente aqui.
     </div>
     <h2>Objetivos de estudo deste tópico</h2>
     <ul>

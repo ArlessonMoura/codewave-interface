@@ -1,12 +1,15 @@
 import { DEFAULT_TRACK_BLOCKS } from "@/lib/blockIcons";
+import { DEFAULT_JOURNEY, normalizeJourneyRanks } from "@/lib/journeyDefaults";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import {
   readLocalStudioBlocks,
+  readLocalStudioJourneys,
   readLocalStudioTree,
 } from "@/services/studioService";
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos (SWR leve protegendo Egress Free)
 
+const journeysCache = new Map();
 const tracksCache = new Map();
 const trackDetailCache = new Map();
 const lessonHtmlCache = new Map();
@@ -15,6 +18,7 @@ const blocksCache = new Map();
 export const CATALOG_UPDATED_EVENT = "codewave:catalog-updated";
 
 export function invalidateContentCache() {
+  journeysCache.clear();
   tracksCache.clear();
   trackDetailCache.clear();
   lessonHtmlCache.clear();
@@ -38,9 +42,26 @@ function setFresh(cache, key, value) {
   cache.set(key, { value, ts: Date.now() });
 }
 
+function normalizeJourney(row) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    subtitle: row.subtitle || "",
+    description: row.description || "",
+    badge_label: row.badge_label || "JORNADA",
+    icon_name: row.icon_name || "rocket",
+    ranks: normalizeJourneyRanks(row.ranks),
+    is_default: Boolean(row.is_default),
+    status: row.status === "draft" ? "draft" : "published",
+    order_index: row.order_index ?? 0,
+  };
+}
+
 function normalizeBlock(row) {
   return {
     id: row.id,
+    journey_id: row.journey_id || DEFAULT_JOURNEY.id,
     slug: row.slug,
     name: row.name,
     label: row.label || row.name,
@@ -54,6 +75,7 @@ function normalizeBlock(row) {
 function normalizeStudioLocalTrack(trk, includeDrafts) {
   return {
     dbId: trk.id,
+    journeyId: trk.journeyId || DEFAULT_JOURNEY.id,
     slug: trk.slug,
     name: trk.name,
     blockId: trk.blockId || null,
@@ -77,6 +99,7 @@ function normalizeStudioLocalTrack(trk, includeDrafts) {
           tag: m.tag || undefined,
           desc: m.desc || undefined,
           project: m.project || null,
+          isGroupProject: Boolean(m.isGroupProject),
           topics: lessons.map((l) => l.title),
           lessons,
         };
@@ -111,6 +134,7 @@ function normalizeRemoteTrack(row, includeDrafts) {
             tag: mod.tag ?? undefined,
             desc: mod.description ?? undefined,
             project: mod.project_prompt ?? null,
+            isGroupProject: Boolean(mod.is_group_project),
             topics: lessons.map((lesson) => lesson.title),
             lessons,
           };
@@ -119,6 +143,7 @@ function normalizeRemoteTrack(row, includeDrafts) {
 
   return {
     dbId: row.id,
+    journeyId: row.journey_id || null,
     slug: row.slug,
     name: row.name,
     blockId: row.block_id || null,
@@ -139,52 +164,116 @@ async function getLocalFallbackTracks(includeDrafts) {
       .filter((t) => includeDrafts || t.status !== "draft")
       .map((t) => normalizeStudioLocalTrack(t, includeDrafts));
   }
-  // Carregado dinamicamente só em PREVIEW_DEV/offline (fora do bundle de produção)
   const { TECHNOLOGIES } = await import("@/data/technologies");
-  return TECHNOLOGIES;
+  return TECHNOLOGIES.map((t) => ({
+    ...t,
+    journeyId: DEFAULT_JOURNEY.id,
+  }));
 }
 
-/**
- * Serviço de catálogo e conteúdo (BR-024 / P0 Egress Optimization):
- * - Em produção/Supabase real, lê 100% do banco (blocos + trilhas) sem baixar `content_html` na listagem.
- * - `content_html` é carregado sob demanda apenas na aula aberta (`fetchLessonContent`).
- * - Cache em memória (TTL 5 min) invalidado automaticamente ao salvar no Studio.
- */
 export const contentService = {
-  getCachedBlocks() {
-    const remote = getFresh(blocksCache, "blocks");
+  getCachedJourneys() {
+    const remote =
+      getFresh(journeysCache, "all") || getFresh(journeysCache, "published");
     if (remote) return remote;
-    return readLocalStudioBlocks() ?? DEFAULT_TRACK_BLOCKS;
+    return (readLocalStudioJourneys() ?? [DEFAULT_JOURNEY]).map(normalizeJourney);
   },
 
-  async fetchBlocks({ isDevPreview = false, force = false } = {}) {
+  async fetchJourneys({
+    includeDrafts = false,
+    isDevPreview = false,
+    force = false,
+  } = {}) {
     if (isDevPreview || !isSupabaseConfigured || !supabase) {
-      const localBlocks = (readLocalStudioBlocks() ?? DEFAULT_TRACK_BLOCKS)
-        .map(normalizeBlock)
+      const local = (readLocalStudioJourneys() ?? [DEFAULT_JOURNEY])
+        .map(normalizeJourney)
+        .filter((j) => includeDrafts || j.status !== "draft")
         .sort((a, b) => a.order_index - b.order_index);
-      setFresh(blocksCache, "blocks", localBlocks);
-      return { blocks: localBlocks, source: "local" };
+      setFresh(journeysCache, includeDrafts ? "all" : "published", local);
+      return { journeys: local, source: "local" };
     }
 
+    const cacheKey = includeDrafts ? "all" : "published";
     if (!force) {
-      const cached = getFresh(blocksCache, "blocks");
-      if (cached) return { blocks: cached, source: "supabase" };
+      const cached = getFresh(journeysCache, cacheKey);
+      if (cached) return { journeys: cached, source: "supabase" };
     }
 
-    const { data, error } = await supabase
-      .from("track_blocks")
+    let query = supabase
+      .from("journeys")
       .select(
-        "id, slug, name, label, icon_name, icon_url, is_extra, order_index"
+        "id, slug, name, subtitle, description, badge_label, icon_name, ranks, is_default, status, order_index"
       )
       .is("deleted_at", null)
       .order("order_index", { ascending: true });
 
-    if (error) {
-      throw error;
+    if (!includeDrafts) {
+      query = query.eq("status", "published");
     }
 
+    const { data, error } = await query;
+    if (error) throw error;
+
+    const normalized = (data ?? []).map(normalizeJourney);
+    setFresh(journeysCache, cacheKey, normalized);
+    return { journeys: normalized, source: "supabase" };
+  },
+
+  getCachedBlocks(journeyId = null) {
+    const key = journeyId ? `blocks::${journeyId}` : "blocks";
+    const remote = getFresh(blocksCache, key) || getFresh(blocksCache, "blocks");
+    if (remote) {
+      return journeyId
+        ? remote.filter((b) => !b.journey_id || b.journey_id === journeyId)
+        : remote;
+    }
+    const local = (readLocalStudioBlocks() ?? DEFAULT_TRACK_BLOCKS).map(
+      normalizeBlock
+    );
+    return journeyId
+      ? local.filter((b) => !b.journey_id || b.journey_id === journeyId)
+      : local;
+  },
+
+  async fetchBlocks({
+    journeyId = null,
+    isDevPreview = false,
+    force = false,
+  } = {}) {
+    if (isDevPreview || !isSupabaseConfigured || !supabase) {
+      const allLocal = (readLocalStudioBlocks() ?? DEFAULT_TRACK_BLOCKS)
+        .map(normalizeBlock)
+        .sort((a, b) => a.order_index - b.order_index);
+      const filtered = journeyId
+        ? allLocal.filter((b) => !b.journey_id || b.journey_id === journeyId)
+        : allLocal;
+      setFresh(blocksCache, journeyId ? `blocks::${journeyId}` : "blocks", filtered);
+      return { blocks: filtered, source: "local" };
+    }
+
+    const cacheKey = journeyId ? `blocks::${journeyId}` : "blocks";
+    if (!force) {
+      const cached = getFresh(blocksCache, cacheKey);
+      if (cached) return { blocks: cached, source: "supabase" };
+    }
+
+    let query = supabase
+      .from("track_blocks")
+      .select(
+        "id, journey_id, slug, name, label, icon_name, icon_url, is_extra, order_index"
+      )
+      .is("deleted_at", null)
+      .order("order_index", { ascending: true });
+
+    if (journeyId) {
+      query = query.eq("journey_id", journeyId);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+
     const normalized = (data ?? []).map(normalizeBlock);
-    setFresh(blocksCache, "blocks", normalized);
+    setFresh(blocksCache, cacheKey, normalized);
     return { blocks: normalized, source: "supabase" };
   },
 
@@ -201,18 +290,20 @@ export const contentService = {
   },
 
   async fetchTracks({
+    journeyId = null,
     includeDrafts = false,
     isDevPreview = false,
     force = false,
   } = {}) {
     if (isDevPreview || !isSupabaseConfigured || !supabase) {
-      return {
-        tracks: await getLocalFallbackTracks(includeDrafts),
-        source: "local",
-      };
+      const all = await getLocalFallbackTracks(includeDrafts);
+      const filtered = journeyId
+        ? all.filter((t) => !t.journeyId || t.journeyId === journeyId)
+        : all;
+      return { tracks: filtered, source: "local" };
     }
 
-    const cacheKey = includeDrafts ? "all_drafts" : "published";
+    const cacheKey = `${includeDrafts ? "all_drafts" : "published"}::${journeyId || "all"}`;
     if (!force) {
       const cached = getFresh(tracksCache, cacheKey);
       if (cached) return { tracks: cached, source: "supabase" };
@@ -221,19 +312,20 @@ export const contentService = {
     let query = supabase
       .from("tracks")
       .select(
-        "id, slug, name, block_id, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
+        "id, journey_id, slug, name, block_id, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
       )
       .is("deleted_at", null)
       .order("order_index", { ascending: true });
 
+    if (journeyId) {
+      query = query.eq("journey_id", journeyId);
+    }
     if (!includeDrafts) {
       query = query.eq("status", "published");
     }
 
     const { data, error } = await query;
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     const normalized = (data ?? []).map((row) =>
       normalizeRemoteTrack(row, includeDrafts)
@@ -262,7 +354,7 @@ export const contentService = {
     let query = supabase
       .from("tracks")
       .select(
-        "id, slug, name, block_id, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
+        "id, journey_id, slug, name, block_id, block, category, category_label, is_extra, icon_url, order_index, status, modules(id, slug, title, meta, tag, description, project_prompt, is_group_project, order_index, status, deleted_at, lessons(id, slug, title, order_index, status, deleted_at))"
       )
       .eq("slug", slug)
       .is("deleted_at", null);
@@ -272,9 +364,7 @@ export const contentService = {
     }
 
     const { data, error } = await query.maybeSingle();
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     const normalized = data ? normalizeRemoteTrack(data, includeDrafts) : null;
     if (normalized) {
@@ -283,10 +373,6 @@ export const contentService = {
     return { track: normalized, source: "supabase" };
   },
 
-  /**
-   * Carrega sob demanda APENAS o `content_html` de uma única aula (nunca `content_json`),
-   * economizando drasticamente o Egress do Supabase Free Tier.
-   */
   async fetchLessonContent(lessonId, { isDevPreview = false } = {}) {
     if (!lessonId || isDevPreview || !isSupabaseConfigured || !supabase) {
       return null;
@@ -301,9 +387,7 @@ export const contentService = {
       .eq("id", lessonId)
       .maybeSingle();
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     const html = data?.content_html ?? "";
     setFresh(lessonHtmlCache, lessonId, html);

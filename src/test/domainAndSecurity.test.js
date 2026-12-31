@@ -13,6 +13,7 @@ import {
   getNextClassOccurrence,
 } from "@/lib/cohortSchedule";
 import { extractLessonOutline } from "@/lib/lessonOutline";
+import { resolveJourneyRank } from "@/lib/journeyDefaults";
 import {
   getAccessStatusLabel,
   getAuditActionLabel,
@@ -620,5 +621,89 @@ describe("Grade Flexível de Turmas, Cálculo Automático de Horas e Google Cale
     });
     expect(refSummary).toHaveProperty("active_referred");
     expect(refSummary).toHaveProperty("eligible_batches");
+  });
+
+  it("gerencia múltiplas Jornadas, patentes customizadas, edição/ordenação de módulos e proteção da última jornada", async () => {
+    const customRanks = [
+      { minPct: 0, code: "IA.01", title: "INICIANTE_IA", hint: "Primeiros prompts" },
+      { minPct: 50, code: "IA.02", title: "ENGENHEIRO_AGENTES", hint: "Orquestração ativa" },
+      { minPct: 100, code: "IA.03", title: "ARQUITETO_IA", hint: "Jornada concluída" },
+    ];
+    expect(resolveJourneyRank(customRanks, 60).title).toBe("ENGENHEIRO_AGENTES");
+    expect(resolveJourneyRank(customRanks, 100).code).toBe("IA.03");
+
+    const { journeys: initialJourneys, tree: initialTree } =
+      await studioService.loadTree({ isDevPreview: true });
+
+    // Protege contra excluir a única jornada ativa
+    if (initialJourneys.length === 1) {
+      await expect(
+        studioService.deleteJourney(initialJourneys, initialJourneys[0].id, {
+          isDevPreview: true,
+        })
+      ).rejects.toThrow("ÚLTIMA_JORNADA_ATIVA");
+    }
+
+    // Cria nova Jornada IA com patentes customizadas
+    const { journeys: withIa, created: iaJourney } =
+      await studioService.createJourney(
+        initialJourneys,
+        {
+          name: "Jornada IA Aplicada",
+          subtitle: "Agentes e automações",
+          ranks: customRanks,
+          status: "published",
+        },
+        { isDevPreview: true }
+      );
+    expect(iaJourney.slug).toBe("jornada-ia-aplicada");
+    expect(iaJourney.ranks).toHaveLength(3);
+
+    // Atualiza nome e descrição da jornada
+    const updatedJourneys = await studioService.updateJourney(
+      withIa,
+      iaJourney.id,
+      {
+        name: "Jornada IA & Agentes",
+        subtitle: "Do prompt à produção",
+        ranks: customRanks,
+        status: "published",
+      },
+      { isDevPreview: true }
+    );
+    expect(
+      updatedJourneys.find((j) => j.id === iaJourney.id)?.name
+    ).toBe("Jornada IA & Agentes");
+
+    // Edita módulo existente na primeira trilha (título, projeto e projeto em grupo)
+    const firstTrack = initialTree[0];
+    const firstMod = firstTrack.modules[0];
+    const afterModUpdate = await studioService.updateModule(
+      initialTree,
+      firstTrack.id,
+      firstMod.id,
+      {
+        title: `${firstMod.title} [Editado]`,
+        meta: "Semana 1",
+        tag: "Core",
+        desc: "Descrição atualizada",
+        project: "Entregar PR #1 no GitHub",
+        isGroupProject: true,
+      },
+      { isDevPreview: true }
+    );
+    const updatedMod = afterModUpdate
+      .find((t) => t.id === firstTrack.id)
+      ?.modules.find((m) => m.id === firstMod.id);
+    expect(updatedMod?.project).toBe("Entregar PR #1 no GitHub");
+    expect(updatedMod?.isGroupProject).toBe(true);
+
+    // Arquiva a nova jornada criada
+    const afterDelete = await studioService.deleteJourney(
+      updatedJourneys,
+      iaJourney.id,
+      { isDevPreview: true }
+    );
+    expect(afterDelete.find((j) => j.id === iaJourney.id)).toBeUndefined();
   });
 });

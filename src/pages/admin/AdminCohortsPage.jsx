@@ -39,6 +39,7 @@ import {
 } from "@/lib/cohortSchedule";
 import { getCohortStatusLabel } from "@/lib/domainLabels";
 import { adminService, formatCurrencyBrl } from "@/services/adminService";
+import { contentService } from "@/services/contentService";
 
 const DEFAULT_SCHEDULE = [
   { day: "TUE", start: "19:00", end: "21:00" },
@@ -47,6 +48,7 @@ const DEFAULT_SCHEDULE = [
 
 const EMPTY_FORM = {
   id: null,
+  journey_id: "",
   code: "",
   name: "",
   ideal_students: 20,
@@ -66,6 +68,7 @@ const EMPTY_FORM = {
 export default function AdminCohortsPage() {
   const { user, isDevPreview } = useAuth();
   const [allCohorts, setAllCohorts] = useState([]);
+  const [journeys, setJourneys] = useState([]);
   const [listFilter, setListFilter] = useState("active");
   const [hardDeleteTargetId, setHardDeleteTargetId] = useState(null);
   const [hardDeleteConfirm, setHardDeleteConfirm] = useState("");
@@ -82,6 +85,12 @@ export default function AdminCohortsPage() {
     adminService.loadCohorts({ isDevPreview }).then((list) => {
       if (active) setAllCohorts(list);
     });
+    contentService
+      .fetchJourneys({ includeDrafts: true, isDevPreview })
+      .then(({ journeys: list }) => {
+        if (active && Array.isArray(list)) setJourneys(list);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -198,6 +207,11 @@ export default function AdminCohortsPage() {
         adminId: user?.id,
         cohort: {
           id: form.id,
+          journey_id:
+            form.journey_id ||
+            journeys.find((j) => j.is_default)?.id ||
+            journeys[0]?.id ||
+            null,
           code: form.code,
           name: form.name,
           ideal_students: form.ideal_students,
@@ -270,6 +284,7 @@ export default function AdminCohortsPage() {
     setForm({
       ...EMPTY_FORM,
       ...cohort,
+      journey_id: cohort.journey_id ?? "",
       starts_at: cohort.starts_at ?? "",
       meeting_url: cohort.meeting_url ?? "",
       timezone: cohort.timezone || "America/Sao_Paulo",
@@ -348,6 +363,38 @@ export default function AdminCohortsPage() {
                 className="ova-input-hud h-11 px-3 text-base"
               />
             </div>
+
+            {journeys.length > 0 && (
+              <div className="grid gap-2 sm:col-span-6">
+                <Label
+                  htmlFor="cohort-journey"
+                  className="font-mono text-sm uppercase tracking-[0.14em] text-primary"
+                >
+                  jornada_da_turma (curso)
+                </Label>
+                <select
+                  id="cohort-journey"
+                  value={
+                    form.journey_id ||
+                    journeys.find((j) => j.is_default)?.id ||
+                    journeys[0]?.id ||
+                    ""
+                  }
+                  onChange={(e) =>
+                    setForm({ ...form, journey_id: e.target.value })
+                  }
+                  className="ova-input-hud h-11 w-full rounded-lg px-3 text-base text-foreground"
+                >
+                  {journeys.map((j) => (
+                    <option key={j.id} value={j.id}>
+                      {j.name}
+                      {j.subtitle ? ` — ${j.subtitle}` : ""}
+                      {j.status === "draft" ? " [Rascunho]" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Grade Semanal Flexível + Cálculo Automático de Horas/Semana */}
             <div className="space-y-4 rounded-xl border border-secondary/35 bg-black/35 p-4 sm:col-span-6">

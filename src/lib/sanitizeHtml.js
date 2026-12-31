@@ -2,7 +2,7 @@ import DOMPurify from "dompurify";
 
 /**
  * Whitelist oficial de domínios confiáveis para incorporação de vídeos/sandboxes via <iframe>
- * (BR-025 / RNF-013 / ADR-010). Reutilizada tanto na leitura de aulas quanto no Studio VS Code.
+ * (BR-025 / RNF-013 / ADR-010). Reutilizada tanto na leitura de aulas quanto no Studio Code Wave.
  */
 export const ALLOWED_IFRAME_HOSTS = [
   "youtube.com",

@@ -86,6 +86,7 @@ function buildDevPreviewBundle(devRole) {
       applied_discount_cents: 0,
       cohort: {
         id: "dev-cohort-1",
+        journey_id: "jrn-bootcamp-full-stack",
         code: "T01-2026",
         name: "Turma 01 — Full Stack Neon",
         starts_at: "2026-01-12",

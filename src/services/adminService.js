@@ -511,7 +511,7 @@ const PROFILE_COLS =
 const ENROLLMENT_COLS =
   "id, user_id, cohort_id, status, access_status, manual_access_override, next_due_date, completed_main_bootcamp, platform_access_until, has_extra_module, applied_discount_cents, discount_notes, deleted_at";
 const COHORT_COLS =
-  "id, code, name, ideal_students, max_students, weekly_hours, min_duration_months, base_monthly_fee_cents, startup_challenge_enabled, status, starts_at, ends_at, class_schedule, timezone, meeting_url, deleted_at";
+  "id, journey_id, code, name, ideal_students, max_students, weekly_hours, min_duration_months, base_monthly_fee_cents, startup_challenge_enabled, status, starts_at, ends_at, class_schedule, timezone, meeting_url, deleted_at";
 const GUARDIAN_COLS =
   "student_id, guardian_name, relationship, guardian_whatsapp, verification_status";
 const REFERRAL_COLS =
@@ -946,6 +946,7 @@ export const adminService = {
     }
 
     const payload = {
+      journey_id: cohort.journey_id || null,
       code: cohort.code.trim().toUpperCase(),
       name: cohort.name.trim(),
       ideal_students: Number(cohort.ideal_students),

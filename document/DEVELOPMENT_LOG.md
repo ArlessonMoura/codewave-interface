@@ -8,6 +8,27 @@
 
 ---
 
+## 2026-12-31 — Múltiplas Jornadas/Cursos e Controle Total no Studio (Patentes, Blocos, Trilhas, Módulos, Aulas e Reordenação)
+
+### Contexto
+Evolução do Studio (`/admin/studio`) e do banco de dados para permitir ao Adm Master criar e editar múltiplas Jornadas/Cursos completos (cada um com nome, subtítulo, descrição, selo, ícone, status, patentes customizadas `LVL.01..N`, seus próprios blocos/setores, trilhas, módulos editáveis e aulas com reordenação `↑`/`↓`), vinculando turmas diretamente à jornada desejada.
+
+### Alterações
+- **Banco e RLS (`supabase/migrations/011_journeys.sql` — aplicada remotamente):**
+  - Criada tabela `public.journeys` com RLS estrito e seed da jornada principal `bootcamp-full-stack`.
+  - Adicionada FK `journey_id` + índices em `public.track_blocks` (constraint `unique(journey_id, slug)`), `public.tracks` e `public.cohorts`, com backfill completo dos 4 blocos e 17 trilhas.
+- **Studio Totalmente Editável (`/admin/studio`):**
+  - Criados `src/lib/journeyDefaults.js`, `src/components/studio/JourneyEditorForm.jsx` (inclui editor dinâmico de patentes `LVL.01..N`) e `src/components/studio/ModuleEditorForm.jsx` (título, meta, tag, descrição, projeto prático, projeto em grupo e status).
+  - Atualizados `src/services/studioService.js`, `src/components/studio/StudioExplorer.jsx` e `src/pages/admin/AdminStudioPage.jsx` com seletor/CRUD de Jornadas no topo do Explorador, edição/arquivamento de Módulos e reordenação `↑`/`↓` para Blocos, Trilhas, Módulos e Aulas.
+- **Integração Estudante & Turmas:**
+  - Criado `src/hooks/useActiveJourney.js` e atualizados `useTrackBlocks.js`, `contentService.js`, `profileService.js`, `adminService.js`, `AppSidebar.jsx` (seletor de jornada quando há mais de 1), `HomePage.jsx`, `JourneyMapPage.jsx` (nome, descrição e patentes 100% da jornada no banco) e `AdminCohortsPage.jsx` (campo `Jornada da Turma`).
+- Adicionados testes unitários e de UI em `src/test/domainAndSecurity.test.js` e `src/test/studentAndAdminUi.test.jsx` (`41/41` testes).
+
+### Resultado
+`npm run lint` (`0` erros/warnings), `npm run test:run` (`41/41` aprovados), `npm run build` (`0` avisos) e `get_advisors` (`security`/`performance` limpos para `journeys`) aprovados.
+
+---
+
 ## 2026-12-31 — Nova Logo Oficial, Favicon Completo, Imagem Open Graph (1200x630) e Meta Tags SEO/OG
 
 ### Contexto
