@@ -104,15 +104,6 @@ export function SiteHeader() {
     <>
       <header className="flex h-(--header-height) shrink-0 items-center gap-2 bg-black/25 px-4 backdrop-blur-md transition-[width,height] ease-linear lg:px-6">
         <div className="flex w-full items-center gap-2">
-          <SidebarTrigger
-            className="-ml-1 border border-secondary/30 bg-secondary/10 text-secondary hover:border-secondary hover:bg-secondary/20 hover:text-secondary"
-            aria-label="Alternar barra lateral"
-          />
-          <Separator
-            orientation="vertical"
-            className="mx-1 bg-secondary/30 data-[orientation=vertical]:h-4"
-          />
-
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden sm:inline-flex">
@@ -209,6 +200,16 @@ export function SiteHeader() {
               <span className="ova-led size-1.5 text-secondary" />
               v2.0 // online
             </Badge>
+
+            <Separator
+              orientation="vertical"
+              className="mx-1 bg-secondary/30 data-[orientation=vertical]:h-4"
+            />
+            <SidebarTrigger
+              side="right"
+              className="-mr-1 border border-secondary/30 bg-secondary/10 text-secondary hover:border-secondary hover:bg-secondary/20 hover:text-secondary"
+              aria-label="Alternar barra lateral"
+            />
           </div>
         </div>
       </header>

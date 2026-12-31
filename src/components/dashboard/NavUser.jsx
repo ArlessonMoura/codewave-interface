@@ -53,9 +53,9 @@ export function NavUser() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="rounded-lg border border-primary/25 bg-primary/8 transition-all hover:border-secondary/50 hover:bg-secondary/12 data-[state=open]:border-secondary/60 data-[state=open]:bg-secondary/15"
+              className="rounded-lg border border-primary/25 bg-primary/8 transition-all hover:border-secondary/50 hover:bg-secondary/12 data-[state=open]:border-secondary/60 data-[state=open]:bg-secondary/15 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent"
             >
-              <Avatar className="size-8 rounded-lg ring-1 ring-primary/50">
+              <Avatar className="size-8 shrink-0 rounded-lg ring-1 ring-primary/50 group-data-[collapsible=icon]:size-7">
                 {avatarUrl && (
                   <AvatarImage
                     src={avatarUrl}
@@ -63,11 +63,11 @@ export function NavUser() {
                     className="rounded-lg object-cover"
                   />
                 )}
-                <AvatarFallback className="rounded-lg bg-gradient-to-br from-primary/35 to-secondary/30 font-mono text-sm font-bold text-foreground">
+                <AvatarFallback className="rounded-lg bg-gradient-to-br from-primary/35 to-secondary/30 font-mono text-xs font-bold text-foreground">
                   {initials}
                 </AvatarFallback>
               </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
+              <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                 <span className="truncate font-mono text-base tracking-wider text-foreground">
                   {displayName}
                 </span>
@@ -75,13 +75,13 @@ export function NavUser() {
                   {email}
                 </span>
               </div>
-              <ChevronsUpDown className="ml-auto size-4 text-secondary/80" />
+              <ChevronsUpDown className="ml-auto size-4 text-secondary/80 group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
 
           <DropdownMenuContent
             className="ova-glass-panel min-w-56 rounded-xl border-secondary/40"
-            side={isMobile ? "bottom" : "right"}
+            side={isMobile ? "bottom" : "left"}
             align="end"
             sideOffset={6}
           >

@@ -81,13 +81,13 @@ export function AppSidebar(props) {
             <SidebarMenuButton
               asChild
               size="lg"
-              className="data-[slot=sidebar-menu-button]:p-1.5 hover:bg-primary/15"
+              className="data-[slot=sidebar-menu-button]:p-1.5 hover:bg-primary/15 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
             >
               <Link to="/home">
-                <div className="ova-icon-dock flex size-9 shrink-0 items-center justify-center rounded-lg p-1">
-                  <BrandLogo className="size-7 drop-shadow-[0_0_8px_rgba(0,245,255,0.75)]" />
+                <div className="ova-icon-dock flex size-9 shrink-0 items-center justify-center rounded-lg p-1 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0.5">
+                  <BrandLogo className="size-7 drop-shadow-[0_0_8px_rgba(0,245,255,0.75)] group-data-[collapsible=icon]:size-6" />
                 </div>
-                <div className="grid flex-1 text-left leading-tight">
+                <div className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
                   <span className="ova-chromatic-title truncate font-mono text-lg font-bold tracking-[0.14em]">
                     CODE_WAVE
                   </span>

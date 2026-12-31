@@ -78,7 +78,7 @@ export default function AdminLayout() {
     <SidebarProvider
       className="ova-stage has-data-[variant=inset]:bg-transparent"
       style={{
-        "--sidebar-width": "17rem",
+        "--sidebar-width": "21rem",
         "--header-height": "3.75rem",
       }}
     >
@@ -88,23 +88,68 @@ export default function AdminLayout() {
       <div aria-hidden="true" className="ova-orb ova-orb-amber" />
       <div aria-hidden="true" className="ova-crt-overlay" />
 
-      <Sidebar variant="inset" collapsible="icon" className="z-20">
+      <SidebarInset className="ova-glass-inset z-10 overflow-hidden">
+        <header className="flex h-(--header-height) shrink-0 items-center gap-2 bg-black/25 px-4 backdrop-blur-md lg:px-6">
+          <div className="flex items-center gap-2 font-mono text-sm uppercase tracking-[0.18em]">
+            <span className="hidden text-amber-300 sm:inline">adm_master</span>
+            <span className="hidden text-primary/70 sm:inline">/</span>
+            <span className="text-foreground">{currentNav.title}</span>
+          </div>
+
+          <div className="ml-auto flex items-center gap-2">
+            {import.meta.env.DEV && isDevPreview && (
+              <Badge
+                variant="outline"
+                className="border-amber-400/55 bg-amber-500/12 font-mono text-xs uppercase tracking-[0.18em] text-amber-300"
+              >
+                dev // adm_master
+              </Badge>
+            )}
+            <Badge
+              variant="outline"
+              className="gap-1.5 border-secondary/50 bg-secondary/12 font-mono text-xs uppercase tracking-[0.18em] text-secondary"
+            >
+              <span className="ova-led size-1.5 text-secondary" />
+              v2.0 // governança
+            </Badge>
+            <Separator
+              orientation="vertical"
+              className="mx-1 bg-secondary/30 data-[orientation=vertical]:h-4"
+            />
+            <SidebarTrigger
+              side="right"
+              className="-mr-1 border border-secondary/30 bg-secondary/10 text-secondary hover:border-secondary hover:bg-secondary/20"
+              aria-label="Alternar barra lateral administrativa"
+            />
+          </div>
+        </header>
+
+        <div className="ova-laser-line shrink-0" aria-hidden="true" />
+
+        <div className="flex flex-1 flex-col">
+          <div className="@container/main flex flex-1 flex-col gap-5 p-4 md:p-6">
+            <Outlet />
+          </div>
+        </div>
+      </SidebarInset>
+
+      <Sidebar side="right" variant="inset" collapsible="icon" className="z-20">
         <SidebarHeader className="pb-2">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
                 size="lg"
-                className="data-[slot=sidebar-menu-button]:p-1.5 hover:bg-amber-500/12"
+                className="data-[slot=sidebar-menu-button]:p-1.5 hover:bg-amber-500/12 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
               >
                 <Link to="/admin">
-                  <div className="ova-icon-dock flex size-9 shrink-0 items-center justify-center rounded-lg p-1">
+                  <div className="ova-icon-dock flex size-9 shrink-0 items-center justify-center rounded-lg p-1 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0.5">
                     <BrandLogo
                       variant="admin"
-                      className="size-7 drop-shadow-[0_0_8px_rgba(255,158,0,0.75)]"
+                      className="size-7 drop-shadow-[0_0_8px_rgba(255,158,0,0.75)] group-data-[collapsible=icon]:size-6"
                     />
                   </div>
-                  <div className="grid flex-1 text-left leading-tight">
+                  <div className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
                     <span className="ova-chromatic-title truncate font-mono text-lg font-bold tracking-[0.14em]">
                       CODE_WAVE
                     </span>
@@ -182,13 +227,13 @@ export default function AdminLayout() {
 
         <SidebarFooter className="pt-2">
           <div className="ova-laser-line mb-2 opacity-55" aria-hidden="true" />
-          <div className="flex items-center justify-between gap-2 px-1.5 py-1 group-data-[collapsible=icon]:justify-center">
+          <div className="flex items-center justify-between gap-2 px-1.5 py-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0">
             <Link
               to="/admin/perfil"
               title="Editar perfil e avatar do Adm Master"
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-secondary/12"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-secondary/12 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0"
             >
-              <Avatar className="size-9 shrink-0 rounded-lg ring-1 ring-amber-400/60">
+              <Avatar className="size-9 shrink-0 rounded-lg ring-1 ring-amber-400/60 group-data-[collapsible=icon]:size-7">
                 {adminAvatarUrl && (
                   <AvatarImage
                     src={adminAvatarUrl}
@@ -196,7 +241,7 @@ export default function AdminLayout() {
                     className="rounded-lg object-cover"
                   />
                 )}
-                <AvatarFallback className="rounded-lg bg-gradient-to-br from-amber-500/35 to-primary/35 font-mono text-sm font-bold text-foreground">
+                <AvatarFallback className="rounded-lg bg-gradient-to-br from-amber-500/35 to-primary/35 font-mono text-xs font-bold text-foreground">
                   {adminInitials}
                 </AvatarFallback>
               </Avatar>
@@ -223,50 +268,6 @@ export default function AdminLayout() {
           </div>
         </SidebarFooter>
       </Sidebar>
-
-      <SidebarInset className="ova-glass-inset z-10 overflow-hidden">
-        <header className="flex h-(--header-height) shrink-0 items-center gap-2 bg-black/25 px-4 backdrop-blur-md lg:px-6">
-          <SidebarTrigger
-            className="-ml-1 border border-secondary/30 bg-secondary/10 text-secondary hover:border-secondary hover:bg-secondary/20"
-            aria-label="Alternar barra lateral administrativa"
-          />
-          <Separator
-            orientation="vertical"
-            className="mx-1 bg-secondary/30 data-[orientation=vertical]:h-4"
-          />
-          <div className="flex items-center gap-2 font-mono text-sm uppercase tracking-[0.18em]">
-            <span className="hidden text-amber-300 sm:inline">adm_master</span>
-            <span className="hidden text-primary/70 sm:inline">/</span>
-            <span className="text-foreground">{currentNav.title}</span>
-          </div>
-
-          <div className="ml-auto flex items-center gap-2">
-            {import.meta.env.DEV && isDevPreview && (
-              <Badge
-                variant="outline"
-                className="border-amber-400/55 bg-amber-500/12 font-mono text-xs uppercase tracking-[0.18em] text-amber-300"
-              >
-                dev // adm_master
-              </Badge>
-            )}
-            <Badge
-              variant="outline"
-              className="gap-1.5 border-secondary/50 bg-secondary/12 font-mono text-xs uppercase tracking-[0.18em] text-secondary"
-            >
-              <span className="ova-led size-1.5 text-secondary" />
-              v2.0 // governança
-            </Badge>
-          </div>
-        </header>
-
-        <div className="ova-laser-line shrink-0" aria-hidden="true" />
-
-        <div className="flex flex-1 flex-col">
-          <div className="@container/main flex flex-1 flex-col gap-5 p-4 md:p-6">
-            <Outlet />
-          </div>
-        </div>
-      </SidebarInset>
     </SidebarProvider>
   );
 }

@@ -37,7 +37,7 @@ export default function DashboardLayout() {
     <SidebarProvider
       className="ova-stage has-data-[variant=inset]:bg-transparent"
       style={{
-        "--sidebar-width": "16.5rem",
+        "--sidebar-width": "21rem",
         "--header-height": "3.75rem",
       }}
     >
@@ -47,8 +47,6 @@ export default function DashboardLayout() {
       <div aria-hidden="true" className="ova-orb ova-orb-cyan" />
       <div aria-hidden="true" className="ova-orb ova-orb-amber" />
       <div aria-hidden="true" className="ova-crt-overlay" />
-
-      <AppSidebar variant="inset" className="z-20" />
 
       <SidebarInset className="ova-glass-inset z-10 overflow-hidden">
         <SiteHeader />
@@ -128,6 +126,8 @@ export default function DashboardLayout() {
           </div>
         </div>
       </SidebarInset>
+
+      <AppSidebar side="right" variant="inset" className="z-20" />
     </SidebarProvider>
   );
 }
