@@ -1,71 +1,25 @@
 import { Outlet } from "react-router";
 import { BrandLogo } from "@/components/BrandLogo";
-import openingMechaMp4 from "@/assets/img/opening-mecha.mp4";
-import openingMechaPoster from "@/assets/img/opening-mecha-poster.webp";
-import openingMechaWebm from "@/assets/img/opening-mecha.webm";
 import { useAuth } from "@/context/AuthContext";
-
-function shouldSkipBackgroundVideo() {
-  if (typeof window === "undefined") return false;
-  const reducedMotion = window.matchMedia?.(
-    "(prefers-reduced-motion: reduce)"
-  )?.matches;
-  const conn = navigator.connection;
-  const lowBandwidth = Boolean(
-    conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g"
-  );
-  return Boolean(reducedMotion || lowBandwidth);
-}
+import { useBootTransition } from "@/lib/bootTransition";
 
 export default function AuthLayout() {
   const { isSupabaseConfigured } = useAuth();
-  const skipVideo = shouldSkipBackgroundVideo();
+  const { phase } = useBootTransition();
+  const isExiting = phase === "exiting-auth";
 
   return (
-    <div className="ova-stage relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4 sm:p-6 lg:justify-end lg:pr-14 xl:pr-24">
-      {/* Abertura cinematográfica (poster WebP instantâneo; vídeo pula em saveData / reduced-motion) */}
-      {skipVideo ? (
-        <img
-          src={openingMechaPoster}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 h-full w-full object-cover object-[40%_center] opacity-85"
-        />
-      ) : (
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          poster={openingMechaPoster}
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 h-full w-full object-cover object-[40%_center] opacity-85"
-        >
-          <source src={openingMechaWebm} type="video/webm" />
-          <source src={openingMechaMp4} type="video/mp4" />
-        </video>
-      )}
-
-      {/* Vinheta atmosférica preservando a cena à esquerda e garantindo contraste ao card à direita */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-gradient-to-r from-[#070116]/30 via-[#0b0320]/45 to-[#070116]/85"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#070116]/45 via-transparent to-[#070116]/75"
-      />
-      <div aria-hidden="true" className="ova-crt-overlay" />
-
+    <div className="relative z-10 flex min-h-screen w-full items-center justify-center overflow-hidden bg-transparent p-4 sm:p-6 lg:justify-end lg:pr-14 xl:pr-24">
       {/* Telemetria de canto estilo HUD de OVA anos 80/90 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-4 left-5 z-20 hidden flex-col gap-0.5 font-mono text-xs tracking-[0.2em] text-secondary/85 sm:flex"
+        className={`pointer-events-none fixed top-4 left-5 z-20 hidden flex-col gap-0.5 font-mono text-xs tracking-[0.2em] text-secondary/85 transition-opacity duration-400 sm:flex ${
+          isExiting ? "opacity-0" : "opacity-100"
+        }`}
       >
         <span className="flex items-center gap-2">
           <span className="ova-led text-secondary" />
-          CH-01 // NEURAL_LINK_ACTIVE
+          CH-01 // NEURAL_LINK_STANDBY
         </span>
         <span className="text-[11px] text-muted-foreground/85">
           UNIT-01: CODEWAVE // HANGAR BAY 04
@@ -74,7 +28,9 @@ export default function AuthLayout() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-4 left-5 z-20 hidden flex-col gap-0.5 font-mono text-xs tracking-[0.2em] text-primary/85 lg:flex"
+        className={`pointer-events-none fixed bottom-4 left-5 z-20 hidden flex-col gap-0.5 font-mono text-xs tracking-[0.2em] text-primary/85 transition-opacity duration-400 lg:flex ${
+          isExiting ? "opacity-0" : "opacity-100"
+        }`}
       >
         <span>神経接続 // IGNITION SEQUENCE</span>
         <span className="text-[11px] text-[#c4ff00]/85">
@@ -82,7 +38,12 @@ export default function AuthLayout() {
         </span>
       </div>
 
-      <div className="relative z-20 flex w-full max-w-md flex-col gap-5">
+      {/* Container de Login — desliza fluidamente para o canto direito ao confirmar acesso */}
+      <div
+        className={`relative z-20 flex w-full max-w-md flex-col gap-5 ${
+          isExiting ? "ova-auth-exit pointer-events-none" : ""
+        }`}
+      >
         <header className="flex flex-col items-center gap-2 text-center">
           <div className="ova-glass-panel inline-flex items-center gap-2.5 rounded-full px-4 py-1.5">
             <span className="ova-led text-[#c4ff00]" />

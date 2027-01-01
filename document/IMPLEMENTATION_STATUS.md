@@ -30,7 +30,7 @@ A plataforma completa está operacional nos dois caminhos pós-login (**Estudant
 | `TASK-001` | Setup inicial Vite + React + Tailwind v4 + shadcn/ui + Tema Vaporwave | `CONCLUÍDA` | Baseline validada |
 | `TASK-002` | Atualização total de dependências estáveis, fontes `@fontsource` e `lang="pt-BR"` | `CONCLUÍDA` | `npm outdated` limpo; `lint` e `build` OK |
 | `TASK-003` | Remoção de arquitetura abandonada e padronização de assets (`public/img/`) | `CONCLUÍDA` | Repositório saneado |
-| `TASK-004` | `AuthLayout.jsx` (Fluxo Público OVA 1988) | `IMPLEMENTADA` | Abertura `opening-mecha.webm` (`372 KB`) + `.mp4`; aguarda `TEST-001` |
+| `TASK-004` | `AuthLayout.jsx` (Fluxo Público OVA 1988) | `CONCLUÍDA` | Palco único `<video>` pausado em `0.00s` (`opening-mecha-frame0.webp`) + transição cinematográfica pós-login (`NeuralBootTransition.jsx` + `bootTransition.js`) com fade-to-black e montagem HUD |
 | `TASK-005` | `DashboardLayout.jsx` (Réplica `shadcn dashboard-01`) | `IMPLEMENTADA` | `AppSidebar`, `NavMain`, `NavUser`, `SiteHeader`; aguarda `TEST-002`/`009` |
 | `TASK-006` | Roteamento inicial (`ProtectedRoute` e `PublicOnlyRoute`) | `IMPLEMENTADA` | Evoluirá para guards dual-role em `TASK-020` |
 | `TASK-007` | Cliente Supabase, `.env.example`, serviços base e `<Toaster />` | `CONCLUÍDA` | Degradação graciosa sem `.env.local` |

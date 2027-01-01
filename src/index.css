@@ -1021,6 +1021,129 @@ select.ova-input-hud option {
 }
 
 /* ==========================================================================
+   POST-LOGIN CINEMATIC TRANSITION & COCKPIT HUD ASSEMBLY
+   ========================================================================== */
+
+@keyframes ova-auth-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(130px, 0, 0) scale(0.96);
+  }
+}
+
+.ova-auth-exit {
+  animation: ova-auth-exit 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ova-curtain-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ova-curtain-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.ova-curtain-in {
+  animation: ova-curtain-in 500ms ease-in-out forwards;
+  will-change: opacity;
+}
+
+.ova-curtain-in-fast {
+  animation: ova-curtain-in 420ms ease-in-out forwards;
+  will-change: opacity;
+}
+
+.ova-curtain-out {
+  animation: ova-curtain-out 280ms ease-out forwards;
+  will-change: opacity;
+}
+
+@keyframes ova-boot-header-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ova-boot-sidebar-in {
+  from {
+    opacity: 0;
+    transform: translate3d(32px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ova-boot-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+[data-boot-reveal='true'] header {
+  animation: ova-boot-header-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+[data-boot-reveal='true'] [role='region'] {
+  animation: ova-boot-header-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+[data-boot-reveal='true'] [data-slot='sidebar-container'] {
+  animation: ova-boot-sidebar-in 440ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+[data-boot-reveal='true'] .ova-boot-main > *:not(:only-child),
+[data-boot-reveal='true'] .ova-boot-main > :only-child > * {
+  animation: ova-boot-panel-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+[data-boot-reveal='true'] .ova-boot-main > *:not(:only-child):nth-child(2),
+[data-boot-reveal='true'] .ova-boot-main > :only-child > *:nth-child(2) {
+  animation-delay: 220ms;
+}
+
+[data-boot-reveal='true'] .ova-boot-main > *:not(:only-child):nth-child(3),
+[data-boot-reveal='true'] .ova-boot-main > :only-child > *:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+[data-boot-reveal='true'] .ova-boot-main > *:not(:only-child):nth-child(4),
+[data-boot-reveal='true'] .ova-boot-main > :only-child > *:nth-child(4) {
+  animation-delay: 370ms;
+}
+
+[data-boot-reveal='true'] .ova-boot-main > *:not(:only-child):nth-child(n + 5),
+[data-boot-reveal='true'] .ova-boot-main > :only-child > *:nth-child(n + 5) {
+  animation-delay: 430ms;
+}
+
+/* ==========================================================================
    ACCESSIBILITY — RESPECT REDUCED MOTION (RNF-007)
    ========================================================================== */
 
@@ -1032,7 +1155,16 @@ select.ova-input-hud option {
   .ova-laser-line,
   .ova-led,
   .ova-cursor::after,
-  .ova-holo-card {
+  .ova-holo-card,
+  .ova-auth-exit,
+  .ova-curtain-in,
+  .ova-curtain-in-fast,
+  .ova-curtain-out,
+  [data-boot-reveal='true'] header,
+  [data-boot-reveal='true'] [role='region'],
+  [data-boot-reveal='true'] [data-slot='sidebar-container'],
+  [data-boot-reveal='true'] .ova-boot-main > *:not(:only-child),
+  [data-boot-reveal='true'] .ova-boot-main > :only-child > * {
     animation: none !important;
   }
 

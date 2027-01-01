@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import AccessStatusGuard from "@/components/AccessStatusGuard";
+import { NeuralBootTransition } from "@/components/NeuralBootTransition";
 import ProfileCompletionGuard from "@/components/ProfileCompletionGuard";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
@@ -69,8 +70,10 @@ function LazyFallback({ label = "CARREGANDO_MÓDULO..." }) {
 
 function App() {
   return (
-    <Suspense fallback={<LazyFallback />}>
-      <Routes>
+    <>
+      <NeuralBootTransition />
+      <Suspense fallback={<LazyFallback />}>
+        <Routes>
         <Route path="/" element={<RootRedirect />} />
 
         {/* Rotas Públicas (AuthLayout lazy) */}
@@ -140,6 +143,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
+    </>
   );
 }
 

@@ -5,10 +5,13 @@ import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { LiveClassBar } from "@/components/dashboard/LiveClassBar";
 import { SiteHeader } from "@/components/dashboard/SiteHeader";
 import { useAuth } from "@/context/AuthContext";
+import { useBootTransition } from "@/lib/bootTransition";
 import { COURSE_META } from "@/lib/catalogConstants";
 
 export default function DashboardLayout() {
   const { isAdminMaster, accessState, multiAccess } = useAuth();
+  const { phase } = useBootTransition();
+  const isRevealing = phase === "revealing";
 
   // Soft Lock granular: lista cada trilha/pacote em atraso (dias 1..10)
   const softLockAlerts = !isAdminMaster
@@ -35,6 +38,7 @@ export default function DashboardLayout() {
 
   return (
     <SidebarProvider
+      data-boot-reveal={isRevealing ? "true" : undefined}
       className="ova-stage has-data-[variant=inset]:bg-transparent"
       style={{
         "--sidebar-width": "21rem",
@@ -121,7 +125,7 @@ export default function DashboardLayout() {
         })}
 
         <div className="flex flex-1 flex-col">
-          <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
+          <div className="ova-boot-main @container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
             <Outlet />
           </div>
         </div>

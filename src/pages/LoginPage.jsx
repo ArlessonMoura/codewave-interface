@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
+import { startPostLoginSequence } from "@/lib/bootTransition";
 import { authService } from "@/services/authService";
 
 export default function LoginPage() {
@@ -23,14 +24,16 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   function handleDevPreview(targetRole) {
-    enterDevPreview(targetRole);
     const isAdmin = targetRole === "admin_master";
+    enterDevPreview(targetRole);
     toast.success(
       isAdmin
         ? "PREVIEW_ADM_MASTER_ATIVADO [DEV]"
         : "PREVIEW_ESTUDANTE_ATIVADO [DEV]"
     );
-    navigate(isAdmin ? "/admin" : "/home", { replace: true });
+    startPostLoginSequence(() => {
+      navigate(isAdmin ? "/admin" : "/home", { replace: true });
+    });
   }
 
   async function handleSubmit(e) {
@@ -40,7 +43,9 @@ export default function LoginPage() {
     try {
       await authService.signIn({ email, password });
       toast.success("ACESSO_AUTORIZADO");
-      navigate("/", { replace: true });
+      startPostLoginSequence(() => {
+        navigate("/", { replace: true });
+      });
     } catch (error) {
       toast.error(
         error?.message?.startsWith("SUPABASE_NÃO_CONFIGURADO")
@@ -64,7 +69,7 @@ export default function LoginPage() {
           LOGIN
         </CardTitle>
         <CardDescription className="font-mono text-base uppercase tracking-[0.2em] text-muted-foreground">
-          Acesse_a_interface_da_Trilha_Neon
+          Acesse_a_interface_da_Code_Wave
         </CardDescription>
       </CardHeader>
 

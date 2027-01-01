@@ -8,6 +8,36 @@
 
 ---
 
+## 2026-12-31 — Atualização da Abertura OVA 16s (Parte 1 Full-Bleed 16:9 com Cabo Neural Flexível)
+
+### Contexto
+Substituição da Parte 1 da abertura por uma nova cena `1280×720 @ 24fps` 100% full-bleed `16:9` (sem barras pretas laterais), com cabo neural trançado flexível acoplado à nuca até o último frame, iluminação limpa nas costuras ciano do traje de combate (sem raios/faíscas elétricas) e atuação anime mais expressiva, mantendo a Parte 2 do despertar do mecha no hangar.
+
+### Alterações
+- Concatenação frame-exata (`384` frames / `16.00s` exatos a `24fps`, sem áudio) via `raw I420`, regerando `src/assets/img/opening-mecha.webm` (`705 KB`), `src/assets/img/opening-mecha.mp4` (`1,5 MB`), `src/assets/img/opening-mecha-frame0.webp` (`26 KB`, frame `0.00s` do `/login`) e `src/assets/img/opening-mecha-poster.webp` (frame `7.5s` com cabo conectado + HUD vaporwave para o `README.md`).
+- Removidos os 2 clipes brutos (`Woman_in_cockpit_preparing.mp4` e `Colossal_mecha_awakening_in_hangar.mp4`) para manter o repositório enxuto.
+
+### Resultado
+Frames `0.0s`, `4.0s`, `7.5s` e `8.1s` inspecionados visualmente (16:9 full-bleed limpo e emenda frame-exata); `npm run build` aprovado.
+
+---
+
+## 2026-12-31 — Transição Cinematográfica Contínua Pós-Login (Opção B) & Montagem HUD do Cockpit
+
+### Contexto
+Transformação da abertura OVA de 16s em transição fluida pós-login sem bibliotecas externas: o fundo estático do `/login` passa a ser o próprio `<video>` pausado no frame `0.00s`, dando `.play()` sem salto visual ao confirmar o acesso, enquanto o card de login desliza para fora; ao fim (ou ao pular), ocorre fade-to-black suave (`500ms`) seguido de clareamento mais rápido (`280ms`) com montagem em cascata dos componentes do cockpit.
+
+### Alterações
+- Extraído frame exato `0.00s` em `src/assets/img/opening-mecha-frame0.webp` (`24 KB`) como `poster` do vídeo persistente.
+- Criada máquina de estados leve com `useSyncExternalStore` em `src/lib/bootTransition.js` (`idle → exiting-auth → playing → fading-black → revealing → idle`), incluindo fluxo direto sem vídeo (card desliza + fade escuro `420ms` → clareia `280ms` montando o cockpit) quando `"Não exibir novamente"` ou `saveData` está ativo, e bypass instantâneo para `prefers-reduced-motion` e ambiente de testes.
+- Criado `src/components/NeuralBootTransition.jsx` montado na raiz (`src/App.jsx`) com elemento `<video>` único persistente, vinheta lateral responsiva, atalhos `ESC`/`Enter`/`Espaço` (`PULAR_SEQUÊNCIA`), preferência `"Não exibir novamente"` e cortina `#050110`.
+- Atualizados `src/layouts/AuthLayout.jsx`, `src/pages/LoginPage.jsx`, `src/components/PublicOnlyRoute.jsx`, `src/layouts/DashboardLayout.jsx`, `src/layouts/AdminLayout.jsx`, `src/components/dashboard/NavUser.jsx` (`REVER_ABERTURA`) e `src/index.css` (animações GPU `.ova-auth-exit`, `.ova-curtain-*` e `[data-boot-reveal="true"]` respeitando `prefers-reduced-motion`).
+
+### Resultado
+Aprovado pelo dono do produto em teste ao vivo; `npm run lint` (`0` erros), `npm run test:run` (`42/42` aprovados) e `npm run build` (`4.13s`, `0` avisos) validados.
+
+---
+
 ## 2026-12-31 — Nova Abertura Cinematográfica OVA 1995 de 16s (`opening-mecha.webm` + `opening-mecha.mp4` + `opening-mecha-poster.webp`)
 
 ### Contexto

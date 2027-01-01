@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { ChevronsUpDown, LogOut, UserCog } from "lucide-react";
+import { ChevronsUpDown, Clapperboard, LogOut, UserCog } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -19,6 +19,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/context/AuthContext";
+import { triggerNeuralBootTransition } from "@/lib/bootTransition";
 
 function getInitials(email) {
   if (!email) return "TN";
@@ -120,6 +121,13 @@ export function NavUser({ profilePath = "/perfil" }) {
               >
                 <UserCog className="text-secondary" />
                 <span>EDITAR_PERFIL</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => triggerNeuralBootTransition({ force: true })}
+                className="cursor-pointer font-mono text-sm tracking-wider"
+              >
+                <Clapperboard className="text-primary" />
+                <span>REVER_ABERTURA</span>
               </DropdownMenuItem>
             </DropdownMenuGroup>
 

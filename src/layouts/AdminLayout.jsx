@@ -36,6 +36,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/context/AuthContext";
+import { useBootTransition } from "@/lib/bootTransition";
 
 const ADMIN_NAV = [
   { title: "Visão Executiva (BI)", code: "01", to: "/admin", icon: BarChart3 },
@@ -55,6 +56,8 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isDevPreview, setViewAsStudent } = useAuth();
+  const { phase } = useBootTransition();
+  const isRevealing = phase === "revealing";
 
   const currentNav = location.pathname.startsWith("/admin/perfil")
     ? { title: "Editar Perfil" }
@@ -71,6 +74,7 @@ export default function AdminLayout() {
 
   return (
     <SidebarProvider
+      data-boot-reveal={isRevealing ? "true" : undefined}
       className="ova-stage has-data-[variant=inset]:bg-transparent"
       style={{
         "--sidebar-width": "21rem",
@@ -139,7 +143,7 @@ export default function AdminLayout() {
         <div className="ova-laser-line shrink-0" aria-hidden="true" />
 
         <div className="flex flex-1 flex-col">
-          <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
+          <div className="ova-boot-main @container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
             <Outlet />
           </div>
         </div>
