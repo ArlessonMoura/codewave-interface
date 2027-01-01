@@ -8,6 +8,20 @@
 
 ---
 
+## 2027-01-01 — Abertura Definitiva OVA 16s (Musa Original + Ponta Matrix + HUD Panorâmica)
+
+### Contexto
+Montagem da versão definitiva da abertura pós-login de 16 segundos combinando `pilot.mp4` (`1920×1080 @ 24fps`, produzida via keyframes pixel-alinhados com encosto sólido estilo Matrix, ponta neural pontiaguda emergindo sem recuo, transição T-handle → manche duplo e HUD panorâmica `NEURAL LINK / システム / ONLINE / SYNC 100%`) e `Colossal_mecha_awakening_in_hangar.mp4` (`1280×720 @ 24fps`).
+
+### Alterações
+- Downscale nítido (`Lanczos`) de `pilot.mp4` (`1080p → 720p`) e concatenação frame-exata (`384` frames / `16.00s` a `24fps`, sem áudio) via `raw I420`, regerando `src/assets/img/opening-mecha.webm` (`991 KB`), `src/assets/img/opening-mecha.mp4` (`1,5 MB`), `src/assets/img/opening-mecha-frame0.webp` (`42 KB`, frame `0.00s` limpo em standby para o `/login`) e `src/assets/img/opening-mecha-poster.webp` (`94 KB`, frame `7.8s` com HUD panorâmica + cabo conectado para o `README.md`).
+- Removidos os 2 clipes brutos (`pilot.mp4` e `Colossal_mecha_awakening_in_hangar.mp4`) para manter o repositório leve.
+
+### Resultado
+Frames `0.0s`, `4.0s`, `7.8s` e `8.1s` verificados visualmente; `npm run build` aprovado.
+
+---
+
 ## 2026-12-31 — Atualização da Abertura OVA 16s (Parte 1 Full-Bleed 16:9 com Cabo Neural Flexível)
 
 ### Contexto
